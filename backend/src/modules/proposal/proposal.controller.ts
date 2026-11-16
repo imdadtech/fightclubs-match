@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
+import { notifyClub } from "../notification/push.js";
 import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
 import { createProposalSchema, listProposalsQuerySchema } from "./proposal.schemas.js";
 
@@ -52,6 +53,15 @@ export async function createProposal(req: Request, res: Response) {
     data: { fromFighterId, toFighterId, weightClassKg, desiredMonth },
     include: proposalInclude,
   });
+  // Sans attendre : l'envoi du push ne doit pas retarder la réponse.
+  void notifyClub(
+    to.clubId,
+    {
+      title: "Nouvelle proposition de combat",
+      body: `${from.firstName} ${from.lastName} contre ${to.firstName} ${to.lastName}`,
+    },
+    { type: "proposal_received", proposalId: created.id },
+  );
   res.status(201).json(toProposalDto(created, req.clubId!));
 }
 
@@ -87,13 +97,15 @@ export const acceptProposal = (req: Request, res: Response) => respond(req, res,
 export const declineProposal = (req: Request, res: Response) => respond(req, res, "DECLINED");
 
 /**
- * Coordonnées de l'autre club, uniquement après acceptation et seulement pour les deux clubs concernés.
+ * Coordonnées de l'autre club, seulement pour les deux clubs concernés : le club qui a proposé voit celles
+ * du destinataire dès l'envoi ; le destinataire ne voit celles du proposeur qu'après avoir accepté.
  * Chaque canal n'est donné que si le club l'a accepté à l'inscription.
  */
 export async function getContact(req: Request, res: Response) {
   const p = await loadFor(req, res);
   if (!p) return;
-  if (p.status !== "ACCEPTED") return res.status(403).json({ error: "not_accepted" });
+  const isSender = p.fromFighter.clubId === req.clubId;
+  if (!isSender && p.status !== "ACCEPTED") return res.status(403).json({ error: "not_accepted" });
 
   const mine = p.fromFighter.clubId === req.clubId ? "from" : "to";
   const other = mine === "from" ? p.toFighter : p.fromFighter;

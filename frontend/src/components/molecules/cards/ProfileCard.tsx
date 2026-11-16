@@ -7,15 +7,24 @@ export interface ProfileCardProps {
   icon: ReactNode;
   title: string;
   description: string;
+  /** Profil pas encore disponible : carte grisée, non cliquable, avec le label « À venir ». */
+  comingSoon?: boolean;
 }
 
-function ProfileCard({ href, icon, title, description }: ProfileCardProps) {
-  return (
-    <Link
-      to={href}
-      className="flex items-center gap-3 rounded-3xl border-2 border-ink bg-surface-raised p-4 text-ink no-underline shadow-[4px_4px_0_0_var(--color-ink)] sm:gap-5 sm:p-6 sm:shadow-[6px_6px_0_0_var(--color-ink)]"
-    >
-      <span className="grid size-12 flex-none sm:size-16 place-items-center rounded-[18px] bg-red-tint text-red-deep">
+function ProfileCard({
+  href,
+  icon,
+  title,
+  description,
+  comingSoon = false,
+}: ProfileCardProps) {
+  const content = (
+    <>
+      <span
+        className={`grid size-12 flex-none sm:size-16 place-items-center rounded-[18px] ${
+          comingSoon ? "bg-line text-ink-muted" : "bg-red-tint text-red-deep"
+        }`}
+      >
         {icon}
       </span>
       <span className="min-w-0 flex-1">
@@ -26,7 +35,35 @@ function ProfileCard({ href, icon, title, description }: ProfileCardProps) {
           {description}
         </span>
       </span>
-      <span className="flex-none"><RightArrowIcon /></span>
+      {comingSoon ? (
+        <span className="flex-none rounded-full border-2 border-line-strong px-3 py-1 text-[13px] leading-4 font-bold text-ink-muted">
+          À venir
+        </span>
+      ) : (
+        <span className="flex-none">
+          <RightArrowIcon />
+        </span>
+      )}
+    </>
+  );
+
+  if (comingSoon) {
+    return (
+      <div
+        aria-disabled="true"
+        className="flex items-center gap-3 rounded-3xl border-2 border-line-strong bg-surface-sunken p-4 text-ink-muted sm:gap-5 sm:p-6"
+      >
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <Link
+      to={href}
+      className="flex items-center gap-3 rounded-3xl border-2 border-ink bg-surface-raised p-4 text-ink no-underline shadow-[4px_4px_0_0_var(--color-ink)] sm:gap-5 sm:p-6 sm:shadow-[6px_6px_0_0_var(--color-ink)]"
+    >
+      {content}
     </Link>
   );
 }

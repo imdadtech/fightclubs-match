@@ -54,6 +54,7 @@ model User {
   club            Club?     @relation(fields: [clubId], references: [id])
   clubId          String?
   sessions        Session[]
+  appData         UserAppData?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -71,6 +72,16 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+// Données propres à l'application mobile/web d'un utilisateur (pour l'instant : jeton de notification push).
+model UserAppData {
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId   String @id
+  // Jeton Firebase Cloud Messaging de l'appareil
+  fcmToken String
+
+  @@index([fcmToken])
 }
 
 enum Sex {

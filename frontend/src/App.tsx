@@ -30,7 +30,7 @@ function App() {
         <Route path="/" element={<Navigate to="/onboarding" replace />} />
         <Route path="/onboarding" element={<ProfilePicker />} />
         <Route path="/onboarding/club" element={<ClubOnboarding />} />
-        <Route path="/connexion" element={<Login />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/combattant/:token" element={<FighterLink />} />
         <Route element={<RequireClub />}>
           <Route element={<ClubArea />}>
@@ -41,7 +41,10 @@ function App() {
             <Route path="/notifications/:id" element={<Contact />} />
             <Route path="/annonces" element={<ComingSoon title="Annonces" />} />
             <Route path="/profil" element={<Fighters />} />
-            <Route path="/profil/combattants/nouveau" element={<AddFighter />} />
+            <Route
+              path="/profil/combattants/nouveau"
+              element={<AddFighter />}
+            />
           </Route>
         </Route>
       </Routes>

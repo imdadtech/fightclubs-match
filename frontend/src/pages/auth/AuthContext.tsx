@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { api, ApiError } from "../../lib/api";
+import { disablePush } from "../../lib/push";
 import { AuthContext } from "./useAuth";
 import type { AuthState, SessionUser } from "./useAuth";
 
@@ -34,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    await disablePush(); // avant la fin de session : l'API a besoin du cookie
     await api("/auth/logout", { method: "POST" }).catch(() => undefined);
     setAuth({ status: "anonymous" });
   }, []);

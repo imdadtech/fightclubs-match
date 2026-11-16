@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
+import Button from "../atoms/Buttons";
 import AppLogo from "../atoms/AppLogo";
 import { BellIcon, MegaphoneIcon, ProfileIcon, SearchIcon } from "../atoms/NavIcons";
 
@@ -28,6 +29,9 @@ interface AppShellProps {
   desktopActions?: ReactNode;
   /** Logo en tête du contenu sur mobile (écrans de la fiche combattant). */
   mobileLogo?: boolean;
+  /** Déconnexion : bouton en bas de la barre latérale (desktop) ; sur mobile, en fin de contenu si `mobileLogout`. */
+  onLogout?: () => void;
+  mobileLogout?: boolean;
 }
 
 /**
@@ -45,6 +49,8 @@ function AppShell({
   hideTabs,
   desktopActions,
   mobileLogo,
+  onLogout,
+  mobileLogout,
 }: AppShellProps) {
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink min-[900px]:flex-row">
@@ -65,7 +71,14 @@ function AppShell({
             </NavLink>
           ))}
         </nav>
-        {clubName && <div className="mt-auto px-3.5 text-[13px] leading-4.5 text-ink-muted">{clubName}</div>}
+        <div className="mt-auto flex flex-col items-start gap-1">
+          {clubName && <div className="px-3.5 text-[13px] leading-4.5 text-ink-muted">{clubName}</div>}
+          {onLogout && (
+            <Button variant="ghost" size="sm" onClick={onLogout} className="px-3.5">
+              Se déconnecter
+            </Button>
+          )}
+        </div>
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -77,6 +90,13 @@ function AppShell({
         >
           {mobileLogo && <AppLogo className="flex-none text-[22px] min-[900px]:hidden" />}
           {children}
+          {onLogout && mobileLogout && (
+            <div className="mt-auto flex-none min-[900px]:hidden">
+              <Button variant="secondary" size="lg" flat onClick={onLogout} className="w-full">
+                Se déconnecter
+              </Button>
+            </div>
+          )}
         </main>
 
         {mobileActions && (

@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
 import Chip from "../../components/atoms/Chip";
+import ContactRow from "../../components/molecules/ContactRow";
 import PageHeader from "../../components/molecules/PageHeader";
+import PushPrompt from "../../components/molecules/PushPrompt";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
 import {
@@ -11,6 +13,7 @@ import {
   disciplineLabel,
   fighterName,
   formatWeight,
+  getContact,
   listProposals,
   monthLabel,
   placeOf,
@@ -31,6 +34,38 @@ const details = (p: Proposal) =>
   [disciplineLabel(p.from.discipline), p.desiredMonth && monthLabel(p.desiredMonth), placeOf(p.from.club), formatWeight(p.weightClassKg)]
     .filter(Boolean)
     .join(" · ");
+
+/** Coordonnées du club destinataire : repliées par défaut, chargées à la première ouverture. */
+function ReceiverContactDetails({ proposal }: { proposal: Proposal }) {
+  const info = useAsync(() => getContact(proposal.id), proposal.id);
+  if (info.status === "loading") return <StateMessage>Chargement des coordonnées…</StateMessage>;
+  if (info.status === "error") return <StateMessage alert>Impossible de charger les coordonnées.</StateMessage>;
+  const { club, contact } = info.data;
+  const none = !contact.whatsapp && !contact.email && !contact.phone;
+  return (
+    <div id={`contact-${proposal.id}`} className="flex flex-col gap-2">
+      <span className="text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase">Contacter {club.name}</span>
+      {none && <StateMessage>Ce club n'a partagé aucune coordonnée.</StateMessage>}
+      {contact.whatsapp && <ContactRow highlight label="WhatsApp · préféré" value={contact.whatsapp} />}
+      {contact.email && <ContactRow label="E-mail" value={contact.email} />}
+      {contact.phone && <ContactRow label="Téléphone" value={contact.phone} />}
+    </div>
+  );
+}
+
+function ReceiverContact({ proposal }: { proposal: Proposal }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-1 flex flex-col gap-2">
+      <div>
+        <Button variant="ghost" size="sm" aria-expanded={open} aria-controls={`contact-${proposal.id}`} onClick={() => setOpen((v) => !v)} className="px-0">
+          {open ? "Masquer les coordonnées" : "Afficher les coordonnées"}
+        </Button>
+      </div>
+      {open && <ReceiverContactDetails proposal={proposal} />}
+    </div>
+  );
+}
 
 function Notifications() {
   const location = useLocation();
@@ -64,6 +99,7 @@ function Notifications() {
   return (
     <ClubShell>
       <PageHeader title="Notifications" />
+      <PushPrompt />
       <div className="flex gap-2">
         <Chip active={box === "received"} onClick={() => setBox("received")} className="min-[900px]:px-4.5">
           {`Propositions reçues${pendingCount ? ` · ${pendingCount}` : ""}`}
@@ -134,6 +170,7 @@ function Notifications() {
                   ? `${other.club.name} cherche un ${formatWeight(p.weightClassKg)}`
                   : `${fighterName(mine)} propose un combat à ${other.club.name}`}
               </div>
+              {p.direction === "sent" && <ReceiverContact proposal={p} />}
               {p.status === "ACCEPTED" && (
                 <div className="mt-1">
                   <ButtonLink to={`/notifications/${p.id}`} size="sm" variant="secondary" flat className="min-[900px]:min-h-12 min-[900px]:px-6 min-[900px]:text-[15px]">

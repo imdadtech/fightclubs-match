@@ -20,6 +20,7 @@ const profiles: ProfileCardProps[] = [
     title: "Un promoteur",
     description:
       "Compose une carte, trouve des combattants. \n Publie ton gala et reçois des candidatures de clubs.",
+    comingSoon: true,
   },
 ];
 

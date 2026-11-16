@@ -31,6 +31,9 @@ function EyeIcon({ off }: { off: boolean }) {
 /** Caractères autorisés dans un numéro de téléphone : chiffres, +, espaces, points, tirets, parenthèses. */
 const sanitizePhone = (value: string) => value.replace(/[^\d+\s.\-()]/g, "");
 
+/** Champ `inputMode="numeric"` : seuls les chiffres sont acceptés (saisie ou collage). */
+const sanitizeDigits = (value: string) => value.replace(/\D/g, "");
+
 function TextField({ label, className = "", type, onChange, error, ...props }: TextFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
@@ -66,9 +69,9 @@ function TextField({ label, className = "", type, onChange, error, ...props }: T
           id={id}
           type={type}
           onChange={
-            type === "tel" && onChange
+            onChange && (type === "tel" || props.inputMode === "numeric")
               ? (e) => {
-                  e.target.value = sanitizePhone(e.target.value);
+                  e.target.value = type === "tel" ? sanitizePhone(e.target.value) : sanitizeDigits(e.target.value);
                   onChange(e);
                 }
               : onChange
