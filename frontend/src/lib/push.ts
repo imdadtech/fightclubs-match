@@ -41,5 +41,14 @@ export async function enablePush(): Promise<PushSupport> {
   return "granted";
 }
 
+/** Ré-enregistre le jeton si l'autorisation est déjà donnée, sans jamais afficher de demande. Ne lève jamais. */
+export async function syncPush(): Promise<void> {
+  try {
+    if ((await pushSupport()) === "granted") await enablePush();
+  } catch (err) {
+    console.error(err);
+  }
+}
+
 /** Retire le jeton côté API (déconnexion). Ne lève jamais. */
 export const disablePush = () => api("/notifications/token", { method: "DELETE" }).catch(() => undefined);

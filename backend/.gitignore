@@ -5,3 +5,5 @@ dist
 /src/generated/prisma
 
 logs
+
+/config/fightclubs-match-firebase-adminsdk-fbsvc-cb4e86e0c7.json

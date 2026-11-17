@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { api, ApiError } from "../../lib/api";
-import { disablePush } from "../../lib/push";
+import { disablePush, syncPush } from "../../lib/push";
 import { AuthContext } from "./useAuth";
 import type { AuthState, SessionUser } from "./useAuth";
 
@@ -25,6 +25,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       current = false;
     };
   }, []);
+
+  // À chaque connexion (formulaire ou session existante), rattache le jeton de cet appareil au compte.
+  const userId = auth.status === "signed-in" ? auth.user.id : undefined;
+  useEffect(() => {
+    if (userId) void syncPush();
+  }, [userId]);
 
   /** Relit la session (après une inscription, qui en ouvre une côté API). */
   const refresh = useCallback(async () => setAuth(await loadSession()), []);
