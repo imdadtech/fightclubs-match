@@ -37,9 +37,6 @@ function OpponentCard({ result, featured }: { result: OpponentResult; featured: 
           <div className="font-display text-[18px] leading-5.5 font-extrabold min-[900px]:text-[20px] min-[900px]:leading-6">
             {fighterName(fighter)}
           </div>
-          <div className="text-[13px] leading-4.5 text-ink-muted min-[900px]:truncate min-[900px]:leading-5">
-            {fighter.club.name} · {fighter.club.city}
-          </div>
           <div className="mt-1 hidden text-[13px] font-semibold whitespace-nowrap min-[900px]:block">{age}</div>
         </div>
         <div className="flex-none text-right min-[900px]:hidden">{verdict}</div>

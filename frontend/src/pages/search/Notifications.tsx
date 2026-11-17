@@ -174,7 +174,7 @@ function Notifications() {
               {p.status === "ACCEPTED" && (
                 <div className="mt-1">
                   <ButtonLink to={`/notifications/${p.id}`} size="sm" variant="secondary" flat className="min-[900px]:min-h-12 min-[900px]:px-6 min-[900px]:text-[15px]">
-                    Voir les coordonnées
+                    {p.result ? "Voir le résultat" : "Coordonnées et résultat"}
                   </ButtonLink>
                 </div>
               )}

@@ -5,10 +5,10 @@ import AppLogo from "../atoms/AppLogo";
 import { BellIcon, MegaphoneIcon, ProfileIcon, SearchIcon } from "../atoms/NavIcons";
 
 const links = [
+  { to: "/profil", label: "Profil", icon: <ProfileIcon /> },
   { to: "/adversaires", label: "Adversaires", icon: <SearchIcon /> },
   { to: "/annonces", label: "Annonces", icon: <MegaphoneIcon /> },
   { to: "/notifications", label: "Notifications", icon: <BellIcon /> },
-  { to: "/profil", label: "Profil", icon: <ProfileIcon /> },
 ];
 
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink";

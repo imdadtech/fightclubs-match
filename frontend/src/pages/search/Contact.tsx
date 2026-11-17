@@ -16,17 +16,18 @@ import {
   placeOf,
   sidesOf,
 } from "../../lib/fighters";
-import type { ContactInfo } from "../../lib/fighters";
+import type { ContactInfo, Proposal } from "../../lib/fighters";
 import ContactRow from "../../components/molecules/ContactRow";
 import ClubShell from "./ClubShell";
+import FightResult from "./FightResult";
 
-const eyebrow = "text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase";
 const CAPTION = "Le combat est confirmé quand les deux clubs l'ont déclaré.";
 
 function Contact() {
   const { id = "" } = useParams();
   const info = useAsync(() => getContact(id), id);
   const [confirmed, setConfirmed] = useState<ContactInfo>();
+  const [recorded, setRecorded] = useState<Proposal>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -48,7 +49,8 @@ function Contact() {
     );
   }
 
-  const { proposal, club, contact, confirmation } = confirmed ?? info.data;
+  const { club, contact, confirmation, ...rest } = confirmed ?? info.data;
+  const proposal = recorded ?? rest.proposal;
   const { mine, other } = sidesOf(proposal);
   const noContact = !contact.whatsapp && !contact.email && !contact.phone;
   const both = confirmation.mine && confirmation.theirs;
@@ -99,7 +101,6 @@ function Contact() {
         </span>
         <div>
           <h1 className="m-0 font-display text-[20px] leading-6 font-black min-[900px]:text-[28px] min-[900px]:leading-8">Combat accepté</h1>
-          <div className="text-[14px] leading-5 min-[900px]:text-[16px] min-[900px]:leading-6">Les coordonnées de {club.name} sont débloquées.</div>
         </div>
       </div>
 
@@ -128,7 +129,6 @@ function Contact() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-2.5 min-[900px]:flex-1 min-[900px]:gap-3">
-          <span className={eyebrow}>Contacter {club.name}</span>
           {noContact && (
             <StateMessage>Ce club n'a partagé aucune coordonnée. Reviens plus tard ou passe par ta fédération.</StateMessage>
           )}
@@ -137,6 +137,7 @@ function Contact() {
           {contact.phone && <ContactRow label="Téléphone" value={contact.phone} />}
         </div>
       </div>
+      <FightResult proposal={proposal} confirmed={both} onChange={setRecorded} />
     </ClubShell>
   );
 }

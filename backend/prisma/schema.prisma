@@ -39,24 +39,25 @@ model Club {
   sharePhone       Boolean  @default(false)
   sharingConsentAt DateTime
 
-  users     User[]
-  fighters  Fighter[]
-  invites   FighterInvite[]
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
+  users              User[]
+  fighters           Fighter[]
+  invites            FighterInvite[]
+  claims             ResultClaim[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 }
 
 model User {
-  id              String    @id @default(uuid())
-  email           String    @unique
+  id              String       @id @default(uuid())
+  email           String       @unique
   passwordHash    String
   termsAcceptedAt DateTime
-  club            Club?     @relation(fields: [clubId], references: [id])
+  club            Club?        @relation(fields: [clubId], references: [id])
   clubId          String?
   sessions        Session[]
   appData         UserAppData?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   @@index([clubId])
 }
@@ -95,6 +96,18 @@ enum ProposalStatus {
   DECLINED
 }
 
+enum ClaimStatus {
+  OPEN
+  CLOSED
+}
+
+// Issue d'un combat, du point de vue de la proposition : FROM = le combattant qui a proposé, TO = le destinataire.
+enum ProposalWinner {
+  FROM
+  TO
+  DRAW
+}
+
 model Fighter {
   id              String   @id @default(uuid())
   club            Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
@@ -115,30 +128,35 @@ model Fighter {
   // Renseigné quand le combattant a rempli sa fiche lui-même via un lien
   consentAt DateTime?
 
-  proposalsSent     Proposal[] @relation("ProposalFrom")
-  proposalsReceived Proposal[] @relation("ProposalTo")
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  proposalsSent     Proposal[]       @relation("ProposalFrom")
+  proposalsReceived Proposal[]       @relation("ProposalTo")
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 
   @@index([clubId])
 }
 
 // Un club propose à un autre un combat entre deux de leurs combattants.
 model Proposal {
-  id              String         @id @default(uuid())
-  fromFighter     Fighter        @relation("ProposalFrom", fields: [fromFighterId], references: [id], onDelete: Cascade)
-  fromFighterId   String
-  toFighter       Fighter        @relation("ProposalTo", fields: [toFighterId], references: [id], onDelete: Cascade)
-  toFighterId     String
-  weightClassKg   Float
+  id               String          @id @default(uuid())
+  fromFighter      Fighter         @relation("ProposalFrom", fields: [fromFighterId], references: [id], onDelete: Cascade)
+  fromFighterId    String
+  toFighter        Fighter         @relation("ProposalTo", fields: [toFighterId], references: [id], onDelete: Cascade)
+  toFighterId      String
+  weightClassKg    Float
   // Mois souhaité (« 2026-12 »), repris des critères de recherche
-  desiredMonth    String?
-  status          ProposalStatus @default(PENDING)
-  respondedAt     DateTime?
+  desiredMonth     String?
+  status           ProposalStatus  @default(PENDING)
+  respondedAt      DateTime?
   // Le combat est confirmé quand les deux clubs l'ont déclaré
-  fromConfirmedAt DateTime?
-  toConfirmedAt   DateTime?
-  createdAt       DateTime       @default(now())
+  fromConfirmedAt  DateTime?
+  toConfirmedAt    DateTime?
+  // Résultat saisi par l'un des deux clubs ; il met à jour le palmarès des deux combattants et n'est saisi qu'une fois.
+  winner           ProposalWinner?
+  resultDiscipline Discipline?
+  resultAt         DateTime?
+  createdAt        DateTime        @default(now())
+  claims           ResultClaim[]
 
   @@index([fromFighterId])
   @@index([toFighterId])
@@ -171,4 +189,21 @@ model FighterInvite {
   createdAt DateTime  @default(now())
 
   @@index([clubId])
+}
+
+// Réclamation d'un club contre le résultat saisi d'un combat. Les admins de Fight enquêtent puis corrigent le
+// palmarès à la main et passent la réclamation à CLOSED.
+model ResultClaim {
+  id         String      @id @default(uuid())
+  proposal   Proposal    @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  proposalId String
+  club       Club        @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId     String
+  message    String
+  status     ClaimStatus @default(OPEN)
+  createdAt  DateTime    @default(now())
+  closedAt   DateTime?
+
+  @@index([proposalId])
+  @@index([status])
 }

@@ -1,12 +1,17 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
+import type { Discipline } from "../../generated/prisma/enums.js";
 import { notifyClub } from "../notification/push.js";
 import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
-import { createProposalSchema, listProposalsQuerySchema } from "./proposal.schemas.js";
+import { createProposalSchema, listProposalsQuerySchema, proposalResultSchema, resultClaimSchema } from "./proposal.schemas.js";
 
 const fighterInclude = { include: withRelations } as const;
-const proposalInclude = { fromFighter: fighterInclude, toFighter: fighterInclude } as const;
+const proposalInclude = {
+  fromFighter: fighterInclude,
+  toFighter: fighterInclude,
+  claims: { select: { clubId: true, status: true } },
+} as const;
 
 type ProposalRow = NonNullable<Awaited<ReturnType<typeof findProposal>>>;
 const findProposal = (id: string) => prisma.proposal.findUnique({ where: { id }, include: proposalInclude });
@@ -18,6 +23,15 @@ const toProposalDto = (p: ProposalRow, clubId: string) => ({
   desiredMonth: p.desiredMonth,
   createdAt: p.createdAt,
   respondedAt: p.respondedAt,
+  result: p.winner && p.resultAt && p.resultDiscipline
+    ? { winner: p.winner, discipline: p.resultDiscipline, recordedAt: p.resultAt }
+    : null,
+  // Réclamation ouverte contre le résultat : `mine` si elle vient de mon club, sinon de l'autre.
+  claim: (() => {
+    const open = p.claims.filter((c) => c.status === "OPEN");
+    if (open.length === 0) return null;
+    return { mine: open.some((c) => c.clubId === clubId), theirs: open.some((c) => c.clubId !== clubId) };
+  })(),
   direction: p.toFighter.clubId === clubId ? ("received" as const) : ("sent" as const),
   from: toFighterDto(p.fromFighter),
   to: toFighterDto(p.toFighter),
@@ -138,4 +152,72 @@ export async function confirmProposal(req: Request, res: Response) {
   const field = p.fromFighter.clubId === req.clubId ? "fromConfirmedAt" : "toConfirmedAt";
   await prisma.proposal.update({ where: { id: p.id }, data: { [field]: p[field] ?? new Date() } });
   return getContact(req, res);
+}
+
+type Outcome = "win" | "loss" | "draw";
+
+/** Palmarès d'un combattant après un combat : combats +1, et victoire ou défaite (rien en cas de nul). */
+const upsertArgs = (fighterId: string, discipline: Discipline, outcome: Outcome) => ({
+  where: { fighterId_discipline: { fighterId, discipline } },
+  create: { fighterId, discipline, fights: 1, wins: outcome === "win" ? 1 : 0, losses: outcome === "loss" ? 1 : 0 },
+  update: {
+    fights: { increment: 1 },
+    ...(outcome === "win" && { wins: { increment: 1 } }),
+    ...(outcome === "loss" && { losses: { increment: 1 } }),
+  },
+});
+
+/**
+ * Un des deux clubs saisit le résultat d'un combat accepté. Le palmarès des deux combattants est mis à jour
+ * dans la même transaction (combats +1 ; victoire, défaite ou, en cas de nul, aucune des deux). Le résultat n'est saisi qu'une fois.
+ */
+export async function recordResult(req: Request, res: Response) {
+  const parsed = proposalResultSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "validation", issues: z.flattenError(parsed.error) });
+  const { winner, discipline } = parsed.data;
+
+  const p = await loadFor(req, res);
+  if (!p) return;
+  if (p.status !== "ACCEPTED") return res.status(403).json({ error: "not_accepted" });
+  if (!p.fromConfirmedAt || !p.toConfirmedAt) return res.status(403).json({ error: "not_confirmed" });
+  if (p.resultAt) return res.status(409).json({ error: "result_already_recorded" });
+
+  const outcomes: Record<"FROM" | "TO" | "DRAW", [Outcome, Outcome]> = {
+    FROM: ["win", "loss"],
+    TO: ["loss", "win"],
+    DRAW: ["draw", "draw"],
+  };
+  const [fromOutcome, toOutcome] = outcomes[winner];
+
+  const claimed = await prisma.$transaction(async (tx) => {
+    // `resultAt: null` rend la saisie atomique : si les deux clubs envoient en même temps, un seul passe.
+    const { count } = await tx.proposal.updateMany({
+      where: { id: p.id, resultAt: null },
+      data: { winner, resultDiscipline: discipline, resultAt: new Date() },
+    });
+    if (count === 0) return false;
+    await Promise.all([
+      tx.fighterRecord.upsert(upsertArgs(p.fromFighterId, discipline, fromOutcome)),
+      tx.fighterRecord.upsert(upsertArgs(p.toFighterId, discipline, toOutcome)),
+    ]);
+    return true;
+  });
+  if (!claimed) return res.status(409).json({ error: "result_already_recorded" });
+
+  res.json(toProposalDto((await findProposal(p.id))!, req.clubId!));
+}
+
+/** Un des deux clubs conteste le résultat saisi ; les admins de Fight enquêtent puis corrigent le palmarès. */
+export async function claimResult(req: Request, res: Response) {
+  const parsed = resultClaimSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "validation", issues: z.flattenError(parsed.error) });
+
+  const p = await loadFor(req, res);
+  if (!p) return;
+  if (!p.resultAt) return res.status(409).json({ error: "no_result" });
+  if (p.claims.some((c) => c.clubId === req.clubId && c.status === "OPEN"))
+    return res.status(409).json({ error: "already_claimed" });
+
+  await prisma.resultClaim.create({ data: { proposalId: p.id, clubId: req.clubId!, message: parsed.data.message } });
+  res.status(201).json(toProposalDto((await findProposal(p.id))!, req.clubId!));
 }

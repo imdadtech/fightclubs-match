@@ -192,6 +192,10 @@ export interface Proposal {
   desiredMonth: string | null;
   createdAt: string;
   respondedAt: string | null;
+  /** Résultat saisi par l'un des deux clubs ; `winner` est du point de vue de la proposition (FROM = qui a proposé). */
+  result: { winner: "FROM" | "TO" | "DRAW"; discipline: Discipline; recordedAt: string } | null;
+  /** Réclamation ouverte contre le résultat : `mine` = venue de mon club, `theirs` = venue de l'autre. */
+  claim: { mine: boolean; theirs: boolean } | null;
   direction: "received" | "sent";
   from: Fighter;
   to: Fighter;
@@ -211,6 +215,10 @@ export const acceptProposal = (id: string) => api<Proposal>(`/proposals/${id}/ac
 export const declineProposal = (id: string) => api<Proposal>(`/proposals/${id}/decline`, { method: "POST" });
 export const getContact = (id: string) => api<ContactInfo>(`/proposals/${id}/contact`);
 export const confirmProposal = (id: string) => api<ContactInfo>(`/proposals/${id}/confirm`, { method: "POST" });
+export const recordResult = (id: string, body: { winner: "FROM" | "TO" | "DRAW"; discipline: Discipline }) =>
+  api<Proposal>(`/proposals/${id}/result`, { method: "POST", body });
+export const claimResult = (id: string, message: string) =>
+  api<Proposal>(`/proposals/${id}/claim`, { method: "POST", body: { message } });
 
 /** Ton combattant et l'adversaire d'une proposition, selon qu'elle est reçue ou envoyée. */
 export const sidesOf = (p: Proposal) =>
