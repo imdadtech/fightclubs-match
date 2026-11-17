@@ -1,4 +1,7 @@
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import Credits from "./pages/credits/Credits";
+import CreditsHistory from "./pages/credits/History";
+import CreditsPricing from "./pages/credits/Pricing";
 import AddFighter from "./pages/fighters/AddFighter";
 import FighterLink from "./pages/fighters/FighterLink";
 import Fighters from "./pages/fighters/Fighters";
@@ -39,6 +42,9 @@ function App() {
             <Route path="/adversaires/:id" element={<OpponentProfile />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/notifications/:id" element={<Contact />} />
+            <Route path="/credits" element={<Credits />} />
+            <Route path="/credits/tarifs" element={<CreditsPricing />} />
+            <Route path="/credits/historique" element={<CreditsHistory />} />
             <Route path="/annonces" element={<ComingSoon title="Annonces" />} />
             <Route path="/profil" element={<Fighters />} />
             <Route

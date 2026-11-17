@@ -42,6 +42,12 @@ export const ProfileIcon = () => (
     <path d="M4 21a8 8 0 0 1 16 0" />
   </Icon>
 );
+export const CoinIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M14.5 9.5c-.6-.9-1.5-1.3-2.5-1.3-1.4 0-2.5.8-2.5 2 0 3 5.2 1.2 5.2 4.2 0 1.2-1.1 2-2.7 2-1.1 0-2.1-.5-2.7-1.4M12 6.5v1.7m0 7.6v1.7" />
+  </Icon>
+);
 export const ChevronLeftIcon = () => (
   <Icon size={20} strokeWidth={2.4}>
     <path d="m15 18-6-6 6-6" />

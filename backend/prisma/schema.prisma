@@ -43,6 +43,10 @@ model Club {
   fighters           Fighter[]
   invites            FighterInvite[]
   claims             ResultClaim[]
+  // Solde de crédits (5 offerts à l'inscription) ; l'historique est dans CreditTransaction.
+  credits            Int                 @default(5)
+  creditTransactions CreditTransaction[]
+  opponentUnlocks    OpponentUnlock[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
 }
@@ -128,6 +132,7 @@ model Fighter {
   // Renseigné quand le combattant a rempli sa fiche lui-même via un lien
   consentAt DateTime?
 
+  unlocks           OpponentUnlock[]
   proposalsSent     Proposal[]       @relation("ProposalFrom")
   proposalsReceived Proposal[]       @relation("ProposalTo")
   createdAt         DateTime         @default(now())
@@ -206,4 +211,37 @@ model ResultClaim {
 
   @@index([proposalId])
   @@index([status])
+}
+
+enum CreditReason {
+  PURCHASE
+  OPPONENT_DETAIL
+}
+
+// Historique des mouvements de crédits : positif = achat, négatif = dépense.
+model CreditTransaction {
+  id              String       @id @default(uuid())
+  club            Club         @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId          String
+  amount          Int
+  reason          CreditReason
+  // Session Stripe Checkout d'un achat : unique, ce qui rend le crédit idempotent (retour navigateur + webhook).
+  stripeSessionId String?      @unique
+  // Montant payé en centimes (achats seulement)
+  paidCents       Int?
+  createdAt       DateTime     @default(now())
+
+  @@index([clubId, createdAt])
+}
+
+// Fiche adversaire déjà payée par un club : elle reste accessible sans nouveau débit.
+model OpponentUnlock {
+  id        String   @id @default(uuid())
+  club      Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId    String
+  fighter   Fighter  @relation(fields: [fighterId], references: [id], onDelete: Cascade)
+  fighterId String
+  createdAt DateTime @default(now())
+
+  @@unique([clubId, fighterId])
 }

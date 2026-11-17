@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
+import { InsufficientCreditsError, isOpponentUnlocked, unlockOpponent } from "../credit/credit.service.js";
 import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
 import { compare, sharedDiscipline } from "./compatibility.js";
 import { detailQuerySchema, searchQuerySchema } from "./opponent.schemas.js";
@@ -42,7 +43,7 @@ export async function searchOpponents(req: Request, res: Response) {
   res.json({ fighter: toFighterDto(own, q.discipline), total: results.length, results });
 }
 
-/** Fiche d'un adversaire, comparée à un de tes combattants. */
+/** Fiche d'un adversaire, comparée à un de tes combattants. Réservée aux fiches débloquées (voir `unlockOpponentDetail`). */
 export async function getOpponent(req: Request, res: Response) {
   const parsed = detailQuerySchema.safeParse(req.query);
   if (!parsed.success) return invalid(res, parsed.error);
@@ -52,8 +53,21 @@ export async function getOpponent(req: Request, res: Response) {
     prisma.fighter.findFirst({ where: { id: String(req.params.id), clubId: { not: req.clubId } }, include: withRelations }),
   ]);
   if (!own || !opponent) return res.status(404).json({ error: "fighter_not_found" });
+  if (!(await isOpponentUnlocked(req.clubId!, opponent.id))) return res.status(403).json({ error: "locked" });
 
   const discipline = sharedDiscipline(own, opponent);
   const { gap: _gap, ...comparison } = compare(own, opponent, discipline);
   res.json({ fighter: toFighterDto(own, discipline), opponent: toFighterDto(opponent, discipline), ...comparison });
+}
+
+/** Débloque la fiche d'un adversaire : 1 crédit, une seule fois par adversaire. 402 si le solde est insuffisant. */
+export async function unlockOpponentDetail(req: Request, res: Response) {
+  const opponent = await prisma.fighter.findFirst({ where: { id: String(req.params.id), clubId: { not: req.clubId } } });
+  if (!opponent) return res.status(404).json({ error: "fighter_not_found" });
+  try {
+    res.json(await unlockOpponent(req.clubId!, opponent.id));
+  } catch (err) {
+    if (err instanceof InsufficientCreditsError) return res.status(402).json({ error: "insufficient_credits" });
+    throw err;
+  }
 }

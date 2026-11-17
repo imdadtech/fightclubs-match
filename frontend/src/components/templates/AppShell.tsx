@@ -2,13 +2,14 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../atoms/Buttons";
 import AppLogo from "../atoms/AppLogo";
-import { BellIcon, MegaphoneIcon, ProfileIcon, SearchIcon } from "../atoms/NavIcons";
+import { BellIcon, CoinIcon, MegaphoneIcon, ProfileIcon, SearchIcon } from "../atoms/NavIcons";
 
 const links = [
   { to: "/profil", label: "Profil", icon: <ProfileIcon /> },
   { to: "/adversaires", label: "Adversaires", icon: <SearchIcon /> },
   { to: "/annonces", label: "Annonces", icon: <MegaphoneIcon /> },
   { to: "/notifications", label: "Notifications", icon: <BellIcon /> },
+  { to: "/credits", label: "Crédits", icon: <CoinIcon /> },
 ];
 
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink";

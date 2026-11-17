@@ -5,6 +5,7 @@ import BackLink from "../../components/molecules/BackLink";
 import PageHeader from "../../components/molecules/PageHeader";
 import StateMessage from "../../components/molecules/StateMessage";
 import { ApiError } from "../../lib/api";
+import { formatCredits, getCredits, unlockOpponent } from "../../lib/credits";
 import { useAsync } from "../../hooks/useAsync";
 import {
   compatibilityLabel,
@@ -46,6 +47,46 @@ function summary(d: OpponentDetail, month: string): string {
   const months = d.opponent.availableMonths.filter((m) => d.fighter.availableMonths.includes(m) || m === month);
   const text = parts.length ? `${parts.join(", ")}.` : "Les profils sont compatibles.";
   return months.length ? `${text} Disponible en ${months.map(monthName).join(" et ")}.` : text;
+}
+
+/** Fiche verrouillée : afficher le détail coûte des crédits, une seule fois par adversaire. */
+function UnlockPanel({ opponentId, onUnlocked }: { opponentId: string; onUnlocked: () => void }) {
+  const credits = useAsync(getCredits, "credits");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  if (credits.status !== "done") return <StateMessage alert={credits.status === "error"}>{credits.status === "error" ? "Impossible de charger tes crédits." : "Chargement…"}</StateMessage>;
+
+  const cost = credits.data.costs.opponentDetail;
+  const enough = credits.data.balance >= cost;
+  const unlock = async () => {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await unlockOpponent(opponentId);
+      onUnlocked();
+    } catch (err) {
+      setError(err instanceof ApiError && err.code === "insufficient_credits" ? "Tu n'as plus assez de crédits." : "Le déblocage a échoué. Réessaie dans un instant.");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3 rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:max-w-xl min-[900px]:p-5.5">
+      <h2 className="m-0 font-display text-[20px] leading-6 font-black">Fiche détaillée verrouillée</h2>
+      <p className="m-0 text-[14px] leading-5 text-ink-muted min-[900px]:text-[15px]">
+        Afficher le détail de cet adversaire coûte {formatCredits(cost)}, une seule fois : tu pourras ensuite le revoir quand tu veux.
+        Tu as {formatCredits(credits.data.balance)}.
+      </p>
+      {error && <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">{error}</p>}
+      <div className="flex flex-wrap items-center gap-3">
+        {enough ? (
+          <Button size="lg" disabled={busy} onClick={unlock}>{`Débloquer · ${formatCredits(cost)}`}</Button>
+        ) : (
+          <ButtonLink to="/credits" size="lg">Acheter des crédits</ButtonLink>
+        )}
+      </div>
+    </div>
+  );
 }
 
 function OpponentProfile() {
@@ -97,6 +138,8 @@ function OpponentProfile() {
         <PageHeader title="Fiche adversaire" desktopOnly />
         {detail.status === "loading" ? (
           <StateMessage>Chargement de la fiche…</StateMessage>
+        ) : detail.error instanceof ApiError && detail.error.code === "locked" ? (
+          <UnlockPanel opponentId={id} onUnlocked={detail.reload} />
         ) : (
           <StateMessage alert>
             {detail.error instanceof ApiError && detail.error.status === 404
