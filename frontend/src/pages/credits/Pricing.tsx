@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Button from "../../components/atoms/Buttons";
 import BackLink from "../../components/molecules/BackLink";
 import PageHeader from "../../components/molecules/PageHeader";
@@ -17,6 +17,7 @@ import ClubShell from "../search/ClubShell";
 
 function Pricing() {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const info = useAsync(getCredits, "credits");
   const [busy, setBusy] = useState<string>();
   const [message, setMessage] = useState<{ text: string; alert?: boolean }>();
@@ -31,15 +32,8 @@ function Pricing() {
     if (!sessionId || confirmed.current) return;
     confirmed.current = true;
     confirmCheckout(sessionId).then(
-      ({ added }) => {
-        setMessage({
-          text:
-            added > 0
-              ? `Paiement reçu : ${formatCredits(added)} ajouté${added > 1 ? "s" : ""}.`
-              : "Paiement déjà pris en compte.",
-        });
-        info.reload();
-      },
+      // Paiement accepté : retour sur « Crédits », où un toast le confirme.
+      ({ added }) => navigate("/credits", { replace: true, state: { paid: { added } } }),
       () =>
         setMessage({
           text: "Le paiement n'a pas pu être vérifié. Si tu as été débité, les crédits arriveront dans quelques instants.",

@@ -1,13 +1,26 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import Toast from "../../components/molecules/Toast";
 import PageHeader from "../../components/molecules/PageHeader";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
-import { formatPrice, getCredits } from "../../lib/credits";
+import { formatCredits, formatPrice, getCredits } from "../../lib/credits";
 import ClubShell from "../search/ClubShell";
 
 /** Accueil des crédits : solde, puis accès à l'achat et à l'historique. */
 function Credits() {
   const info = useAsync(getCredits, "credits");
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Retour d'un paiement réussi (état posé par la page d'achat) : toast, puis l'état est retiré pour qu'un rechargement ne le réaffiche pas.
+  const [toast, setToast] = useState<string | undefined>(() => {
+    const paid = (location.state as { paid?: { added: number } } | null)?.paid;
+    if (!paid) return undefined;
+    return paid.added > 0 ? `Paiement accepté : ${formatCredits(paid.added)} ajouté${paid.added > 1 ? "s" : ""}.` : "Paiement accepté.";
+  });
+  useEffect(() => {
+    if (location.state) navigate(location.pathname, { replace: true, state: null });
+  }, [location.state, location.pathname, navigate]);
 
   return (
     <ClubShell>
@@ -73,6 +86,7 @@ function Credits() {
           </nav>
         </>
       )}
+      {toast && <Toast message={toast} onClose={() => setToast(undefined)} />}
     </ClubShell>
   );
 }

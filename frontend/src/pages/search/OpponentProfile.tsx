@@ -21,17 +21,35 @@ import type { Fighter, OpponentDetail } from "../../lib/fighters";
 import ClubShell from "./ClubShell";
 import { useSearch } from "./useSearch";
 
-function Side({ tone, label, fighter }: { tone: "red" | "blue"; label: string; fighter: Fighter }) {
+function Side({
+  tone,
+  label,
+  fighter,
+}: {
+  tone: "red" | "blue";
+  label: string;
+  fighter: Fighter;
+}) {
   const red = tone === "red";
   return (
     <div
       className={`flex min-w-0 flex-1 flex-col gap-0.5 rounded-2xl border-t-4 p-3 min-[900px]:p-4 ${
-        red ? "border-corner-red bg-red-tint" : "border-corner-blue bg-blue-tint"
+        red
+          ? "border-corner-red bg-red-tint"
+          : "border-corner-blue bg-blue-tint"
       }`}
     >
-      <span className={`text-[12px] font-bold tracking-[0.08em] uppercase ${red ? "text-red-deep" : "text-corner-blue"}`}>{label}</span>
-      <span className="font-display text-[20px] leading-6 font-black min-[900px]:text-[24px] min-[900px]:leading-7">{fighterName(fighter)}</span>
-      <span className="text-[12px] leading-4 text-ink-muted min-[900px]:text-[13px] min-[900px]:leading-4.5">{fighter.club.name}</span>
+      <span
+        className={`text-[12px] font-bold tracking-[0.08em] uppercase ${red ? "text-red-deep" : "text-corner-blue"}`}
+      >
+        {label}
+      </span>
+      <span className="font-display text-[20px] leading-6 font-black min-[900px]:text-[24px] min-[900px]:leading-7">
+        {fighterName(fighter)}
+      </span>
+      <span className="text-[12px] leading-4 text-ink-muted min-[900px]:text-[13px] min-[900px]:leading-4.5">
+        {fighter.club.name}
+      </span>
     </div>
   );
 }
@@ -41,20 +59,42 @@ const record = (f: Fighter) => `${f.wins} V · ${f.losses} D`;
 /** Phrase de synthèse construite avec les vraies données des deux combattants. */
 function summary(d: OpponentDetail, month: string): string {
   const parts: string[] = [];
-  if (d.fighter.weightClassesKg.includes(d.commonWeightKg)) parts.push("Même catégorie de poids possible");
-  if (d.fighter.discipline === d.opponent.discipline) parts.push("même discipline");
-  if (Math.abs(d.fighter.fights - d.opponent.fights) <= 4) parts.push("expérience proche");
-  const months = d.opponent.availableMonths.filter((m) => d.fighter.availableMonths.includes(m) || m === month);
-  const text = parts.length ? `${parts.join(", ")}.` : "Les profils sont compatibles.";
-  return months.length ? `${text} Disponible en ${months.map(monthName).join(" et ")}.` : text;
+  if (d.fighter.weightClassesKg.includes(d.commonWeightKg))
+    parts.push("Même catégorie de poids possible");
+  if (d.fighter.discipline === d.opponent.discipline)
+    parts.push("même discipline");
+  if (Math.abs(d.fighter.fights - d.opponent.fights) <= 4)
+    parts.push("expérience proche");
+  const months = d.opponent.availableMonths.filter(
+    (m) => d.fighter.availableMonths.includes(m) || m === month,
+  );
+  const text = parts.length
+    ? `${parts.join(", ")}.`
+    : "Les profils sont compatibles.";
+  return months.length
+    ? `${text} Disponible en ${months.map(monthName).join(" et ")}.`
+    : text;
 }
 
 /** Fiche verrouillée : afficher le détail coûte des crédits, une seule fois par adversaire. */
-function UnlockPanel({ opponentId, onUnlocked }: { opponentId: string; onUnlocked: () => void }) {
+function UnlockPanel({
+  opponentId,
+  onUnlocked,
+}: {
+  opponentId: string;
+  onUnlocked: () => void;
+}) {
   const credits = useAsync(getCredits, "credits");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  if (credits.status !== "done") return <StateMessage alert={credits.status === "error"}>{credits.status === "error" ? "Impossible de charger tes crédits." : "Chargement…"}</StateMessage>;
+  if (credits.status !== "done")
+    return (
+      <StateMessage alert={credits.status === "error"}>
+        {credits.status === "error"
+          ? "Impossible de charger tes crédits."
+          : "Chargement…"}
+      </StateMessage>
+    );
 
   const cost = credits.data.costs.opponentDetail;
   const enough = credits.data.balance >= cost;
@@ -65,24 +105,45 @@ function UnlockPanel({ opponentId, onUnlocked }: { opponentId: string; onUnlocke
       await unlockOpponent(opponentId);
       onUnlocked();
     } catch (err) {
-      setError(err instanceof ApiError && err.code === "insufficient_credits" ? "Tu n'as plus assez de crédits." : "Le déblocage a échoué. Réessaie dans un instant.");
+      setError(
+        err instanceof ApiError && err.code === "insufficient_credits"
+          ? "Tu n'as plus assez de crédits."
+          : "Le déblocage a échoué. Réessaie dans un instant.",
+      );
       setBusy(false);
     }
   };
 
   return (
     <div className="flex flex-col gap-3 rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:max-w-xl min-[900px]:p-5.5">
-      <h2 className="m-0 font-display text-[20px] leading-6 font-black">Fiche détaillée verrouillée</h2>
+      <h2 className="m-0 font-display text-[20px] leading-6 font-black">
+        Fiche détaillée verrouillée
+      </h2>
       <p className="m-0 text-[14px] leading-5 text-ink-muted min-[900px]:text-[15px]">
-        Afficher le détail de cet adversaire coûte {formatCredits(cost)}, une seule fois : tu pourras ensuite le revoir quand tu veux.
-        Tu as {formatCredits(credits.data.balance)}.
+        Afficher le détail de cet adversaire coûte {formatCredits(cost)}, une
+        seule fois : tu pourras ensuite le revoir quand tu veux. Tu as{" "}
+        {formatCredits(credits.data.balance)}.
       </p>
-      {error && <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">{error}</p>}
+      {error && (
+        <p
+          role="alert"
+          className="m-0 text-[14px] leading-5 font-bold text-red-deep"
+        >
+          {error}
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         {enough ? (
-          <Button size="lg" disabled={busy} onClick={unlock}>{`Débloquer · ${formatCredits(cost)}`}</Button>
+          <Button
+            size="lg"
+            disabled={busy}
+            onClick={unlock}
+            className="p-4"
+          >{`Débloquer`}</Button>
         ) : (
-          <ButtonLink to="/credits" size="lg">Acheter des crédits</ButtonLink>
+          <ButtonLink to="/credits" size="lg" className="p-4">
+            Acheter des crédits
+          </ButtonLink>
         )}
       </div>
     </div>
@@ -96,7 +157,10 @@ function OpponentProfile() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
   const detail = useAsync(
-    () => (criteria ? getOpponent(id, criteria.fighterId) : Promise.reject(new Error("no criteria"))),
+    () =>
+      criteria
+        ? getOpponent(id, criteria.fighterId)
+        : Promise.reject(new Error("no criteria")),
     `${id}|${criteria?.fighterId}`,
   );
   if (!criteria) return <Navigate to="/adversaires" replace />;
@@ -123,13 +187,35 @@ function OpponentProfile() {
     }
   };
 
-  const pass = <ButtonLink to="/adversaires/resultats" variant="secondary" size="lg" flat className="px-5 min-[900px]:px-7">Passer</ButtonLink>;
+  const pass = (
+    <ButtonLink
+      to="/adversaires/resultats"
+      variant="secondary"
+      size="lg"
+      flat
+      className="px-5 min-[900px]:px-7"
+    >
+      Passer
+    </ButtonLink>
+  );
   const propose1 = (extra: string) => (
-    <Button size="lg" className={extra} disabled={detail.status !== "done" || sending} onClick={propose}>
+    <Button
+      size="lg"
+      className={extra}
+      disabled={detail.status !== "done" || sending}
+      onClick={propose}
+    >
       Proposer ce combat
     </Button>
   );
-  const errorText = error && <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">{error}</p>;
+  const errorText = error && (
+    <p
+      role="alert"
+      className="m-0 text-[14px] leading-5 font-bold text-red-deep"
+    >
+      {error}
+    </p>
+  );
 
   if (detail.status !== "done") {
     return (
@@ -138,7 +224,8 @@ function OpponentProfile() {
         <PageHeader title="Fiche adversaire" desktopOnly />
         {detail.status === "loading" ? (
           <StateMessage>Chargement de la fiche…</StateMessage>
-        ) : detail.error instanceof ApiError && detail.error.code === "locked" ? (
+        ) : detail.error instanceof ApiError &&
+          detail.error.code === "locked" ? (
           <UnlockPanel opponentId={id} onUnlocked={detail.reload} />
         ) : (
           <StateMessage alert>
@@ -153,7 +240,11 @@ function OpponentProfile() {
 
   const { fighter: own, opponent, commonWeightKg, compatibility } = detail.data;
   const rows: [string, string, string][] = [
-    [formatWeights(own.weightClassesKg), "Catégories", formatWeights(opponent.weightClassesKg)],
+    [
+      formatWeights(own.weightClassesKg),
+      "Catégories",
+      formatWeights(opponent.weightClassesKg),
+    ],
     [`${own.age} ans`, "Âge", `${opponent.age} ans`],
     [formatHeight(own.heightCm), "Taille", formatHeight(opponent.heightCm)],
     [String(own.fights), "Combats", String(opponent.fights)],
@@ -196,8 +287,12 @@ function OpponentProfile() {
 
           <div className="flex flex-col gap-2.5 rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:gap-3 min-[900px]:p-5.5">
             <div className="flex items-baseline justify-between">
-              <span className="text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase">Compatibilité</span>
-              <span className={`text-[13px] font-bold min-[900px]:text-[14px] ${compatibility === "very" ? "text-success" : "text-ink"}`}>
+              <span className="text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase">
+                Compatibilité
+              </span>
+              <span
+                className={`text-[13px] font-bold min-[900px]:text-[14px] ${compatibility === "very" ? "text-success" : "text-ink"}`}
+              >
                 {compatibilityLabel(compatibility)}
               </span>
             </div>
@@ -205,7 +300,9 @@ function OpponentProfile() {
               <span className="font-display text-[36px] leading-10 font-black min-[900px]:text-[48px] min-[900px]:leading-13">
                 {formatWeight(commonWeightKg)}
               </span>
-              <span className="text-[14px] font-semibold text-ink-muted min-[900px]:text-[16px]">catégorie commune</span>
+              <span className="text-[14px] font-semibold text-ink-muted min-[900px]:text-[16px]">
+                catégorie commune
+              </span>
             </div>
             <p className="m-0 text-[14px] leading-5 text-ink-muted min-[900px]:text-[15px] min-[900px]:leading-5.5">
               {summary(detail.data, criteria.month)}
@@ -217,7 +314,9 @@ function OpponentProfile() {
           <div className="grid grid-cols-[1fr_auto_1fr] bg-surface-sunken px-4 py-2.5 text-[12px] font-bold tracking-[0.08em] uppercase min-[900px]:px-5.5 min-[900px]:py-3">
             <span className="text-red-deep">{own.firstName}</span>
             <span className="text-center text-ink-muted">Comparatif</span>
-            <span className="text-right text-corner-blue">{opponent.firstName}</span>
+            <span className="text-right text-corner-blue">
+              {opponent.firstName}
+            </span>
           </div>
           {rows.map(([mine, name, theirs], i) => (
             <div
@@ -225,7 +324,9 @@ function OpponentProfile() {
               className={`grid grid-cols-[1fr_auto_1fr] px-4 py-[11px] text-[15px] font-bold min-[900px]:px-5.5 min-[900px]:py-3.5 min-[900px]:text-[17px] ${i > 0 ? "border-t border-line" : ""}`}
             >
               <span>{mine}</span>
-              <span className="text-[13px] font-medium text-ink-muted min-[900px]:text-[14px]">{name}</span>
+              <span className="text-[13px] font-medium text-ink-muted min-[900px]:text-[14px]">
+                {name}
+              </span>
               <span className="text-right">{theirs}</span>
             </div>
           ))}
