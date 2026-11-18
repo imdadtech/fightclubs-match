@@ -15,12 +15,13 @@ export async function searchOpponents(req: Request, res: Response) {
   if (!parsed.success) return invalid(res, parsed.error);
   const q = parsed.data;
 
-  const own = await prisma.fighter.findFirst({ where: { id: q.fighterId, clubId: req.clubId }, include: withRelations });
+  const own = await prisma.fighter.findFirst({ where: { id: q.fighterId, clubId: req.clubId, deletedAt: null }, include: withRelations });
   if (!own) return res.status(404).json({ error: "fighter_not_found" });
 
   const found = await prisma.fighter.findMany({
     where: {
       clubId: { not: req.clubId },
+      deletedAt: null,
       weightClassesKg: { hasSome: q.weights },
       records: {
         some: {
@@ -49,8 +50,8 @@ export async function getOpponent(req: Request, res: Response) {
   if (!parsed.success) return invalid(res, parsed.error);
 
   const [own, opponent] = await Promise.all([
-    prisma.fighter.findFirst({ where: { id: parsed.data.fighterId, clubId: req.clubId }, include: withRelations }),
-    prisma.fighter.findFirst({ where: { id: String(req.params.id), clubId: { not: req.clubId } }, include: withRelations }),
+    prisma.fighter.findFirst({ where: { id: parsed.data.fighterId, clubId: req.clubId, deletedAt: null }, include: withRelations }),
+    prisma.fighter.findFirst({ where: { id: String(req.params.id), clubId: { not: req.clubId }, deletedAt: null }, include: withRelations }),
   ]);
   if (!own || !opponent) return res.status(404).json({ error: "fighter_not_found" });
   if (!(await isOpponentUnlocked(req.clubId!, opponent.id))) return res.status(403).json({ error: "locked" });
@@ -62,7 +63,7 @@ export async function getOpponent(req: Request, res: Response) {
 
 /** Débloque la fiche d'un adversaire : 1 crédit, une seule fois par adversaire. 402 si le solde est insuffisant. */
 export async function unlockOpponentDetail(req: Request, res: Response) {
-  const opponent = await prisma.fighter.findFirst({ where: { id: String(req.params.id), clubId: { not: req.clubId } } });
+  const opponent = await prisma.fighter.findFirst({ where: { id: String(req.params.id), clubId: { not: req.clubId }, deletedAt: null } });
   if (!opponent) return res.status(404).json({ error: "fighter_not_found" });
   try {
     res.json(await unlockOpponent(req.clubId!, opponent.id));

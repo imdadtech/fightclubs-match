@@ -22,6 +22,9 @@ interface FighterFormFlowProps {
   variant: "club" | "link";
   /** Nom du club : bandeau et consentement du parcours par lien. */
   clubName?: string;
+  /** Modification d'une fiche existante : formulaire pré-rempli (`initial`) et textes adaptés. */
+  edit?: boolean;
+  initial?: FighterForm;
   /** Envoie la fiche. Doit lever une erreur si l'envoi échoue. */
   onSubmit: (input: FighterInput) => Promise<void>;
 }
@@ -31,6 +34,11 @@ const COPY = {
     step1: { title: "Nouveau combattant", subtitle: "Renseigne les informations de ton combattant." },
     step2: { title: "Profil sportif", subtitle: "Ces informations servent à trouver des adversaires compatibles." },
     submit: "Ajouter le combattant",
+  },
+  edit: {
+    step1: { title: "Modifier le combattant", subtitle: "Mets à jour les informations de ton combattant." },
+    step2: { title: "Profil sportif", subtitle: "Ces informations servent à trouver des adversaires compatibles." },
+    submit: "Enregistrer les modifications",
   },
   link: {
     step1: {
@@ -56,17 +64,18 @@ function submitErrorMessage(error: unknown): string {
 }
 
 /** Formulaire en deux étapes (identité, puis profil sportif), partagé par le parcours club et le parcours par lien. */
-function FighterFormFlow({ variant, clubName, onSubmit }: FighterFormFlowProps) {
+function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: FighterFormFlowProps) {
   const isLink = variant === "link";
   const [step, setStep] = useState<1 | 2>(1);
-  const [form, setForm] = useState<FighterForm>(initialFighterForm);
+  const [form, setForm] = useState<FighterForm>(initial ?? initialFighterForm);
   const [showErrors, setShowErrors] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Les erreurs n'apparaissent qu'après un clic sur « Suivant » / « Envoyer » qui échoue.
   const errors = showErrors ? (step === 1 ? validateIdentity(form) : validateProfile(form, isLink)) : {};
-  const copy = COPY[variant][step === 1 ? "step1" : "step2"];
+  const copyKey = edit ? "edit" : variant;
+  const copy = COPY[copyKey][step === 1 ? "step1" : "step2"];
 
   const update = (patch: Partial<FighterForm>) => setForm((f) => ({ ...f, ...patch }));
   const revealFirstError = () =>
@@ -204,7 +213,7 @@ function FighterFormFlow({ variant, clubName, onSubmit }: FighterFormFlowProps) 
           </Button>
         ) : (
           <Button size="lg" className="flex-1 px-0 min-[900px]:flex-none min-[900px]:px-8" disabled={submitting || (isLink && !form.consent)} onClick={() => void submit()}>
-            {submitting ? "Envoi…" : COPY[variant].submit}
+            {submitting ? "Envoi…" : COPY[copyKey].submit}
           </Button>
         )}
       </div>

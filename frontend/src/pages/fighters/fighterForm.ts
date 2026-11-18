@@ -95,3 +95,18 @@ export function toFighterInput(form: FighterForm): FighterInput {
     }),
   };
 }
+
+/** Pré-remplit le formulaire avec la fiche existante d'un combattant (modification). */
+export function formFromFighter(f: FighterInput): FighterForm {
+  return {
+    ...initialFighterForm,
+    firstName: f.firstName,
+    lastName: f.lastName,
+    birthDate: f.birthDate,
+    sex: f.sex,
+    weights: [...f.weightClassesKg],
+    height: f.heightCm === null ? "" : String(f.heightCm),
+    disciplines: f.records.map((r) => r.discipline),
+    records: Object.fromEntries(f.records.map((r) => [r.discipline, { fights: String(r.fights), wins: String(r.wins) }])),
+  };
+}

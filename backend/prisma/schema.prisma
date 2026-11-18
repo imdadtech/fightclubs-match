@@ -113,16 +113,18 @@ enum ProposalWinner {
 }
 
 model Fighter {
-  id              String   @id @default(uuid())
-  club            Club     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  id              String    @id @default(uuid())
+  club            Club      @relation(fields: [clubId], references: [id], onDelete: Cascade)
   clubId          String
   firstName       String
   lastName        String
   // Catégories de poids possibles, en kg (71 = « −71 kg », 63.5 = « −63,5 kg »)
   weightClassesKg Float[]
   sex             Sex
-  birthDate       DateTime @db.Date
+  birthDate       DateTime  @db.Date
   heightCm        Int?
+  // Combattant supprimé par son club : archivé (invisible partout) pour garder l'historique de ses combats.
+  deletedAt       DateTime?
   // Mois où le combattant est disponible, au format « 2026-12 »
   availableMonths String[]
 

@@ -53,8 +53,8 @@ export async function createProposal(req: Request, res: Response) {
   const { fromFighterId, toFighterId, weightClassKg, desiredMonth } = parsed.data;
 
   const [from, to] = await Promise.all([
-    prisma.fighter.findFirst({ where: { id: fromFighterId, clubId: req.clubId } }),
-    prisma.fighter.findFirst({ where: { id: toFighterId, clubId: { not: req.clubId } } }),
+    prisma.fighter.findFirst({ where: { id: fromFighterId, clubId: req.clubId, deletedAt: null } }),
+    prisma.fighter.findFirst({ where: { id: toFighterId, clubId: { not: req.clubId }, deletedAt: null } }),
   ]);
   if (!from || !to) return res.status(404).json({ error: "fighter_not_found" });
 

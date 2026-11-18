@@ -169,6 +169,11 @@ export function searchQuery(c: SearchCriteria): string {
 }
 
 export const listOwnFighters = () => api<Fighter[]>("/fighters");
+/** Fiche complète d'un de mes combattants (pour la modifier). */
+export type FighterDetails = FighterInput & { id: string };
+export const getOwnFighter = (id: string) => api<FighterDetails>(`/fighters/${id}`);
+export const updateFighter = (id: string, input: FighterInput) => api<Fighter>(`/fighters/${id}`, { method: "PUT", body: input });
+export const deleteFighter = (id: string) => api<void>(`/fighters/${id}`, { method: "DELETE" });
 export const createFighter = (input: FighterInput) => api<Fighter>("/fighters", { method: "POST", body: input });
 
 /** Lien à usage unique pour qu'un combattant remplisse lui-même sa fiche. */

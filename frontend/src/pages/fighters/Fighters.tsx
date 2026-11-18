@@ -5,7 +5,8 @@ import FighterCard from "../../components/molecules/FighterCard";
 import Modal from "../../components/molecules/Modal";
 import PageHeader from "../../components/molecules/PageHeader";
 import StateMessage from "../../components/molecules/StateMessage";
-import { createInvite } from "../../lib/fighters";
+import { createInvite, deleteFighter, fighterName } from "../../lib/fighters";
+import type { Fighter } from "../../lib/fighters";
 import { useAuth } from "../auth/useAuth";
 import ClubShell from "../search/ClubShell";
 import { useSearch } from "../search/useSearch";
@@ -21,10 +22,32 @@ const NEW_FIGHTER = "/profil/combattants/nouveau";
 
 /** « Mes combattants » : la liste des fiches du club, l'ajout, et le lien à envoyer à un combattant. */
 function Fighters() {
-  const { load, fighters } = useSearch();
+  const { load, fighters, refresh } = useSearch();
   const { auth } = useAuth();
   const [invite, setInvite] = useState<Invite | null>(null);
   const [copied, setCopied] = useState(false);
+  const [toDelete, setToDelete] = useState<Fighter | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string>();
+
+  const askDelete = (fighter: Fighter) => {
+    setDeleteError(undefined);
+    setToDelete(fighter);
+  };
+  const confirmDelete = async () => {
+    if (!toDelete) return;
+    setDeleting(true);
+    setDeleteError(undefined);
+    try {
+      await deleteFighter(toDelete.id);
+      await refresh();
+      setToDelete(null);
+    } catch {
+      setDeleteError("La suppression a échoué. Réessaie dans un instant.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const clubName = (auth.status === "signed-in" && auth.user.club?.name) || fighters[0]?.club.name;
   const count = `${fighters.length} combattant${fighters.length > 1 ? "s" : ""}`;
@@ -77,7 +100,7 @@ function Fighters() {
       {fighters.length > 0 && (
         <div className="flex flex-col gap-3.5 min-[900px]:grid min-[900px]:grid-cols-3 min-[900px]:gap-5">
           {fighters.map((fighter) => (
-            <FighterCard key={fighter.id} fighter={fighter} />
+            <FighterCard key={fighter.id} fighter={fighter} onDelete={askDelete} />
           ))}
         </div>
       )}
@@ -109,6 +132,29 @@ function Fighters() {
             <input id="invite-url" readOnly aria-label="Lien à envoyer" value={invite.url} onFocus={(e) => e.currentTarget.select()} />
           </div>
         )}
+      </Modal>
+
+      <Modal
+        open={toDelete !== null}
+        onClose={() => setToDelete(null)}
+        title="Supprimer ce combattant ?"
+        footer={
+          <>
+            <Button variant="subtle" onClick={() => setToDelete(null)}>
+              Annuler
+            </Button>
+            <Button variant="secondary" disabled={deleting} onClick={() => void confirmDelete()}>
+              {deleting ? "Suppression…" : "Supprimer"}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <p className="m-0 text-[15px] leading-5.5">
+            <strong>{toDelete && fighterName(toDelete)}</strong> disparaît de ta liste et des recherches, et ses propositions en attente sont annulées. Ses combats déjà acceptés et leurs résultats restent dans l'historique.
+          </p>
+          {deleteError && <StateMessage alert>{deleteError}</StateMessage>}
+        </div>
       </Modal>
     </ClubShell>
   );

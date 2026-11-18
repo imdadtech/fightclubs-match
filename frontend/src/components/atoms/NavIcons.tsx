@@ -48,6 +48,12 @@ export const CoinIcon = () => (
     <path d="M14.5 9.5c-.6-.9-1.5-1.3-2.5-1.3-1.4 0-2.5.8-2.5 2 0 3 5.2 1.2 5.2 4.2 0 1.2-1.1 2-2.7 2-1.1 0-2.1-.5-2.7-1.4M12 6.5v1.7m0 7.6v1.7" />
   </Icon>
 );
+export const TrashIcon = () => (
+  <Icon size={20}>
+    <path d="M4 7h16M10 11v6M14 11v6" />
+    <path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3" />
+  </Icon>
+);
 export const ChevronLeftIcon = () => (
   <Icon size={20} strokeWidth={2.4}>
     <path d="m15 18-6-6 6-6" />

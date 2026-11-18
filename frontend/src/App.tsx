@@ -3,6 +3,7 @@ import Credits from "./pages/credits/Credits";
 import CreditsHistory from "./pages/credits/History";
 import CreditsPricing from "./pages/credits/Pricing";
 import AddFighter from "./pages/fighters/AddFighter";
+import EditFighter from "./pages/fighters/EditFighter";
 import FighterLink from "./pages/fighters/FighterLink";
 import Fighters from "./pages/fighters/Fighters";
 import ClubOnboarding from "./pages/onboarding/club/ClubOnboarding";
@@ -47,6 +48,7 @@ function App() {
             <Route path="/credits/historique" element={<CreditsHistory />} />
             <Route path="/annonces" element={<ComingSoon title="Annonces" />} />
             <Route path="/profil" element={<Fighters />} />
+            <Route path="/profil/combattants/:id/modifier" element={<EditFighter />} />
             <Route
               path="/profil/combattants/nouveau"
               element={<AddFighter />}
