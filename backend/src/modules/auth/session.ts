@@ -7,10 +7,14 @@ const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
+const isProd = process.env.NODE_ENV === "production";
+
 const cookieOptions: CookieOptions = {
   httpOnly: true,
-  sameSite: "lax",
-  secure: process.env.NODE_ENV === "production",
+  // Prod : le frontend (web.app) et l'API (run.app) sont sur des sites différents, donc le cookie doit être
+  // `SameSite=None` (qui exige `Secure`). En dev (localhost), `lax` suffit.
+  sameSite: isProd ? "none" : "lax",
+  secure: isProd,
   path: "/",
 };
 

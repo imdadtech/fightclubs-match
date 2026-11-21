@@ -1,11 +1,103 @@
+locals {
+  image = "${var.region}-docker.pkg.dev/${var.project_id}/fightclubs/backend:${var.image_tag}"
+
+  # Valeurs sensibles : stockées dans Secret Manager, jamais dans ce fichier ni dans le state.
+  secrets = ["DATABASE_URL", "DIRECT_URL", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"]
+}
+
+data "google_project" "this" {
+  project_id = var.project_id
+}
+
+resource "google_project_service" "apis" {
+  for_each           = toset(["run.googleapis.com", "secretmanager.googleapis.com"])
+  project            = var.project_id
+  service            = each.key
+  disable_on_destroy = false
+}
+
+# Conteneurs de secrets uniquement ; les versions (valeurs) sont ajoutées à la main :
+#   printf '%s' "$VALEUR" | gcloud secrets versions add NOM --data-file=- --project fightclubs-match
+resource "google_secret_manager_secret" "app" {
+  for_each  = toset(local.secrets)
+  project   = var.project_id
+  secret_id = each.key
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [google_project_service.apis]
+}
+
+# Le service Cloud Run tourne avec le compte de service Compute par défaut.
+resource "google_secret_manager_secret_iam_member" "runtime" {
+  for_each  = google_secret_manager_secret.app
+  project   = var.project_id
+  secret_id = each.value.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${data.google_project.this.number}-compute@developer.gserviceaccount.com"
+}
+
+# Notifications push : le service utilise ses Application Default Credentials (pas de clé JSON en prod).
+resource "google_project_iam_member" "fcm" {
+  project = var.project_id
+  role    = "roles/firebasecloudmessaging.admin"
+  member  = "serviceAccount:${data.google_project.this.number}-compute@developer.gserviceaccount.com"
+}
+
 module "cloud_run" {
   source  = "GoogleCloudPlatform/cloud-run/google"
-  # Locked to 0.20, allows minor updates – check for latest version
   version = "~> 0.34"
 
-  # Required variables
-  service_name           = "<SERVICE NAME>"
-  project_id             = var.project_id
-  location               = "<LOCATION>"
-  image                  = "gcr.io/cloudrun/hello"
+  service_name = "fightclubs-api"
+  project_id   = var.project_id
+  location     = var.region
+  image        = local.image
+
+  # Cloud Run injecte PORT=8080 ; l'API lit process.env.PORT.
+  ports = {
+    name = "http1"
+    port = 8080
+  }
+
+  env_vars = [
+    { name = "NODE_ENV", value = "production" },
+    { name = "LOG_LEVEL", value = "info" },
+    { name = "FRONTEND_URL", value = var.frontend_url },
+  ]
+
+  env_secret_vars = [
+    for name in local.secrets : {
+      name = name
+      value_from = [{
+        secret_key_ref = {
+          key  = "latest"
+          name = google_secret_manager_secret.app[name].secret_id
+        }
+      }]
+    }
+  ]
+
+  # Scale-to-zero : pas d'instance active sans trafic (démarrage à froid au premier appel).
+  # Surcharger la variable remplace toute la map : on remet les annotations par défaut du module.
+  template_annotations = {
+    "run.googleapis.com/client-name"   = "terraform"
+    "generated-by"                     = "terraform"
+    "autoscaling.knative.dev/maxScale" = "2"
+    "autoscaling.knative.dev/minScale" = "0"
+  }
+
+  # API publique : l'authentification est gérée par l'application (sessions).
+  members = ["allUsers"]
+
+  depends_on = [
+    google_project_service.apis,
+    google_secret_manager_secret_iam_member.runtime,
+    google_project_iam_member.fcm,
+  ]
+}
+
+output "service_url" {
+  value = module.cloud_run.service_url
 }

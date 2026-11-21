@@ -7,3 +7,10 @@ dist
 logs
 
 /config/fightclubs-match-firebase-adminsdk-fbsvc-cb4e86e0c7.json
+.env.*
+!.env.example
+
+*.tfvars
+!*.tfvars.example
+.terraform/
+*.tfstate*

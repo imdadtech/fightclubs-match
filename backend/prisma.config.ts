@@ -10,6 +10,7 @@ export default defineConfig({
     seed: "tsx scripts/seed.ts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Neon : les migrations passent par la connexion directe (sans pooler) ; en dev, DATABASE_URL suffit.
+    url: process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"],
   },
 });
