@@ -1,0 +1,60 @@
+import { Link } from "react-router-dom";
+import { ButtonLink } from "../../components/atoms/Buttons";
+import EmptyState from "../../components/molecules/EmptyState";
+import ScreenTitle from "../../components/molecules/interclub/ScreenTitle";
+import StateMessage from "../../components/molecules/StateMessage";
+import { useAsync } from "../../hooks/useAsync";
+import { formatDate, listInterclubs } from "../../lib/interclub";
+import InterclubScreen from "./InterclubScreen";
+
+/** Les interclubs organisés par le club : point d'entrée de la barre latérale. */
+function InterclubList() {
+  const list = useAsync(listInterclubs, "interclubs");
+
+  return (
+    <InterclubScreen
+      mobileActions={
+        <ButtonLink to="/interclubs/nouveau" size="lg" className="w-full px-8">
+          Nouvel interclub
+        </ButtonLink>
+      }
+    >
+      <div className="min-[900px]:flex min-[900px]:items-end min-[900px]:justify-between min-[900px]:gap-6">
+        <ScreenTitle title="Interclubs" subtitle="Réunis les boxeurs de plusieurs clubs et valide des sparrings équilibrés." />
+        <div className="hidden flex-none min-[900px]:block">
+          <ButtonLink to="/interclubs/nouveau" size="lg" className="px-8 whitespace-nowrap">
+            Nouvel interclub
+          </ButtonLink>
+        </div>
+      </div>
+
+      {list.status === "loading" && <StateMessage>Chargement de tes interclubs…</StateMessage>}
+      {list.status === "error" && <StateMessage alert>Impossible de charger tes interclubs. Recharge la page.</StateMessage>}
+      {list.status === "done" && list.data.length === 0 && (
+        <EmptyState title="Aucun interclub">Crée ton premier interclub pour préparer des sparrings avec d'autres clubs.</EmptyState>
+      )}
+      {list.status === "done" && list.data.length > 0 && (
+        <ul className="m-0 flex list-none flex-col gap-3.5 p-0 min-[900px]:max-w-190 min-[900px]:gap-3">
+          {list.data.map((i) => (
+            <li key={i.id}>
+              <Link
+                to={`/interclubs/${i.id}/boxeurs`}
+                className="flex items-center gap-3 rounded-lg bg-surface-raised px-3.5 py-3 text-ink no-underline shadow-soft hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink min-[900px]:px-5.5 min-[900px]:py-4.5"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-[17px] leading-5.5 font-extrabold min-[900px]:text-[19px]">{i.name}</span>
+                  <span className="block text-[13px] text-ink-muted">
+                    {formatDate(i.date)} · {i.clubs.length} clubs · {i.clubs.reduce((n, c) => n + c.boxerCount, 0)} boxeurs
+                  </span>
+                </span>
+                <span className="flex-none text-[13px] font-bold text-red-deep">Ouvrir</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </InterclubScreen>
+  );
+}
+
+export default InterclubList;

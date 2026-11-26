@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AppLogo from "../../components/atoms/AppLogo";
 import Button from "../../components/atoms/Buttons";
 import TextField from "../../components/molecules/form/TextField";
@@ -8,15 +8,13 @@ import { ApiError } from "../../lib/api";
 import { useAuth } from "./useAuth";
 
 function Login() {
-  const { auth, login } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
-  const from = (useLocation().state as { from?: string } | null)?.from ?? "/adversaires";
+  const from = (useLocation().state as { from?: string } | null)?.from ?? "/profil";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
-
-  if (auth.status === "signed-in") return <Navigate to={from} replace />;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();

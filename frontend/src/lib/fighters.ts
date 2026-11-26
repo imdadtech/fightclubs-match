@@ -1,13 +1,12 @@
 import { api } from "./api";
 
-export type Discipline = "BOXE_ANGLAISE" | "MUAY_THAI" | "KICK_BOXING" | "K1" | "MMA";
+export type Discipline = "BOXE_ANGLAISE" | "MUAY_THAI" | "KICK_BOXING" | "K1";
 
 export const DISCIPLINES: { value: Discipline; label: string }[] = [
   { value: "BOXE_ANGLAISE", label: "Boxe anglaise" },
   { value: "MUAY_THAI", label: "Muay-thaï" },
   { value: "KICK_BOXING", label: "Kick-boxing" },
   { value: "K1", label: "K-1" },
-  { value: "MMA", label: "MMA" },
 ];
 export const disciplineLabel = (d: Discipline) => DISCIPLINES.find((x) => x.value === d)?.label ?? d;
 
@@ -35,6 +34,9 @@ export interface DisciplineRecord {
   discipline: Discipline;
   fights: number;
   wins: number;
+  /** Parmi les victoires : par KO et par TKO. */
+  koWins: number;
+  tkoWins: number;
   losses: number;
 }
 
@@ -44,13 +46,17 @@ export interface Fighter {
   lastInitial: string;
   club: ClubSummary;
   sex: Sex;
-  /** Discipline recherchée (ou principale) et son palmarès : `fights`, `wins`, `losses`. */
+  /** Discipline recherchée (ou principale) et son palmarès : `fights`, `wins` (dont `koWins`, `tkoWins`), `losses`. */
   discipline: Discipline;
   weightClassesKg: number[];
   age: number;
   heightCm: number | null;
+  /** Années de pratique de la boxe (null pour les fiches créées avant ce champ). */
+  boxingYears: number | null;
   fights: number;
   wins: number;
+  koWins: number;
+  tkoWins: number;
   losses: number;
   /** Palmarès de chaque discipline pratiquée. */
   records: DisciplineRecord[];
@@ -75,11 +81,14 @@ export interface FighterInput {
   sex: Sex;
   weightClassesKg: number[];
   heightCm: number | null;
-  records: { discipline: Discipline; fights: number; wins: number }[];
+  boxingYears: number;
+  records: { discipline: Discipline; fights: number; wins: number; koWins: number; tkoWins: number }[];
 }
 
 export const fighterName = (f: Pick<Fighter, "firstName" | "lastInitial">) => `${f.firstName} ${f.lastInitial}.`;
 export const fighterInitials = (f: Pick<Fighter, "firstName" | "lastInitial">) => `${f.firstName[0]}${f.lastInitial}`;
+/** « 6 ans » ; « — » si non renseigné. */
+export const formatBoxingYears = (years: number | null) => (years === null ? "—" : `${years} an${years > 1 ? "s" : ""}`);
 export const formatHeight = (cm: number | null) => (cm === null ? "—" : `${(cm / 100).toFixed(2).replace(".", ",")} m`);
 /** « Lyon (69) » */
 export const placeOf = (club: ClubSummary) => `${club.city} (${club.postalCode.slice(0, 2)})`;
@@ -104,12 +113,12 @@ export const compatibilityLabel = (c: Compatibility) => (c === "very" ? "✓ Tr�
 
 export interface SearchCriteria {
   fighterId: string;
-  discipline: Discipline;
+  /** Disciplines recherchées, parmi celles que ton combattant pratique (au moins une). */
+  disciplines: Discipline[];
   weights: number[];
   /** « 2026-12 » ; vide = pas de date. */
   month: string;
   /** Champs facultatifs : chaîne vide = pas de limite. */
-  minFights: string;
   maxFights: string;
   minWins: string;
   maxLosses: string;
@@ -134,35 +143,24 @@ export interface OpponentDetail {
   compatibility: Compatibility;
 }
 
+/** Disciplines pratiquées par un combattant, dans l'ordre de la liste DISCIPLINES. */
+export const practicedDisciplines = (f: Pick<Fighter, "records">): Discipline[] =>
+  DISCIPLINES.map((d) => d.value).filter((d) => f.records.some((r) => r.discipline === d));
+
 export const criteriaForFighter = (fighter: Fighter, month = ""): SearchCriteria => ({
   fighterId: fighter.id,
-  discipline: fighter.discipline,
+  disciplines: practicedDisciplines(fighter),
   weights: fighter.weightClassesKg,
   month,
-  minFights: "",
   maxFights: "",
   minWins: "",
   maxLosses: "",
 });
 
-const toLimit = (value: string): number | undefined => {
-  const n = Number.parseInt(value.trim(), 10);
-  return Number.isNaN(n) ? undefined : n;
-};
-
-/** Un minimum supérieur au maximum est une erreur (champ facultatif vide = pas de limite). */
-export function fightsRangeError(c: SearchCriteria): string | undefined {
-  const min = toLimit(c.minFights);
-  const max = toLimit(c.maxFights);
-  return min !== undefined && max !== undefined && min > max
-    ? "Le minimum doit être inférieur ou égal au maximum."
-    : undefined;
-}
-
 export function searchQuery(c: SearchCriteria): string {
-  const params = new URLSearchParams({ fighterId: c.fighterId, discipline: c.discipline, weights: c.weights.join(",") });
+  const params = new URLSearchParams({ fighterId: c.fighterId, disciplines: c.disciplines.join(","), weights: c.weights.join(",") });
   if (c.month) params.set("month", c.month);
-  for (const [key, value] of [["minFights", c.minFights], ["maxFights", c.maxFights], ["minWins", c.minWins], ["maxLosses", c.maxLosses]] as const) {
+  for (const [key, value] of [["maxFights", c.maxFights], ["minWins", c.minWins], ["maxLosses", c.maxLosses]] as const) {
     if (value.trim()) params.set(key, value.trim());
   }
   return params.toString();
@@ -170,7 +168,7 @@ export function searchQuery(c: SearchCriteria): string {
 
 export const listOwnFighters = () => api<Fighter[]>("/fighters");
 /** Fiche complète d'un de mes combattants (pour la modifier). */
-export type FighterDetails = FighterInput & { id: string };
+export type FighterDetails = Omit<FighterInput, "boxingYears"> & { id: string; boxingYears: number | null };
 export const getOwnFighter = (id: string) => api<FighterDetails>(`/fighters/${id}`);
 export const updateFighter = (id: string, input: FighterInput) => api<Fighter>(`/fighters/${id}`, { method: "PUT", body: input });
 export const deleteFighter = (id: string) => api<void>(`/fighters/${id}`, { method: "DELETE" });

@@ -7,7 +7,6 @@ const DISCIPLINE_VALUES: Record<string, string> = {
   "Muay-thaï": "MUAY_THAI",
   "Kick-boxing": "KICK_BOXING",
   "K-1": "K1",
-  MMA: "MMA",
 };
 
 const FEDERATION_VALUES: Record<string, string> = {

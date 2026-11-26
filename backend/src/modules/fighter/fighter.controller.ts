@@ -40,7 +40,8 @@ export async function getOwnFighter(req: Request, res: Response) {
     sex: fighter.sex,
     weightClassesKg: [...fighter.weightClassesKg].sort((a, b) => a - b),
     heightCm: fighter.heightCm,
-    records: fighter.records.map(({ discipline, fights, wins }) => ({ discipline, fights, wins })),
+    boxingYears: fighter.boxingYears,
+    records: fighter.records.map(({ discipline, fights, wins, koWins, tkoWins }) => ({ discipline, fights, wins, koWins, tkoWins })),
   });
 }
 
@@ -68,8 +69,8 @@ export async function updateFighter(req: Request, res: Response) {
       const losses = before && before.fights === r.fights && before.wins === r.wins ? before.losses : r.fights - r.wins;
       await tx.fighterRecord.upsert({
         where: { fighterId_discipline: { fighterId: id, discipline: r.discipline } },
-        create: { fighterId: id, discipline: r.discipline, fights: r.fights, wins: r.wins, losses },
-        update: { fights: r.fights, wins: r.wins, losses },
+        create: { fighterId: id, discipline: r.discipline, fights: r.fights, wins: r.wins, koWins: r.koWins, tkoWins: r.tkoWins, losses },
+        update: { fights: r.fights, wins: r.wins, koWins: r.koWins, tkoWins: r.tkoWins, losses },
       });
     }
     return tx.fighter.update({ where: { id }, data: editable, include: withRelations });

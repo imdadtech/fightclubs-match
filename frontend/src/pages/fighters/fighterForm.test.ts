@@ -9,8 +9,12 @@ const valid: FighterForm = {
   birthDate: "1999-09-02",
   weights: [81, 71],
   height: "183",
+  boxingYears: "6",
   disciplines: ["BOXE_ANGLAISE", "MUAY_THAI"],
-  records: { BOXE_ANGLAISE: { fights: "7", wins: "5" }, MUAY_THAI: { fights: "3", wins: "2" } },
+  records: {
+    BOXE_ANGLAISE: { fights: "7", wins: "5", koWins: "2", tkoWins: "1" },
+    MUAY_THAI: { fights: "3", wins: "2", koWins: "0", tkoWins: "0" },
+  },
 };
 
 describe("validateIdentity", () => {
@@ -39,9 +43,20 @@ describe("validateProfile", () => {
   });
 
   it("les victoires ne dépassent pas les combats, discipline par discipline", () => {
-    const errors = validateProfile({ ...valid, records: { ...valid.records, MUAY_THAI: { fights: "3", wins: "4" } } }, false);
+    const errors = validateProfile({ ...valid, records: { ...valid.records, MUAY_THAI: { fights: "3", wins: "4", koWins: "0", tkoWins: "0" } } }, false);
     expect(errors["wins:MUAY_THAI"]).toBeDefined();
     expect(errors["wins:BOXE_ANGLAISE"]).toBeUndefined();
+  });
+
+  it("les victoires par KO + TKO ne dépassent pas les victoires", () => {
+    const errors = validateProfile({ ...valid, records: { ...valid.records, BOXE_ANGLAISE: { fights: "7", wins: "5", koWins: "3", tkoWins: "3" } } }, false);
+    expect(errors["koWins:BOXE_ANGLAISE"]).toBeDefined();
+    expect(errors["koWins:MUAY_THAI"]).toBeUndefined();
+  });
+
+  it("exige le nombre d'années de boxe", () => {
+    expect(validateProfile({ ...valid, boxingYears: "" }, false).boxingYears).toBeDefined();
+    expect(validateProfile({ ...valid, boxingYears: "0" }, false).boxingYears).toBeUndefined();
   });
 
   it("le consentement n'est exigé que dans le parcours par lien", () => {
@@ -60,16 +75,17 @@ describe("toFighterInput", () => {
       sex: "MALE",
       weightClassesKg: [71, 81],
       heightCm: 183,
+      boxingYears: 6,
       records: [
-        { discipline: "BOXE_ANGLAISE", fights: 7, wins: 5 },
-        { discipline: "MUAY_THAI", fights: 3, wins: 2 },
+        { discipline: "BOXE_ANGLAISE", fights: 7, wins: 5, koWins: 2, tkoWins: 1 },
+        { discipline: "MUAY_THAI", fights: 3, wins: 2, koWins: 0, tkoWins: 0 },
       ],
     });
   });
 
   it("taille vide → null, palmarès vide → 0", () => {
-    const input = toFighterInput({ ...valid, height: "", records: { BOXE_ANGLAISE: { fights: "", wins: "" } }, disciplines: ["BOXE_ANGLAISE"] });
+    const input = toFighterInput({ ...valid, height: "", records: { BOXE_ANGLAISE: { fights: "", wins: "", koWins: "", tkoWins: "" } }, disciplines: ["BOXE_ANGLAISE"] });
     expect(input.heightCm).toBeNull();
-    expect(input.records).toEqual([{ discipline: "BOXE_ANGLAISE", fights: 0, wins: 0 }]);
+    expect(input.records).toEqual([{ discipline: "BOXE_ANGLAISE", fights: 0, wins: 0, koWins: 0, tkoWins: 0 }]);
   });
 });

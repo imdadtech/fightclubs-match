@@ -11,17 +11,16 @@ import {
   DISCIPLINES,
   WEIGHT_CLASSES_KG,
   criteriaForFighter,
-  disciplineLabel,
-  fightsRangeError,
   fighterName,
   formatWeight,
   formatWeights,
   monthLabel,
+  practicedDisciplines,
   searchOpponents,
   searchQuery,
   upcomingMonths,
 } from "../../lib/fighters";
-import type { Discipline, SearchCriteria } from "../../lib/fighters";
+import type { Discipline, Fighter, SearchCriteria } from "../../lib/fighters";
 import ClubShell from "./ClubShell";
 import { useSearch } from "./useSearch";
 
@@ -32,9 +31,8 @@ const FIELD = "min-[900px]:gap-2";
 function Criteria() {
   const { load, fighters, criteria, setCriteria } = useSearch();
   const navigate = useNavigate();
-  const rangeError = criteria ? fightsRangeError(criteria) : undefined;
   const search = useAsync(
-    () => (criteria && !rangeError ? searchOpponents(criteria) : Promise.resolve(null)),
+    () => (criteria ? searchOpponents(criteria) : Promise.resolve(null)),
     criteria ? searchQuery(criteria) : "none",
     250,
   );
@@ -60,12 +58,8 @@ function Criteria() {
 
   const update = (patch: Partial<SearchCriteria>) => setCriteria({ ...criteria, ...patch });
   const count = search.status === "done" && search.data ? search.data.total : undefined;
-  const disabledReason = rangeError
-    ? rangeError
-    : count === 0
-      ? "Aucun combattant ne correspond : élargis tes critères."
-      : undefined;
-  const canSearch = !rangeError && count !== undefined && count > 0;
+  const disabledReason = count === 0 ? "Aucun combattant ne correspond : élargis tes critères." : undefined;
+  const canSearch = count !== undefined && count > 0;
   const submit = () => navigate("/adversaires/resultats");
   const weightOptions = [...new Set([...WEIGHT_CLASSES_KG, ...criteria.weights])].sort((a, b) => a - b);
 
@@ -115,7 +109,12 @@ function Criteria() {
             ))}
           </SelectField>
 
-          <DisciplineChips value={criteria.discipline} onChange={(discipline) => update({ discipline })} className="min-[900px]:col-span-2" />
+          <DisciplineChips
+            fighter={fighters.find((f) => f.id === criteria.fighterId)}
+            value={criteria.disciplines}
+            onChange={(disciplines) => update({ disciplines })}
+            className="min-[900px]:col-span-2"
+          />
 
           <ChipGroup
             className="min-[900px]:col-span-2"
@@ -145,8 +144,7 @@ function Criteria() {
           </SelectField>
 
           <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5 min-[900px]:col-span-2 min-[900px]:grid-cols-subgrid min-[900px]:gap-x-4 min-[900px]:gap-y-5">
-            <TextField className={FIELD} label="Combats minimum" inputMode="numeric" value={criteria.minFights} onChange={(e) => update({ minFights: e.target.value })} />
-            <TextField className={FIELD} label="Combats maximum" inputMode="numeric" value={criteria.maxFights} placeholder="Sans limite" error={rangeError} onChange={(e) => update({ maxFights: e.target.value })} />
+            <TextField className={`${FIELD} col-span-2`} label="Combats maximum" inputMode="numeric" value={criteria.maxFights} placeholder="Sans limite" onChange={(e) => update({ maxFights: e.target.value })} />
             <TextField className={FIELD} label="Victoires minimum" inputMode="numeric" value={criteria.minWins} onChange={(e) => update({ minWins: e.target.value })} />
             <TextField className={FIELD} label="Défaites maximum" inputMode="numeric" value={criteria.maxLosses} placeholder="Peu importe" onChange={(e) => update({ maxLosses: e.target.value })} />
           </div>
@@ -174,17 +172,30 @@ function Criteria() {
   );
 }
 
-function DisciplineChips({ value, onChange, className }: { value: Discipline; onChange: (d: Discipline) => void; className?: string }) {
+/** Disciplines recherchées : uniquement celles que ton combattant pratique, au moins une. */
+function DisciplineChips({
+  fighter,
+  value,
+  onChange,
+  className,
+}: {
+  fighter: Fighter | undefined;
+  value: Discipline[];
+  onChange: (d: Discipline[]) => void;
+  className?: string;
+}) {
+  const options = DISCIPLINES.filter((d) => fighter && practicedDisciplines(fighter).includes(d.value));
   return (
     <ChipGroup
       className={className}
       labelGap="gap-1.5 min-[900px]:gap-2"
-      label="Discipline"
-      options={DISCIPLINES.map((d) => d.label)}
-      value={[disciplineLabel(value)]}
+      label="Disciplines"
+      hint={options.length > 1 ? "(plusieurs choix, parmi celles de ton combattant)" : undefined}
+      options={options.map((d) => d.label)}
+      value={options.filter((d) => value.includes(d.value)).map((d) => d.label)}
       onChange={(labels) => {
-        const picked = DISCIPLINES.find((d) => labels.includes(d.label) && d.value !== value);
-        if (picked) onChange(picked.value);
+        const picked = options.filter((d) => labels.includes(d.label)).map((d) => d.value);
+        if (picked.length > 0) onChange(picked);
       }}
     />
   );

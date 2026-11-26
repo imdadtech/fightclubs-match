@@ -11,6 +11,7 @@ import {
   compatibilityLabel,
   createProposal,
   fighterName,
+  formatBoxingYears,
   formatHeight,
   formatWeight,
   formatWeights,
@@ -55,6 +56,7 @@ function Side({
 }
 
 const record = (f: Fighter) => `${f.wins} V · ${f.losses} D`;
+const finishes = (f: Fighter) => `${f.koWins} / ${f.tkoWins}`;
 
 /** Phrase de synthèse construite avec les vraies données des deux combattants. */
 function summary(d: OpponentDetail, month: string): string {
@@ -247,8 +249,10 @@ function OpponentProfile() {
     ],
     [`${own.age} ans`, "Âge", `${opponent.age} ans`],
     [formatHeight(own.heightCm), "Taille", formatHeight(opponent.heightCm)],
+    [formatBoxingYears(own.boxingYears), "Années de boxe", formatBoxingYears(opponent.boxingYears)],
     [String(own.fights), "Combats", String(opponent.fights)],
     [record(own), "Palmarès", record(opponent)],
+    [finishes(own), "Par KO / TKO", finishes(opponent)],
   ];
 
   return (

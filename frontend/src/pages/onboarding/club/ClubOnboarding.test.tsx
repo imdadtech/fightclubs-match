@@ -11,9 +11,9 @@ const refresh = vi.fn(async () => {
   events.push("refresh");
 });
 
-function AdversairesPage() {
+function ProfilPage() {
   events.push("redirect");
-  return <h1>Page adversaires</h1>;
+  return <h1>Page profil</h1>;
 }
 
 function setup() {
@@ -26,7 +26,7 @@ function setup() {
       <MemoryRouter>
         <Routes>
           <Route path="/" element={<ClubOnboarding />} />
-          <Route path="/adversaires" element={<AdversairesPage />} />
+          <Route path="/profil" element={<ProfilPage />} />
         </Routes>
       </MemoryRouter>
     </AuthContext.Provider>,
@@ -142,12 +142,12 @@ describe("ClubOnboarding : envoi à l'API", () => {
     return user;
   }
 
-  it("redirige vers la recherche d'adversaires quand l'API crée le compte", async () => {
+  it("redirige vers le profil quand l'API crée le compte", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 201 }));
     vi.stubGlobal("fetch", fetchMock);
     await fillAllSteps();
 
-    expect(await screen.findByRole("heading", { name: "Page adversaires" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Page profil" })).toBeInTheDocument();
     // Régression : sans relire la session, l'app se croyait déconnectée et renvoyait vers la connexion.
     expect(events).toEqual(["refresh", "redirect"]);
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).club.disciplines).toEqual(["BOXE_ANGLAISE"]);

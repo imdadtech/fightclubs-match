@@ -2,7 +2,8 @@ import { createHash, randomBytes } from "node:crypto";
 import type { CookieOptions, NextFunction, Request, Response } from "express";
 import { prisma } from "../../db/prisma.js";
 
-export const SESSION_COOKIE = "fc_session";
+// `__session` : seul cookie que Firebase Hosting transmet à Cloud Run.
+export const SESSION_COOKIE = "__session";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -11,9 +12,9 @@ const isProd = process.env.NODE_ENV === "production";
 
 const cookieOptions: CookieOptions = {
   httpOnly: true,
-  // Prod : le frontend (web.app) et l'API (run.app) sont sur des sites différents, donc le cookie doit être
-  // `SameSite=None` (qui exige `Secure`). En dev (localhost), `lax` suffit.
-  sameSite: isProd ? "none" : "lax",
+  // Prod : l'API est servie sur la même origine que le front (rewrite Firebase `/api`), donc `lax` suffit
+  // et Safari/iOS (qui bloque les cookies tiers) accepte le cookie.
+  sameSite: "lax",
   secure: isProd,
   path: "/",
 };
