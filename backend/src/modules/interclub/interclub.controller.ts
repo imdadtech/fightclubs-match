@@ -4,7 +4,14 @@ import { prisma } from "../../db/prisma.js";
 import type { Fighter, FighterRecord, Interclub, InterclubBoxer, InterclubClub, Sparring } from "../../generated/prisma/client.js";
 import { categoryFromBirthDate, compare, proposePairs } from "./interclub.matching.js";
 import type { MatchBoxer, Thresholds } from "./interclub.matching.js";
-import { createBoxerSchema, createInterclubSchema, searchClubsSchema, updateBoxerSchema, updateSparringSchema } from "./interclub.schemas.js";
+import {
+  createBoxerSchema,
+  createInterclubSchema,
+  createSparringSchema,
+  searchClubsSchema,
+  updateBoxerSchema,
+  updateSparringSchema,
+} from "./interclub.schemas.js";
 
 type Boxer = InterclubBoxer & { participant: InterclubClub };
 
@@ -283,6 +290,49 @@ async function findSparring(req: Request, interclub: Interclub): Promise<Sparrin
   });
 }
 
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+/** Sparring déjà existant entre deux boxeurs, dans un sens ou dans l'autre (hors `exceptId`). */
+const findDuel = (tx: Tx, x: string, y: string, exceptId?: string) =>
+  tx.sparring.findFirst({
+    where: {
+      id: exceptId ? { not: exceptId } : undefined,
+      OR: [
+        { boxerAId: x, boxerBId: y },
+        { boxerAId: y, boxerBId: x },
+      ],
+    },
+  });
+
+/** Un adversaire doit venir d'un autre club et être de la même catégorie d'âge. */
+const canFace = (subject: Boxer, opponent: Boxer) => opponent.participantId !== subject.participantId && opponent.ageCategory === subject.ageCategory;
+
+/**
+ * Crée un sparring choisi par l'entraîneur (même hors seuils). Un boxeur peut avoir plusieurs adversaires ;
+ * seul le même duel ne peut pas exister deux fois.
+ */
+export async function createSparring(req: Request, res: Response) {
+  const interclub = await findOwn(req);
+  if (!interclub) return res.status(404).json({ error: "interclub_not_found" });
+  const parsed = createSparringSchema.safeParse(req.body);
+  if (!parsed.success) return validation(res, parsed.error);
+  const { boxerAId, boxerBId } = parsed.data;
+
+  let error: string | undefined;
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${interclub.id}))`;
+    const boxers = await tx.interclubBoxer.findMany({ where: { id: { in: [boxerAId, boxerBId] }, interclubId: interclub.id }, include: withParticipant });
+    const subject = boxers.find((b) => b.id === boxerAId);
+    const opponent = boxers.find((b) => b.id === boxerBId);
+    if (!subject || !opponent) return void (error = "boxer_not_found");
+    if (!canFace(subject, opponent)) return void (error = "opponent_not_allowed");
+    if (await findDuel(tx, subject.id, opponent.id)) return void (error = "sparring_exists");
+    await tx.sparring.create({ data: { interclubId: interclub.id, boxerAId: subject.id, boxerBId: opponent.id, coachChoice: true } });
+  });
+  if (error) return res.status(error === "boxer_not_found" ? 404 : 409).json({ error });
+  res.status(201).json(await loadSparrings(interclub));
+}
+
 /** Valide / dévalide un sparring, et/ou remplace l'adversaire du boxeur sujet (même hors seuils). */
 export async function updateSparring(req: Request, res: Response) {
   const interclub = await findOwn(req);
@@ -301,15 +351,9 @@ export async function updateSparring(req: Request, res: Response) {
         include: withParticipant,
       });
       if (!opponent || opponent.id === sparring.boxerAId) return void (error = "opponent_not_found");
-      if (opponent.participantId === sparring.boxerA.participantId || opponent.ageCategory !== sparring.boxerA.ageCategory) {
-        return void (error = "opponent_not_allowed");
-      }
-      const other = await tx.sparring.findFirst({
-        where: { interclubId: interclub.id, id: { not: sparring.id }, OR: [{ boxerAId: opponent.id }, { boxerBId: opponent.id }] },
-      });
-      if (other?.validatedAt) return void (error = "opponent_in_validated_sparring");
-      // L'adversaire quitte sa proposition en cours ; l'ancien adversaire redevient libre.
-      if (other) await tx.sparring.delete({ where: { id: other.id } });
+      if (!canFace(sparring.boxerA, opponent)) return void (error = "opponent_not_allowed");
+      // L'adversaire garde ses autres sparrings ; on refuse seulement un duel qui existe déjà.
+      if (await findDuel(tx, sparring.boxerAId, opponent.id, sparring.id)) return void (error = "sparring_exists");
       await tx.sparring.update({ where: { id: sparring.id }, data: { boxerBId: opponent.id, coachChoice: true } });
     }
     if (validated !== undefined) {
@@ -320,39 +364,52 @@ export async function updateSparring(req: Request, res: Response) {
   res.json(await loadSparrings(interclub));
 }
 
-/** Adversaires possibles pour le boxeur sujet d'un sparring : autres clubs, même catégorie d'âge. */
+/**
+ * Adversaires possibles pour `subject` : autres clubs, même catégorie d'âge. `CURRENT` : l'adversaire du sparring
+ * modifié ; `PAIRED` : déjà opposé à `subject` dans un autre sparring (non sélectionnable) ; `BUSY` : déjà dans
+ * d'autres sparrings, il peut quand même en faire un de plus.
+ */
+async function candidatesFor(interclub: Interclub, subject: Boxer, current?: SparringWithBoxers) {
+  const [sparrings, boxers] = await Promise.all([
+    prisma.sparring.findMany({ where: { interclubId: interclub.id }, select: { id: true, boxerAId: true, boxerBId: true } }),
+    prisma.interclubBoxer.findMany({
+      where: { interclubId: interclub.id, id: { not: subject.id }, participantId: { not: subject.participantId }, ageCategory: subject.ageCategory },
+      include: withParticipant,
+    }),
+  ]);
+  const t = thresholds(interclub);
+  const match = toMatch(subject);
+  const candidates = boxers.map((b) => {
+    const own = sparrings.filter((s) => s.boxerAId === b.id || s.boxerBId === b.id);
+    const facesSubject = own.some((s) => s.id !== current?.id && (s.boxerAId === subject.id || s.boxerBId === subject.id));
+    const status = current?.boxerBId === b.id ? "CURRENT" : facesSubject ? "PAIRED" : own.length > 0 ? "BUSY" : "FREE";
+    return { boxer: boxerDto(b), compatibility: compare(match, toMatch(b), t), status, sparringCount: own.length };
+  });
+  const score = (c: (typeof candidates)[number]) => c.compatibility.weightGapKg + c.compatibility.fightGap;
+  candidates.sort(
+    (a, b) =>
+      Number(a.status === "PAIRED") - Number(b.status === "PAIRED") ||
+      a.sparringCount - b.sparringCount ||
+      score(a) - score(b) ||
+      a.boxer.lastName.localeCompare(b.boxer.lastName),
+  );
+  return { subject: boxerDto(subject), candidates };
+}
+
+/** Adversaires possibles pour remplacer celui d'un sparring. */
 export async function listCandidates(req: Request, res: Response) {
   const interclub = await findOwn(req);
   if (!interclub) return res.status(404).json({ error: "interclub_not_found" });
   const sparring = await findSparring(req, interclub);
   if (!sparring) return res.status(404).json({ error: "sparring_not_found" });
+  res.json(await candidatesFor(interclub, sparring.boxerA, sparring));
+}
 
-  const { sparrings } = await loadSparrings(interclub);
-  const byBoxer = new Map(sparrings.flatMap((s) => [[s.boxerA.id, s] as const, [s.boxerB.id, s] as const]));
-  const boxers = await prisma.interclubBoxer.findMany({
-    where: {
-      interclubId: interclub.id,
-      id: { not: sparring.boxerAId },
-      participantId: { not: sparring.boxerA.participantId },
-      ageCategory: sparring.boxerA.ageCategory,
-    },
-    include: withParticipant,
-  });
-  const t = thresholds(interclub);
-  const subject = toMatch(sparring.boxerA);
-  const candidates = boxers.map((b) => {
-    const s = byBoxer.get(b.id);
-    const status = !s ? "FREE" : s.id === sparring.id ? "CURRENT" : s.validated ? "IN_SPARRING" : "IN_PROPOSAL";
-    return {
-      boxer: boxerDto(b),
-      compatibility: compare(subject, toMatch(b), t),
-      status,
-      sparringNumber: status === "IN_SPARRING" ? s!.number : null,
-    };
-  });
-  const score = (c: (typeof candidates)[number]) => c.compatibility.weightGapKg + c.compatibility.fightGap;
-  candidates.sort(
-    (a, b) => Number(a.status === "IN_SPARRING") - Number(b.status === "IN_SPARRING") || score(a) - score(b) || a.boxer.lastName.localeCompare(b.boxer.lastName),
-  );
-  res.json({ subject: boxerDto(sparring.boxerA), candidates });
+/** Adversaires possibles pour ajouter un sparring à un boxeur. */
+export async function listBoxerCandidates(req: Request, res: Response) {
+  const interclub = await findOwn(req);
+  if (!interclub) return res.status(404).json({ error: "interclub_not_found" });
+  const boxer = await prisma.interclubBoxer.findFirst({ where: { id: String(req.params.boxerId), interclubId: interclub.id }, include: withParticipant });
+  if (!boxer) return res.status(404).json({ error: "boxer_not_found" });
+  res.json(await candidatesFor(interclub, boxer));
 }

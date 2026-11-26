@@ -3,13 +3,14 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
 import BackLink from "../../components/molecules/interclub/InterclubBack";
 import BoxerList from "../../components/molecules/interclub/BoxerList";
+import ChoiceGroup from "../../components/molecules/interclub/ChoiceGroup";
 import ClubTabs from "../../components/molecules/interclub/ClubTabs";
 import ScreenTitle from "../../components/molecules/interclub/ScreenTitle";
 import Modal from "../../components/molecules/Modal";
 import TextField from "../../components/molecules/form/TextField";
 import StateMessage from "../../components/molecules/StateMessage";
-import { deleteBoxer, deleteInterclub, formatDate, formatKg, fullName, updateBoxerWeight } from "../../lib/interclub";
-import type { Boxer } from "../../lib/interclub";
+import { AGE_CATEGORIES, deleteBoxer, deleteInterclub, formatDate, fullName, updateBoxer } from "../../lib/interclub";
+import type { AgeCategory, Boxer } from "../../lib/interclub";
 import InterclubScreen from "./InterclubScreen";
 import { useInterclub } from "./useInterclub";
 
@@ -23,17 +24,19 @@ function InterclubBoxers() {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [weighing, setWeighing] = useState<Boxer | null>(null);
+  const [editing, setEditing] = useState<Boxer | null>(null);
   const [weight, setWeight] = useState("");
+  const [category, setCategory] = useState<AgeCategory>("SENIOR");
   const [removing, setRemoving] = useState<Boxer | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   if (!interclub) return fallback;
 
-  const openWeight = (b: Boxer) => {
+  const openEdit = (b: Boxer) => {
     setWeight(String(b.weightKg).replace(".", ","));
+    setCategory(b.ageCategory);
     setActionError(null);
-    setWeighing(b);
+    setEditing(b);
   };
   const openRemove = (b: Boxer) => {
     setActionError(null);
@@ -51,10 +54,10 @@ function InterclubBoxers() {
     }
     setBusy(false);
   };
-  const saveWeight = () => {
+  const saveEdit = () => {
     const kg = Number(weight.trim().replace(",", "."));
     if (!weight.trim() || !Number.isFinite(kg) || kg <= 0 || kg > 200) return setActionError("Indique un poids en kg (ex. 71 ou 63,5).");
-    void run(() => updateBoxerWeight(id, weighing!.id, kg), () => setWeighing(null));
+    void run(() => updateBoxer(id, editing!.id, { weightKg: kg, ageCategory: category }), () => setEditing(null));
   };
 
   const activeId = interclub.clubs.some((c) => c.id === picked) ? picked! : interclub.clubs[0].id;
@@ -101,7 +104,7 @@ function InterclubBoxers() {
       {boxers.length === 0 ? (
         <StateMessage>Aucun boxeur dans ce club pour l'instant. Ajoute-en un pour qu'il soit rapproché des autres clubs.</StateMessage>
       ) : (
-        <BoxerList boxers={boxers} onEditWeight={openWeight} onRemove={openRemove} />
+        <BoxerList boxers={boxers} opposeTo={(b) => `/interclubs/${id}/boxeurs/${b.id}/adversaire`} onEdit={openEdit} onRemove={openRemove} />
       )}
 
       <Link
@@ -149,27 +152,28 @@ function InterclubBoxers() {
       </Modal>
 
       <Modal
-        open={weighing !== null}
-        onClose={() => (busy ? undefined : setWeighing(null))}
-        title="Adapter le poids"
+        open={editing !== null}
+        onClose={() => (busy ? undefined : setEditing(null))}
+        title="Modifier le boxeur"
         footer={
           <>
-            <Button variant="subtle" disabled={busy} onClick={() => setWeighing(null)}>
+            <Button variant="subtle" disabled={busy} onClick={() => setEditing(null)}>
               Annuler
             </Button>
-            <Button variant="secondary" disabled={busy} onClick={saveWeight}>
-              {busy ? "Enregistrement…" : "Enregistrer le poids"}
+            <Button variant="secondary" disabled={busy} onClick={saveEdit}>
+              {busy ? "Enregistrement…" : "Enregistrer"}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-3">
           <p className="m-0 text-[15px] leading-5.5">
-            Poids de <strong>{weighing && fullName(weighing)}</strong> à la pesée (actuellement {weighing && formatKg(weighing.weightKg)}). Les
-            propositions non validées tiendront compte du nouveau poids.
+            Poids à la pesée et catégorie d'âge de <strong>{editing && fullName(editing)}</strong>. Pour un boxeur FightClubs, la catégorie est
+            déduite de sa date de naissance : corrige-la si elle ne correspond pas. Les propositions non validées en tiendront compte.
           </p>
           <TextField label="Poids (kg)" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
-          {actionError && weighing && <StateMessage alert>{actionError}</StateMessage>}
+          <ChoiceGroup label="Catégorie d'âge" options={AGE_CATEGORIES} value={category} onChange={setCategory} />
+          {actionError && editing && <StateMessage alert>{actionError}</StateMessage>}
         </div>
       </Modal>
 

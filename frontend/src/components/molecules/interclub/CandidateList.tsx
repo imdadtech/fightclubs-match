@@ -10,8 +10,8 @@ const statusLabel = (c: Candidate) =>
   ({
     FREE: "Sans adversaire",
     CURRENT: "Sparring actuel",
-    IN_PROPOSAL: "Dans une autre proposition",
-    IN_SPARRING: `Déjà dans le sparring ${c.sparringNumber}`,
+    PAIRED: "Déjà opposés",
+    BUSY: `Déjà ${c.sparringCount} sparring${c.sparringCount > 1 ? "s" : ""}`,
   })[c.status satisfies CandidateStatus];
 
 function Radio({ checked }: { checked: boolean }) {
@@ -33,16 +33,19 @@ interface CandidateListProps {
 
 const rowClass = "w-full cursor-pointer bg-transparent p-0 text-left font-sans text-ink focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50";
 
-/** Choix de l'adversaire : une ligne par boxeur (cases rondes). Un boxeur déjà dans un sparring validé est grisé. */
+/**
+ * Choix de l'adversaire : une ligne par boxeur (cases rondes). Un boxeur peut avoir plusieurs sparrings ; seul celui
+ * déjà opposé au boxeur sujet est grisé.
+ */
 function CandidateList({ candidates, selectedId, onSelect }: CandidateListProps) {
   const props = (c: Candidate) => ({
     type: "button" as const,
     role: "radio" as const,
     "aria-checked": c.boxer.id === selectedId,
-    disabled: c.status === "IN_SPARRING",
+    disabled: c.status === "PAIRED",
     onClick: () => onSelect(c.boxer.id),
   });
-  const statusPill = (c: Candidate) => <Pill tone={c.status === "IN_SPARRING" ? "muted" : "neutral"}>{statusLabel(c)}</Pill>;
+  const statusPill = (c: Candidate) => <Pill tone={c.status === "PAIRED" ? "muted" : "neutral"}>{statusLabel(c)}</Pill>;
 
   return (
     <div role="radiogroup" aria-label="Adversaire possible">

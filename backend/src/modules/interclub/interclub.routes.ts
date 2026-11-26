@@ -3,9 +3,11 @@ import { requireAuth, requireClub } from "../auth/session.js";
 import {
   addBoxer,
   createInterclub,
+  createSparring,
   deleteBoxer,
   deleteInterclub,
   getInterclub,
+  listBoxerCandidates,
   listCandidates,
   listInterclubs,
   listSparrings,
@@ -26,7 +28,9 @@ interclubRouter.delete("/:id", deleteInterclub);
 interclubRouter.post("/:id/boxers", addBoxer);
 interclubRouter.patch("/:id/boxers/:boxerId", updateBoxer);
 interclubRouter.delete("/:id/boxers/:boxerId", deleteBoxer);
+interclubRouter.get("/:id/boxers/:boxerId/candidates", listBoxerCandidates);
 interclubRouter.get("/:id/sparrings", listSparrings);
+interclubRouter.post("/:id/sparrings", createSparring);
 interclubRouter.post("/:id/sparrings/refresh", refreshSparrings);
 interclubRouter.patch("/:id/sparrings/:sparringId", updateSparring);
 interclubRouter.get("/:id/sparrings/:sparringId/candidates", listCandidates);

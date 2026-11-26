@@ -24,10 +24,16 @@ export const createBoxerSchema = z.object({
   note: z.string().trim().max(300).nullish(),
 });
 
-export const updateBoxerSchema = z.object({ weightKg: z.number().positive().max(200) });
+export const updateBoxerSchema = z
+  .object({ weightKg: z.number().positive().max(200).optional(), ageCategory: z.enum(AgeCategory).optional() })
+  .refine((v) => v.weightKg !== undefined || v.ageCategory !== undefined, "Rien à modifier.");
 
 export const updateSparringSchema = z
   .object({ validated: z.boolean().optional(), opponentId: z.uuid().optional() })
   .refine((v) => v.validated !== undefined || v.opponentId !== undefined, "Rien à modifier.");
+
+export const createSparringSchema = z
+  .object({ boxerAId: z.uuid(), boxerBId: z.uuid() })
+  .refine((v) => v.boxerAId !== v.boxerBId, "Choisis deux boxeurs différents.");
 
 export const searchClubsSchema = z.object({ q: z.string().trim().max(80).optional() });

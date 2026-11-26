@@ -47,7 +47,7 @@ function InterclubAddBoxer() {
     if (!lastName.trim()) next.lastName = "Indique le nom.";
     if (!category) next.category = "Choisis une catégorie d'âge.";
     if (!weight.trim() || !Number.isFinite(weightKg) || weightKg <= 0 || weightKg > 200) next.weight = "Indique un poids en kg (ex. 71 ou 63,5).";
-    if (!fights.trim() || !Number.isInteger(fightCount) || fightCount < 0) next.fights = "Indique un nombre de combats (0 ou plus).";
+    if (!fights.trim() || !Number.isInteger(fightCount) || fightCount < 0) next.fights = "Indique un nombre de confrontations (0 ou plus).";
     setErrors(next);
     setFailed(false);
     if (Object.keys(next).length > 0 || !category) return;
@@ -113,7 +113,7 @@ function InterclubAddBoxer() {
         <ChoiceGroup label="Catégorie d'âge" options={AGE_CATEGORIES} value={category} onChange={setCategory} error={errors.category} />
         <div className="flex gap-2.5 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
           <TextField className="flex-1" label="Poids (kg)" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} error={errors.weight} />
-          <TextField className="flex-1" label="Nombre de combats" inputMode="numeric" value={fights} onChange={(e) => setFights(e.target.value)} error={errors.fights} />
+          <TextField className="flex-1" label="Nombre de confrontations" inputMode="numeric" value={fights} onChange={(e) => setFights(e.target.value)} error={errors.fights} />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="boxer-note">

@@ -1,19 +1,30 @@
-import Button from "../../atoms/Buttons";
+import Button, { ButtonLink } from "../../atoms/Buttons";
 import Pill from "../../atoms/Pill";
 import { categoryLabel, categoryTone, formatFights, formatKg, fullName } from "../../../lib/interclub";
 import type { Boxer } from "../../../lib/interclub";
 
-const columns = "grid-cols-[56px_1.2fr_1.2fr_130px_110px_100px_110px_190px]";
+const columns = "grid-cols-[56px_1.2fr_1.2fr_130px_110px_100px_110px_280px]";
 const headers = ["N°", "Nom", "Prénom", "Catégorie", "Poids", "Combats", "Origine", ""];
 
 const origin = (b: Boxer) => <Pill tone="neutral">{b.origin === "FIGHTCLUBS" ? "FightClubs" : "Saisi"}</Pill>;
 
 /** Boxeurs d'un club : tableau sur desktop, cartes sur mobile. */
-function BoxerList({ boxers, onEditWeight, onRemove }: { boxers: Boxer[]; onEditWeight: (b: Boxer) => void; onRemove: (b: Boxer) => void }) {
+interface BoxerListProps {
+  boxers: Boxer[];
+  /** Lien vers l'écran qui ajoute un adversaire au boxeur. */
+  opposeTo: (b: Boxer) => string;
+  onEdit: (b: Boxer) => void;
+  onRemove: (b: Boxer) => void;
+}
+
+function BoxerList({ boxers, opposeTo, onEdit, onRemove }: BoxerListProps) {
   const actions = (b: Boxer) => (
-    <span className="flex items-center justify-end gap-3">
-      <Button variant="subtle" onClick={() => onEditWeight(b)} aria-label={`Modifier le poids de ${fullName(b)}`}>
-        Poids
+    <span className="flex flex-wrap items-center justify-end gap-3">
+      <ButtonLink variant="subtle" to={opposeTo(b)} aria-label={`Ajouter un adversaire à ${fullName(b)}`}>
+        Opposer
+      </ButtonLink>
+      <Button variant="subtle" onClick={() => onEdit(b)} aria-label={`Modifier le poids ou la catégorie de ${fullName(b)}`}>
+        Modifier
       </Button>
       <Button variant="subtle" onClick={() => onRemove(b)} aria-label={`Retirer ${fullName(b)}`}>
         Retirer

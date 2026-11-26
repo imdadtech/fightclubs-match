@@ -255,6 +255,8 @@ model OpponentUnlock {
 }
 
 enum AgeCategory {
+  POUSSIN
+  BENJAMIN
   MINIME
   CADET
   JUNIOR
@@ -323,13 +325,16 @@ model Sparring {
   interclub   Interclub      @relation(fields: [interclubId], references: [id], onDelete: Cascade)
   interclubId String
   boxerA      InterclubBoxer @relation("SparringA", fields: [boxerAId], references: [id], onDelete: Cascade)
-  boxerAId    String         @unique
+  boxerAId    String
   boxerB      InterclubBoxer @relation("SparringB", fields: [boxerBId], references: [id], onDelete: Cascade)
-  boxerBId    String         @unique
+  boxerBId    String
   validatedAt DateTime?
   // L'adversaire a été choisi par l'entraîneur (écran « Modifier »)
   coachChoice Boolean        @default(false)
   createdAt   DateTime       @default(now())
 
+  // Un boxeur peut avoir plusieurs sparrings (adversaires différents) ; le même duel n'existe qu'une fois.
+  @@unique([boxerAId, boxerBId])
+  @@index([boxerBId])
   @@index([interclubId])
 }

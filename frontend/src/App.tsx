@@ -60,6 +60,7 @@ function App() {
             <Route path="/interclubs/nouveau" element={<InterclubCreate />} />
             <Route path="/interclubs/:id/boxeurs" element={<InterclubBoxers />} />
             <Route path="/interclubs/:id/boxeurs/nouveau" element={<InterclubAddBoxer />} />
+            <Route path="/interclubs/:id/boxeurs/:boxerId/adversaire" element={<InterclubModify />} />
             <Route path="/interclubs/:id/propositions" element={<InterclubProposals />} />
             <Route path="/interclubs/:id/propositions/:sparringId/modifier" element={<InterclubModify />} />
             <Route path="/interclubs/:id/programme" element={<InterclubProgramme />} />

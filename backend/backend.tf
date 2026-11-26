@@ -85,7 +85,7 @@ module "cloud_run" {
     "run.googleapis.com/client-name"   = "terraform"
     "generated-by"                     = "terraform"
     "autoscaling.knative.dev/maxScale" = "2"
-    "autoscaling.knative.dev/minScale" = "0"
+    "autoscaling.knative.dev/minScale" = "1"
   }
 
   # API publique : l'authentification est gérée par l'application (sessions).

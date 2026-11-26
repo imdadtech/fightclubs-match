@@ -38,7 +38,11 @@ export function compare(a: MatchBoxer, b: MatchBoxer, t: Thresholds): Gap {
   return { weightGapKg, fightGap, level: !within ? "out" : close ? "very" : "check" };
 }
 
-/** Catégorie d'âge d'un combattant FightClubs : Minime < 15 ans, Cadet(te) 15-16, Junior 17, Senior 18 et plus. */
+/**
+ * Catégorie d'âge d'un combattant FightClubs : Poussin(e) < 11 ans, Benjamin(e) 11-12, Minime 13-14, Cadet(te) 15-16,
+ * Junior 17, Senior 18 et plus. Tranches provisoires (à confirmer avec la fédération) : l'entraîneur peut corriger
+ * la catégorie d'un boxeur dans l'interclub.
+ */
 export function categoryFromBirthDate(birthDate: Date, now = new Date()): AgeCategory {
   let age = now.getUTCFullYear() - birthDate.getUTCFullYear();
   const before =
@@ -48,12 +52,15 @@ export function categoryFromBirthDate(birthDate: Date, now = new Date()): AgeCat
   if (age >= 18) return "SENIOR";
   if (age >= 17) return "JUNIOR";
   if (age >= 15) return "CADET";
-  return "MINIME";
+  if (age >= 13) return "MINIME";
+  if (age >= 11) return "BENJAMIN";
+  return "POUSSIN";
 }
 
 /**
  * Propose des paires entre clubs différents, de même catégorie d'âge et sous les seuils. Glouton : les paires aux
- * écarts les plus faibles d'abord ; un boxeur n'est dans qu'une paire. Retourne `[sujet, adversaire]`, le sujet
+ * écarts les plus faibles d'abord ; un boxeur n'est dans qu'une paire proposée (l'entraîneur peut ensuite
+ * lui ajouter d'autres adversaires). Retourne `[sujet, adversaire]`, le sujet
  * étant le boxeur du club le plus en amont.
  */
 export function proposePairs(boxers: MatchBoxer[], t: Thresholds): [MatchBoxer, MatchBoxer][] {

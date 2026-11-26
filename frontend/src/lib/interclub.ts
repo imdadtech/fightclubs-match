@@ -1,7 +1,9 @@
 import { api } from "./api";
 
-export type AgeCategory = "MINIME" | "CADET" | "JUNIOR" | "SENIOR";
+export type AgeCategory = "POUSSIN" | "BENJAMIN" | "MINIME" | "CADET" | "JUNIOR" | "SENIOR";
 export const AGE_CATEGORIES: { value: AgeCategory; label: string }[] = [
+  { value: "POUSSIN", label: "Poussin(e)" },
+  { value: "BENJAMIN", label: "Benjamin(e)" },
   { value: "MINIME", label: "Minime" },
   { value: "CADET", label: "Cadet(te)" },
   { value: "JUNIOR", label: "Junior" },
@@ -9,7 +11,7 @@ export const AGE_CATEGORIES: { value: AgeCategory; label: string }[] = [
 ];
 export const categoryLabel = (c: AgeCategory) => AGE_CATEGORIES.find((x) => x.value === c)?.label ?? c;
 
-/** Teinte de la pastille de catégorie : Minime et Cadet(te) en ruban jaune, Junior en bleu, Senior en rouge. */
+/** Teinte de la pastille de catégorie : Poussin(e), Benjamin(e), Minime et Cadet(te) en ruban jaune, Junior en bleu, Senior en rouge. */
 export const categoryTone = (c: AgeCategory) => (c === "JUNIOR" ? ("blue" as const) : c === "SENIOR" ? ("red" as const) : ("tape" as const));
 
 export type Compatibility = "very" | "check" | "out";
@@ -71,13 +73,18 @@ export interface SparringList {
   unmatched: Boxer[];
 }
 
-export type CandidateStatus = "FREE" | "CURRENT" | "IN_PROPOSAL" | "IN_SPARRING";
+/**
+ * `CURRENT` : adversaire du sparring modifié ; `PAIRED` : déjà opposé au boxeur (non sélectionnable) ;
+ * `BUSY` : déjà dans d'autres sparrings, il peut en faire un de plus.
+ */
+export type CandidateStatus = "FREE" | "CURRENT" | "PAIRED" | "BUSY";
 
 export interface Candidate {
   boxer: Boxer;
   compatibility: Gap;
   status: CandidateStatus;
-  sparringNumber: number | null;
+  /** Nombre de sparrings (proposés ou validés) où il figure déjà. */
+  sparringCount: number;
 }
 
 export interface GuestClub {
@@ -112,15 +119,21 @@ export const createInterclub = (input: InterclubInput) => api<{ id: string }>("/
 export const getInterclub = (id: string) => api<InterclubDetail>(`/interclubs/${id}`);
 export const deleteInterclub = (id: string) => api<void>(`/interclubs/${id}`, { method: "DELETE" });
 export const addBoxer = (id: string, input: BoxerInput) => api<Boxer>(`/interclubs/${id}/boxers`, { method: "POST", body: input });
-export const updateBoxerWeight = (id: string, boxerId: string, weightKg: number) =>
-  api<Boxer>(`/interclubs/${id}/boxers/${boxerId}`, { method: "PATCH", body: { weightKg } });
+export const updateBoxer = (id: string, boxerId: string, changes: { weightKg: number; ageCategory: AgeCategory }) =>
+  api<Boxer>(`/interclubs/${id}/boxers/${boxerId}`, { method: "PATCH", body: changes });
 export const deleteBoxer = (id: string, boxerId: string) => api<void>(`/interclubs/${id}/boxers/${boxerId}`, { method: "DELETE" });
 export const getSparrings = (id: string) => api<SparringList>(`/interclubs/${id}/sparrings`);
 export const refreshSparrings = (id: string) => api<SparringList>(`/interclubs/${id}/sparrings/refresh`, { method: "POST" });
 export const updateSparring = (id: string, sparringId: string, body: { validated?: boolean; opponentId?: string }) =>
   api<SparringList>(`/interclubs/${id}/sparrings/${sparringId}`, { method: "PATCH", body });
-export const getCandidates = (id: string, sparringId: string) =>
-  api<{ subject: Boxer; candidates: Candidate[] }>(`/interclubs/${id}/sparrings/${sparringId}/candidates`);
+export const createSparring = (id: string, boxerAId: string, boxerBId: string) =>
+  api<SparringList>(`/interclubs/${id}/sparrings`, { method: "POST", body: { boxerAId, boxerBId } });
+export interface Candidates {
+  subject: Boxer;
+  candidates: Candidate[];
+}
+export const getCandidates = (id: string, sparringId: string) => api<Candidates>(`/interclubs/${id}/sparrings/${sparringId}/candidates`);
+export const getBoxerCandidates = (id: string, boxerId: string) => api<Candidates>(`/interclubs/${id}/boxers/${boxerId}/candidates`);
 
 // --- Formatage -------------------------------------------------------------------------------------------------
 

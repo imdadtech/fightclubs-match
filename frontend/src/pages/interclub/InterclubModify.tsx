@@ -7,17 +7,34 @@ import ScreenTitle from "../../components/molecules/interclub/ScreenTitle";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
 import { ApiError } from "../../lib/api";
-import { categoryLabel, formatFights, formatKg, fullName, getCandidates, shortClubName, updateSparring } from "../../lib/interclub";
+import {
+  categoryLabel,
+  createSparring,
+  formatFights,
+  formatKg,
+  fullName,
+  getBoxerCandidates,
+  getCandidates,
+  shortClubName,
+  updateSparring,
+} from "../../lib/interclub";
 import InterclubScreen from "./InterclubScreen";
 
-const note = "Tu peux choisir un adversaire hors seuils : un avertissement apparaît alors dans le programme.";
+const note =
+  "Un boxeur peut rencontrer plusieurs adversaires. Tu peux choisir un adversaire hors seuils : un avertissement apparaît alors dans le programme.";
 
-/** Remplace l'adversaire d'une proposition (validée ou non), même hors seuils. */
+/**
+ * Choix d'un adversaire, même hors seuils. Avec `sparringId` : remplace l'adversaire d'une proposition (validée ou
+ * non). Avec `boxerId` : ajoute un sparring au boxeur, qui peut rencontrer plusieurs adversaires.
+ */
 function InterclubModify() {
-  const { id = "", sparringId = "" } = useParams();
+  const { id = "", sparringId, boxerId = "" } = useParams();
+  const adding = !sparringId;
   const navigate = useNavigate();
-  const backTo = `/interclubs/${id}/propositions`;
-  const data = useAsync(() => getCandidates(id, sparringId), `${id}/${sparringId}`);
+  const proposalsTo = `/interclubs/${id}/propositions`;
+  const backTo = adding ? `/interclubs/${id}/boxeurs` : proposalsTo;
+  const backLabel = adding ? "Boxeurs" : "Propositions";
+  const data = useAsync(() => (adding ? getBoxerCandidates(id, boxerId) : getCandidates(id, sparringId)), `${id}/${sparringId ?? boxerId}`);
   const [picked, setPicked] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState<string>();
@@ -26,11 +43,11 @@ function InterclubModify() {
     const notFound = data.status === "error" && data.error instanceof ApiError && data.error.status === 404;
     return (
       <InterclubScreen>
-        <BackLink to={backTo}>Propositions</BackLink>
+        <BackLink to={backTo}>{backLabel}</BackLink>
         {data.status === "loading" ? (
           <StateMessage>Chargement des adversaires…</StateMessage>
         ) : (
-          <StateMessage alert>{notFound ? "Ce sparring n'existe plus." : "Impossible de charger les adversaires. Réessaie dans un instant."}</StateMessage>
+          <StateMessage alert>{notFound ? (adding ? "Ce boxeur n'est plus dans l'interclub." : "Ce sparring n'existe plus.") : "Impossible de charger les adversaires. Réessaie dans un instant."}</StateMessage>
         )}
       </InterclubScreen>
     );
@@ -46,12 +63,12 @@ function InterclubModify() {
     setSaving(true);
     setFailed(undefined);
     try {
-      await updateSparring(id, sparringId, { opponentId: selected });
-      navigate(backTo);
+      await (adding ? createSparring(id, subject.id, selected) : updateSparring(id, sparringId, { opponentId: selected }));
+      navigate(proposalsTo);
     } catch (error) {
       setFailed(
         error instanceof ApiError && error.status === 409
-          ? "Ce boxeur est déjà dans un sparring validé. Choisis-en un autre."
+          ? `${fullName(subject)} affronte déjà ce boxeur. Choisis-en un autre.`
           : "L'enregistrement a échoué. Réessaie dans un instant.",
       );
       setSaving(false);
@@ -64,18 +81,22 @@ function InterclubModify() {
         Annuler
       </ButtonLink>
       <Button size="lg" disabled={saving || !selected} onClick={() => void save()} className="flex-1 px-8 whitespace-nowrap min-[900px]:flex-none">
-        {saving ? "Enregistrement…" : "Enregistrer"}
+        {saving ? "Enregistrement…" : adding ? "Ajouter le sparring" : "Enregistrer"}
       </Button>
     </>
   );
 
   return (
     <InterclubScreen mobileActions={<div className="flex gap-2.5">{buttons}</div>}>
-      <BackLink to={backTo}>Propositions</BackLink>
+      <BackLink to={backTo}>{backLabel}</BackLink>
       <ScreenTitle
-        title="Modifier le sparring"
-        subtitle={`Autre adversaire pour ${fullName(subject)} (${shortClubName(subject.clubName)} · ${formatKg(subject.weightKg)} · ${formatFights(subject.fights)}).`}
-        desktopSubtitle={`Choisis un autre adversaire pour ${fullName(subject)}.`}
+        title={adding ? "Ajouter un sparring" : "Modifier le sparring"}
+        subtitle={`${adding ? "Nouvel" : "Autre"} adversaire pour ${fullName(subject)} (${shortClubName(subject.clubName)} · ${formatKg(subject.weightKg)} · ${formatFights(subject.fights)}).`}
+        desktopSubtitle={
+          adding
+            ? `Choisis un adversaire de plus pour ${fullName(subject)}. Ses autres sparrings sont conservés.`
+            : `Choisis un autre adversaire pour ${fullName(subject)}.`
+        }
       />
 
       <div className="hidden min-w-130 items-center gap-4.5 self-start rounded-lg border-t-4 border-corner-red bg-surface-raised px-5.5 py-4 shadow-soft min-[900px]:flex">
