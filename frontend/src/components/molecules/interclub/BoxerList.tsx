@@ -1,9 +1,9 @@
-import Button, { ButtonLink } from "../../atoms/Buttons";
+import RadialMenu from "../RadialMenu";
 import Pill from "../../atoms/Pill";
 import { categoryLabel, categoryTone, formatFights, formatKg, fullName } from "../../../lib/interclub";
 import type { Boxer } from "../../../lib/interclub";
 
-const columns = "grid-cols-[56px_1.2fr_1.2fr_130px_110px_100px_110px_280px]";
+const columns = "grid-cols-[56px_1.2fr_1.2fr_130px_110px_100px_110px_64px]";
 const headers = ["N°", "Nom", "Prénom", "Catégorie", "Poids", "Combats", "Origine", ""];
 
 const origin = (b: Boxer) => <Pill tone="neutral">{b.origin === "FIGHTCLUBS" ? "FightClubs" : "Saisi"}</Pill>;
@@ -19,16 +19,15 @@ interface BoxerListProps {
 
 function BoxerList({ boxers, opposeTo, onEdit, onRemove }: BoxerListProps) {
   const actions = (b: Boxer) => (
-    <span className="flex flex-wrap items-center justify-end gap-3">
-      <ButtonLink variant="subtle" to={opposeTo(b)} aria-label={`Ajouter un adversaire à ${fullName(b)}`}>
-        Opposer
-      </ButtonLink>
-      <Button variant="subtle" onClick={() => onEdit(b)} aria-label={`Modifier le poids ou la catégorie de ${fullName(b)}`}>
-        Modifier
-      </Button>
-      <Button variant="subtle" onClick={() => onRemove(b)} aria-label={`Retirer ${fullName(b)}`}>
-        Retirer
-      </Button>
+    <span className="flex justify-end">
+      <RadialMenu
+        label={`Actions pour ${fullName(b)}`}
+        items={[
+          { label: "Opposer", to: opposeTo(b), ariaLabel: `Ajouter un adversaire à ${fullName(b)}` },
+          { label: "Modifier", onSelect: () => onEdit(b), ariaLabel: `Modifier le poids ou la catégorie de ${fullName(b)}` },
+          { label: "Retirer", onSelect: () => onRemove(b), ariaLabel: `Retirer ${fullName(b)}`, danger: true },
+        ]}
+      />
     </span>
   );
   return (
@@ -72,7 +71,7 @@ function BoxerList({ boxers, opposeTo, onEdit, onRemove }: BoxerListProps) {
               <br />
               <span className="text-ink-muted">{formatFights(b.fights)}</span>
             </div>
-            <div className="flex flex-none flex-col items-end">{actions(b)}</div>
+            <div className="flex-none">{actions(b)}</div>
           </li>
         ))}
       </ul>
