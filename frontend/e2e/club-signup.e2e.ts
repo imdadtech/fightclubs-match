@@ -43,8 +43,8 @@ test("création d'un compte club : du formulaire à la recherche d'adversaires, 
   await acceptTermsAndSubmit(page);
 
   // Le club arrive directement dans son espace : pas de détour par la page de connexion.
-  await expect(page).toHaveURL(/\/adversaires$/);
-  await expect(page.getByRole("heading", { name: "Trouver un adversaire" })).toBeVisible();
+  await expect(page).toHaveURL(/\/profil$/);
+  await expect(page.getByRole("heading", { name: "Mes combattants" })).toBeVisible();
 
   // La session est réellement ouverte : l'API reconnaît le cookie posé à l'inscription.
   const me = await page.evaluate(async () => {
@@ -63,7 +63,7 @@ test("e-mail déjà utilisé : retour à l'étape « Responsable » avec un mess
   await fillClubStep(page);
   await fillManagerStep(page, email);
   await acceptTermsAndSubmit(page);
-  await expect(page).toHaveURL(/\/adversaires$/);
+  await expect(page).toHaveURL(/\/profil$/);
 
   // 2e tentative avec le même e-mail, dans un contexte vierge.
   const context = await browser.newContext();

@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
+import type { Discipline } from "../../generated/prisma/enums.js";
 import { prisma } from "../../db/prisma.js";
 import { InsufficientCreditsError, isOpponentUnlocked, unlockOpponent } from "../credit/credit.service.js";
 import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
@@ -17,6 +18,17 @@ export async function searchOpponents(req: Request, res: Response) {
 
   const own = await prisma.fighter.findFirst({ where: { id: q.fighterId, clubId: req.clubId, deletedAt: null }, include: withRelations });
   if (!own) return res.status(404).json({ error: "fighter_not_found" });
+  if (!q.disciplines.every((d) => own.records.some((r) => r.discipline === d))) {
+    return res.status(400).json({ error: "discipline_not_practiced" });
+  }
+
+  const matches = (r: { discipline: Discipline; fights: number; wins: number; losses: number }) =>
+    q.disciplines.includes(r.discipline) &&
+    (q.maxFights === undefined || r.fights <= q.maxFights) &&
+    (q.minWins === undefined || r.wins >= q.minWins) &&
+    (q.maxLosses === undefined || r.losses <= q.maxLosses);
+  // Disciplines recherchées, de celle où ton combattant a le plus combattu à celle où il a le moins combattu.
+  const ownOrder = [...own.records].sort((a, b) => b.fights - a.fights).map((r) => r.discipline).filter((d) => q.disciplines.includes(d));
 
   const found = await prisma.fighter.findMany({
     where: {
@@ -25,8 +37,8 @@ export async function searchOpponents(req: Request, res: Response) {
       weightClassesKg: { hasSome: q.weights },
       records: {
         some: {
-          discipline: q.discipline,
-          fights: { gte: q.minFights, lte: q.maxFights },
+          discipline: { in: q.disciplines },
+          fights: { lte: q.maxFights },
           wins: { gte: q.minWins },
           losses: { lte: q.maxLosses },
         },
@@ -37,11 +49,15 @@ export async function searchOpponents(req: Request, res: Response) {
   });
 
   const results = found
-    .map((f) => ({ fighter: toFighterDto(f, q.discipline), ...compare(own, f, q.discipline, q.weights) }))
+    .map((f) => {
+      // Discipline comparée : la première (dans l'ordre de ton combattant) où l'adversaire remplit les critères.
+      const discipline = ownOrder.find((d) => f.records.some((r) => r.discipline === d && matches(r)));
+      return { fighter: toFighterDto(f, discipline), ...compare(own, f, discipline, q.weights) };
+    })
     .sort((a, b) => Number(b.compatibility === "very") - Number(a.compatibility === "very") || a.gap - b.gap)
     .map(({ gap: _gap, ...r }) => r);
 
-  res.json({ fighter: toFighterDto(own, q.discipline), total: results.length, results });
+  res.json({ fighter: toFighterDto(own, ownOrder[0]), total: results.length, results });
 }
 
 /** Fiche d'un adversaire, comparée à un de tes combattants. Réservée aux fiches débloquées (voir `unlockOpponentDetail`). */

@@ -84,7 +84,7 @@ function ClubOnboarding() {
         // L'inscription ouvre une session côté API : on la relit avant de rediriger,
         // sinon l'app se croit encore déconnectée et renvoie vers la connexion.
         await refresh();
-        nav("/adversaires");
+        nav("/profil");
       } catch (error) {
         if (error instanceof ApiError && error.code === "email_taken") {
           setTakenEmail(normalizeEmail(values.email));

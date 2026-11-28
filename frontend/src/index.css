@@ -133,6 +133,12 @@
     background: var(--color-surface-raised);
   }
 
+  textarea {
+    padding: 12px 14px;
+    min-height: 80px;
+    resize: none;
+  }
+
   input[aria-invalid="true"] {
     border-color: var(--color-red-deep);
   }
@@ -141,5 +147,20 @@
     font-size: 13px;
     font-weight: 700;
     color: var(--color-ink);
+  }
+}
+
+/* Impression (programme d'un interclub) : seul le contenu est imprimé, sur autant de pages que nécessaire. */
+@media print {
+  aside,
+  nav,
+  [data-no-print] {
+    display: none !important;
+  }
+
+  * {
+    height: auto !important;
+    overflow: visible !important;
+    box-shadow: none !important;
   }
 }

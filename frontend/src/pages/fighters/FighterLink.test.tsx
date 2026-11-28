@@ -76,6 +76,9 @@ describe("FighterLink : page publique du combattant", () => {
     const boxing = within(screen.getByRole("group", { name: "Palmarès Boxe anglaise" }));
     expect(screen.getByRole("group", { name: "Palmarès Muay-thaï" })).toBeInTheDocument();
 
+    await user.type(screen.getByLabelText("Années de pratique de la boxe"), "4");
+    await user.type(boxing.getByLabelText("Victoires par KO"), "{backspace}1");
+
     // Plus de victoires que de combats : message d'erreur, rien n'est envoyé.
     await user.clear(boxing.getByLabelText("Combats amateurs"));
     await user.type(boxing.getByLabelText("Combats amateurs"), "3");
@@ -104,9 +107,10 @@ describe("FighterLink : page publique du combattant", () => {
       weightClassesKg: [71, 75],
       heightCm: 178,
       consent: true,
+      boxingYears: 4,
       records: [
-        { discipline: "BOXE_ANGLAISE", fights: 3, wins: 2 },
-        { discipline: "MUAY_THAI", fights: 0, wins: 0 },
+        { discipline: "BOXE_ANGLAISE", fights: 3, wins: 2, koWins: 1, tkoWins: 0 },
+        { discipline: "MUAY_THAI", fights: 0, wins: 0, koWins: 0, tkoWins: 0 },
       ],
     });
   });

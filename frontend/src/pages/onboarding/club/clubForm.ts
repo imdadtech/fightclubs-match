@@ -15,7 +15,7 @@ export interface ClubForm {
   sharingConsent: boolean;
 }
 
-export const DISCIPLINES = ["Boxe anglaise", "Muay-thaï", "Kick-boxing", "K-1", "MMA"];
+export const DISCIPLINES = ["Boxe anglaise", "Muay-thaï", "Kick-boxing", "K-1"];
 export const FEDERATIONS = ["FFB", "FFKMDA", "Autre", "Non affilié"];
 
 export const initialClubForm: ClubForm = {

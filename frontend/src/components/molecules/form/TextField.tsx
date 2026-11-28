@@ -1,8 +1,8 @@
 import { useId, useState } from "react";
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
-  label: string;
+  label: ReactNode;
   /** Message d'erreur de validation, affiché sous le champ. */
   error?: string;
 }

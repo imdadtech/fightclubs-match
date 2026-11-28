@@ -1,0 +1,2 @@
+# cp terraform.tfvars.example terraform.tfvars
+frontend_url = "https://votre-frontend.example.com"

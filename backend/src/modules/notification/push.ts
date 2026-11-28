@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { applicationDefault, cert, getApps, initializeApp } from "firebase-admin/app";
 import { getMessaging } from "firebase-admin/messaging";
 import { prisma } from "../../db/prisma.js";
 import { logger } from "../../lib/logger.js";
@@ -7,13 +7,20 @@ import { logger } from "../../lib/logger.js";
 const log = logger.child({ module: "push" });
 
 /**
- * Firebase est initialisé au premier envoi avec `FIREBASE_SERVICE_ACCOUNT` : soit le chemin du fichier JSON du
- * compte de service (dev), soit son contenu sur une ligne (prod, variable d'environnement). Sans cette variable, les notifications sont désactivées (utile en dev) au lieu de planter.
+ * Firebase est initialisé au premier envoi :
+ * - avec `FIREBASE_SERVICE_ACCOUNT` si elle est définie : chemin du fichier JSON du compte de service (dev) ou son contenu sur une ligne ;
+ * - sinon, sur Cloud Run (`K_SERVICE` défini), avec les Application Default Credentials du compte de service du service ;
+ * - sinon, les notifications sont désactivées (utile en dev) au lieu de planter.
  */
 function messaging() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT;
-  if (!raw) return undefined;
-  if (getApps().length === 0) initializeApp({ credential: cert(JSON.parse(raw.trim().startsWith("{") ? raw : readFileSync(raw, "utf8"))) });
+  if (!raw && !process.env.K_SERVICE) return undefined;
+  if (getApps().length === 0) {
+    const credential = raw
+      ? cert(JSON.parse(raw.trim().startsWith("{") ? raw : readFileSync(raw, "utf8")))
+      : applicationDefault();
+    initializeApp({ credential });
+  }
   return getMessaging();
 }
 

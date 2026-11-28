@@ -27,7 +27,7 @@ export function primaryRecord<R extends Pick<FighterRecord, "discipline" | "figh
 
 /**
  * Représentation publique d'un combattant : seule l'initiale du nom est partagée avec les autres clubs.
- * `discipline`, `fights`, `wins` et `losses` décrivent le palmarès de la discipline recherchée (ou la principale) ;
+ * `discipline`, `fights`, `wins` (dont `koWins`, `tkoWins`) et `losses` décrivent le palmarès de la discipline recherchée (ou la principale) ;
  * `records` donne toutes les disciplines.
  */
 export function toFighterDto(f: FighterWithRelations, discipline?: Discipline) {
@@ -42,11 +42,14 @@ export function toFighterDto(f: FighterWithRelations, discipline?: Discipline) {
     weightClassesKg: [...f.weightClassesKg].sort((a, b) => a - b),
     age: ageOf(f.birthDate),
     heightCm: f.heightCm,
+    boxingYears: f.boxingYears,
     discipline: main.discipline,
     fights: main.fights,
     wins: main.wins,
+    koWins: main.koWins,
+    tkoWins: main.tkoWins,
     losses: main.losses,
-    records: records.map(({ discipline, fights, wins, losses }) => ({ discipline, fights, wins, losses })),
+    records: records.map(({ discipline, fights, wins, koWins, tkoWins, losses }) => ({ discipline, fights, wins, koWins, tkoWins, losses })),
     totalFights: records.reduce((sum, r) => sum + r.fights, 0),
     availableMonths: f.availableMonths,
   };
@@ -61,10 +64,11 @@ export function toFighterCreateData(input: FighterInput, extra: { consentAt?: Da
     birthDate: new Date(`${input.birthDate}T00:00:00.000Z`),
     weightClassesKg: [...new Set(input.weightClassesKg)].sort((a, b) => a - b),
     heightCm: input.heightCm ?? null,
+    boxingYears: input.boxingYears,
     availableMonths: [],
     consentAt: extra.consentAt,
     records: {
-      create: input.records.map((r) => ({ discipline: r.discipline, fights: r.fights, wins: r.wins, losses: r.fights - r.wins })),
+      create: input.records.map((r) => ({ discipline: r.discipline, fights: r.fights, wins: r.wins, koWins: r.koWins, tkoWins: r.tkoWins, losses: r.fights - r.wins })),
     },
   };
 }

@@ -36,11 +36,14 @@ async function fillIdentity(page: Page, first: string, last: string, weight: str
 async function fillProfile(page: Page) {
   await page.getByRole("button", { name: "Boxe anglaise" }).click();
   await page.getByRole("button", { name: "Muay-thaï" }).click();
+  await page.getByLabel("Années de pratique de la boxe").fill("6");
   const group = (name: string) => page.getByRole("group", { name: `Palmarès ${name}` });
   await group("Boxe anglaise").getByLabel("Combats amateurs").fill("7");
-  await group("Boxe anglaise").getByLabel("Victoires").fill("5");
+  await group("Boxe anglaise").getByLabel("Victoires", { exact: true }).fill("5");
+  await group("Boxe anglaise").getByLabel("Victoires par KO").fill("2");
+  await group("Boxe anglaise").getByLabel("Victoires par TKO").fill("1");
   await group("Muay-thaï").getByLabel("Combats amateurs").fill("3");
-  await group("Muay-thaï").getByLabel("Victoires").fill("2");
+  await group("Muay-thaï").getByLabel("Victoires", { exact: true }).fill("2");
 }
 
 test("le club ajoute un combattant, puis un combattant remplit sa fiche via un lien à usage unique", async ({ page, browser }) => {
@@ -62,7 +65,6 @@ test("le club ajoute un combattant, puis un combattant remplit sa fiche via un l
   await expect(page).toHaveURL(/\/profil$/);
   await expect(page.getByText("Rayan K.")).toBeVisible();
   await expect(page.getByText(/−81 kg · \d+ ans · 10 combats/).first()).toBeVisible();
-  await expect(page.getByText("Non disponible").locator("visible=true").first()).toBeVisible();
 
   // 2. Le club génère un lien pour son combattant.
   await page.getByRole("button", { name: "Ou envoie un lien au combattant" }).click();

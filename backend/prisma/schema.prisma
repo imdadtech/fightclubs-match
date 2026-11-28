@@ -12,7 +12,6 @@ enum Discipline {
   MUAY_THAI
   KICK_BOXING
   K1
-  MMA
 }
 
 enum Federation {
@@ -47,6 +46,8 @@ model Club {
   credits            Int                 @default(5)
   creditTransactions CreditTransaction[]
   opponentUnlocks    OpponentUnlock[]
+  interclubs         Interclub[]
+  interclubGuests    InterclubClub[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
 }
@@ -123,6 +124,8 @@ model Fighter {
   sex             Sex
   birthDate       DateTime  @db.Date
   heightCm        Int?
+  // Nombre total d'années de pratique de la boxe (null pour les fiches créées avant ce champ)
+  boxingYears     Int?
   // Combattant supprimé par son club : archivé (invisible partout) pour garder l'historique de ses combats.
   deletedAt       DateTime?
   // Mois où le combattant est disponible, au format « 2026-12 »
@@ -176,6 +179,9 @@ model FighterRecord {
   discipline Discipline
   fights     Int
   wins       Int
+  // Parmi les victoires : celles par KO et par TKO (arrêt de l'arbitre)
+  koWins     Int        @default(0)
+  tkoWins    Int        @default(0)
   losses     Int
 
   @@unique([fighterId, discipline])
@@ -246,4 +252,89 @@ model OpponentUnlock {
   createdAt DateTime @default(now())
 
   @@unique([clubId, fighterId])
+}
+
+enum AgeCategory {
+  POUSSIN
+  BENJAMIN
+  MINIME
+  CADET
+  JUNIOR
+  SENIOR
+}
+
+// Interclub : un club organisateur réunit les boxeurs de plusieurs clubs et valide des sparrings équilibrés.
+model Interclub {
+  id             String           @id @default(uuid())
+  club           Club             @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId         String
+  name           String           @db.VarChar(80)
+  date           DateTime         @db.Date
+  // Seuils de rapprochement : au-delà, l'appariement est « hors seuils » (autorisé, avec avertissement).
+  maxWeightGapKg Float
+  maxFightGap    Int
+  participants   InterclubClub[]
+  boxers         InterclubBoxer[]
+  sparrings      Sparring[]
+  createdAt      DateTime         @default(now())
+
+  @@index([clubId])
+}
+
+// Club participant : l'organisateur (position 0), un club FightClubs (clubId) ou un club saisi à la main (clubId nul).
+model InterclubClub {
+  id          String           @id @default(uuid())
+  interclub   Interclub        @relation(fields: [interclubId], references: [id], onDelete: Cascade)
+  interclubId String
+  club        Club?            @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  clubId      String?
+  name        String           @db.VarChar(80)
+  position    Int
+  boxers      InterclubBoxer[]
+
+  @@index([interclubId])
+}
+
+// Boxeur de l'interclub : copie des données au moment de l'ajout (poids exact en kg, combats), propre à l'interclub.
+model InterclubBoxer {
+  id            String        @id @default(uuid())
+  interclub     Interclub     @relation(fields: [interclubId], references: [id], onDelete: Cascade)
+  interclubId   String
+  participant   InterclubClub @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  participantId String
+  // Combattant FightClubs d'origine ; nul pour un boxeur saisi à la main
+  fighterId     String?
+  firstName     String
+  lastName      String
+  ageCategory   AgeCategory
+  weightKg      Float
+  fights        Int
+  note          String?
+  createdAt     DateTime      @default(now())
+  sparringsAsA  Sparring[]    @relation("SparringA")
+  sparringsAsB  Sparring[]    @relation("SparringB")
+
+  @@index([interclubId])
+  @@index([participantId])
+}
+
+// Sparring proposé (calculé) ou choisi par l'entraîneur. Un boxeur est dans un seul sparring à la fois.
+// `boxerA` est le boxeur « sujet » : « Modifier » remplace `boxerB`.
+model Sparring {
+  id          String         @id @default(uuid())
+  interclub   Interclub      @relation(fields: [interclubId], references: [id], onDelete: Cascade)
+  interclubId String
+  boxerA      InterclubBoxer @relation("SparringA", fields: [boxerAId], references: [id], onDelete: Cascade)
+  boxerAId    String
+  boxerB      InterclubBoxer @relation("SparringB", fields: [boxerBId], references: [id], onDelete: Cascade)
+  boxerBId    String
+  validatedAt DateTime?
+  // L'adversaire a été choisi par l'entraîneur (écran « Modifier »)
+  coachChoice Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+
+  // Un boxeur peut avoir plusieurs sparrings (adversaires différents) ; le même duel n'existe qu'une fois.
+  @@unique([boxerAId, boxerBId])
+  @@index([boxerBId])
+  @@index([interclubId])
 }

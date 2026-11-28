@@ -1,0 +1,112 @@
+import Pill from "../../atoms/Pill";
+import RadialMenu from "../RadialMenu";
+import Verdict from "./Verdict";
+import { categoryLabel, formatFights, formatGap, formatKg, fullName, shortClubName } from "../../../lib/interclub";
+import type { Boxer, Sparring } from "../../../lib/interclub";
+
+const columns = "grid-cols-[1.3fr_70px_70px_1.3fr_70px_70px_160px_150px]";
+const headers = ["Boxeur 1", "Poids", "Combats", "Boxeur 2", "Poids", "Combats", "Compatibilité", ""];
+
+interface ProposalListProps {
+  interclubId: string;
+  sparrings: Sparring[];
+  /** Id du sparring dont la validation est en cours d'enregistrement. */
+  busyId: string | null;
+  onToggle: (sparring: Sparring) => void;
+}
+
+/** Actions d'un sparring (valider ou annuler la validation, modifier) dans un menu en demi-cercle ; le statut reste visible à côté. */
+function SparringActions({ sparring, busy, onToggle, modifyTo }: { sparring: Sparring; busy: boolean; onToggle: () => void; modifyTo: string }) {
+  const pair = `${fullName(sparring.boxerA)} contre ${fullName(sparring.boxerB)}`;
+  return (
+    <span className="flex items-center justify-end gap-2">
+      {sparring.validated && <Pill tone="success">✓ Validé</Pill>}
+      <RadialMenu
+        label={`Actions pour le sparring ${pair}`}
+        items={[
+          {
+            label: sparring.validated ? "Annuler la validation" : "Valider",
+            ariaLabel: `${sparring.validated ? "Annuler la validation du" : "Valider le"} sparring ${pair}`,
+            onSelect: onToggle,
+            disabled: busy,
+          },
+          { label: "Modifier", to: modifyTo, ariaLabel: `Modifier l'adversaire du sparring ${pair}` },
+        ]}
+      />
+    </span>
+  );
+}
+
+function Fighter({ boxer, right }: { boxer: Boxer; right?: boolean }) {
+  return (
+    <div className={`min-w-0 flex-1 ${right ? "text-right" : ""}`}>
+      <div className="font-display text-[15px] leading-4.75 font-extrabold">{fullName(boxer)}</div>
+      <div className="text-[12px] text-ink-muted">
+        {shortClubName(boxer.clubName)}
+        <br />
+        {formatKg(boxer.weightKg)} · {formatFights(boxer.fights)}
+      </div>
+    </div>
+  );
+}
+
+const cell = (b: Boxer) => (
+  <span>
+    <strong>{b.firstName}</strong> {b.lastName}
+    <br />
+    <span className="text-[12px] text-ink-muted">
+      {categoryLabel(b.ageCategory)} · {shortClubName(b.clubName)}
+    </span>
+  </span>
+);
+
+/** Propositions de sparring : paires face à face (cartes sur mobile, tableau sur desktop). */
+function ProposalList({ interclubId, sparrings, busyId, onToggle }: ProposalListProps) {
+  const modifyTo = (s: Sparring) => `/interclubs/${interclubId}/propositions/${s.id}/modifier`;
+  return (
+    <>
+      <div className="hidden overflow-hidden rounded-lg bg-surface-raised shadow-soft min-[900px]:block">
+        <div
+          className={`grid ${columns} items-center gap-3 bg-surface-sunken px-6 py-3 text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase`}
+        >
+          {headers.map((h, i) => (
+            <span key={i}>{h}</span>
+          ))}
+        </div>
+        {sparrings.map((s) => (
+          <div key={s.id} className={`grid ${columns} min-h-17.5 items-center gap-3 border-b border-line px-6 text-[15px] last:border-b-0`}>
+            {cell(s.boxerA)}
+            <span className="font-semibold">{formatKg(s.boxerA.weightKg)}</span>
+            <span className="font-semibold">{s.boxerA.fights}</span>
+            {cell(s.boxerB)}
+            <span className="font-semibold">{formatKg(s.boxerB.weightKg)}</span>
+            <span className="font-semibold">{s.boxerB.fights}</span>
+            <span className="flex flex-col items-start gap-1">
+              <Verdict level={s.compatibility.level} />
+              <span className="text-[12px] text-ink-muted">{formatGap(s.compatibility)}</span>
+            </span>
+            <SparringActions sparring={s} busy={busyId === s.id} onToggle={() => onToggle(s)} modifyTo={modifyTo(s)} />
+          </div>
+        ))}
+      </div>
+
+      <ul className="m-0 flex list-none flex-col gap-3.5 p-0 min-[900px]:hidden">
+        {sparrings.map((s) => (
+          <li key={s.id} className="flex flex-col gap-2 rounded-lg bg-surface-raised px-3.5 py-3 shadow-soft">
+            <div className="flex items-center gap-2">
+              <Fighter boxer={s.boxerA} />
+              <span className="flex-none rounded-pill bg-ink px-2.25 py-1 text-[11px] font-extrabold text-canvas">VS</span>
+              <Fighter boxer={s.boxerB} right />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <Verdict level={s.compatibility.level} />
+              <SparringActions sparring={s} busy={busyId === s.id} onToggle={() => onToggle(s)} modifyTo={modifyTo(s)} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export default ProposalList;

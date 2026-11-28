@@ -11,6 +11,7 @@ import {
   formatWeights,
   monthLabel,
   monthName,
+  practicedDisciplines,
   searchOpponents,
   searchQuery,
   upcomingMonths,
@@ -21,7 +22,7 @@ import { useSearch } from "./useSearch";
 const label = "text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase";
 
 function Results() {
-  const { criteria, setCriteria } = useSearch();
+  const { criteria, setCriteria, fighters } = useSearch();
   const search = useAsync(
     () => (criteria ? searchOpponents(criteria) : Promise.reject(new Error("no criteria"))),
     criteria ? searchQuery(criteria) : "none",
@@ -35,8 +36,18 @@ function Results() {
   const weightOptions = [...new Set([...(own?.weightClassesKg ?? []), ...criteria.weights])].sort((a, b) => a - b);
   const total = search.status === "done" ? search.data.total : undefined;
 
-  const disciplineChips = DISCIPLINES.map((d) => (
-    <Chip key={d.value} active={criteria.discipline === d.value} onClick={() => setCriteria({ ...criteria, discipline: d.value })}>
+  // Seulement les disciplines de ton combattant ; au moins une reste sélectionnée.
+  const searcher = fighters.find((f) => f.id === criteria.fighterId);
+  const disciplineChips = DISCIPLINES.filter((d) => searcher && practicedDisciplines(searcher).includes(d.value)).map((d) => (
+    <Chip
+      key={d.value}
+      active={criteria.disciplines.includes(d.value)}
+      onClick={() => {
+        const selected = criteria.disciplines.includes(d.value);
+        const disciplines = selected ? criteria.disciplines.filter((x) => x !== d.value) : [...criteria.disciplines, d.value];
+        if (disciplines.length > 0) setCriteria({ ...criteria, disciplines });
+      }}
+    >
       {d.label}
     </Chip>
   ));
@@ -87,7 +98,7 @@ function Results() {
           </div>
 
           <div className="flex flex-col gap-2 min-[900px]:gap-5">
-            <FilterRow title="Discipline">{disciplineChips}</FilterRow>
+            <FilterRow title="Disciplines">{disciplineChips}</FilterRow>
             <FilterRow title="Catégorie de poids" mobileTitle="Catégorie de poids et disponibilité" extraMobile={monthChips}>
               {weightChips}
             </FilterRow>

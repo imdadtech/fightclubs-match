@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../atoms/Buttons";
 import AppLogo from "../atoms/AppLogo";
-import { BellIcon, CoinIcon, MegaphoneIcon, ProfileIcon, SearchIcon } from "../atoms/NavIcons";
+import { BellIcon, CoinIcon, MegaphoneIcon, ProfileIcon, SearchIcon, UsersIcon } from "../atoms/NavIcons";
 
 const links = [
   { to: "/profil", label: "Profil", icon: <ProfileIcon /> },
   { to: "/adversaires", label: "Adversaires", icon: <SearchIcon /> },
+  { to: "/interclubs", label: "Interclubs", icon: <UsersIcon /> },
   { to: "/annonces", label: "Annonces", icon: <MegaphoneIcon /> },
   { to: "/notifications", label: "Notifications", icon: <BellIcon /> },
   { to: "/credits", label: "Crédits", icon: <CoinIcon /> },
@@ -22,6 +23,8 @@ interface AppShellProps {
   mobileGap?: "gap-3.5" | "gap-4";
   /** Haut du contenu mobile : 20 px, ou 12 px quand l'écran commence par un lien retour. */
   compactTop?: boolean;
+  /** Haut du contenu mobile, s'il diffère de `compactTop` (ex. `pt-4`). */
+  mobileTopClassName?: "pt-4";
   /** Barre d'action mobile (blanche, bordure haute) ; elle remplace la barre d'onglets si `hideTabs`. */
   mobileActions?: ReactNode;
   mobileActionsClassName?: string;
@@ -45,6 +48,7 @@ function AppShell({
   clubName,
   mobileGap = "gap-3.5",
   compactTop,
+  mobileTopClassName,
   mobileActions,
   mobileActionsClassName = "pb-4",
   hideTabs,
@@ -85,7 +89,7 @@ function AppShell({
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <main
           className={
-            `flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 ${mobileGap} ${compactTop ? "pt-3" : "pt-5"} ` +
+            `flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 ${mobileGap} ${mobileTopClassName ?? (compactTop ? "pt-3" : "pt-5")} ` +
             "min-[900px]:gap-6 min-[900px]:px-14 min-[900px]:pt-10 min-[900px]:pb-6"
           }
         >
@@ -121,7 +125,7 @@ function AppShell({
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `flex min-h-15 flex-1 flex-col items-center justify-center gap-1 text-[12px] no-underline ${focus} ` +
+                  `flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] min-[420px]:text-[12px] no-underline ${focus} ` +
                   (isActive
                     ? "-mt-px border-t-[3px] border-corner-red font-bold text-ink hover:text-ink"
                     : "font-semibold text-ink-muted hover:text-ink-muted")

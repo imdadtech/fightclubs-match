@@ -161,6 +161,15 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
 
   const profileFields = (
     <>
+      <TextField
+        className="col-span-2 min-[900px]:col-span-1"
+        label="Années de pratique de la boxe"
+        type="text"
+        inputMode="numeric"
+        value={form.boxingYears}
+        error={errors.boxingYears}
+        onChange={(e) => update({ boxingYears: e.target.value.replace(/\D/g, "").slice(0, 2) })}
+      />
       <ChipGroup
         className="col-span-2"
         label="Disciplines pratiquées"
@@ -179,7 +188,10 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
             discipline={disciplineLabel(discipline)}
             fights={record.fights}
             wins={record.wins}
+            koWins={record.koWins}
+            tkoWins={record.tkoWins}
             winsError={errors[`wins:${discipline}`]}
+            koError={errors[`koWins:${discipline}`]}
             onChange={(patch) => update({ records: { ...form.records, [discipline]: { ...record, ...patch } } })}
           />
         );

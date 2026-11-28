@@ -59,3 +59,11 @@ export const ChevronLeftIcon = () => (
     <path d="m15 18-6-6 6-6" />
   </Icon>
 );
+export const UsersIcon = () => (
+  <Icon>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2 20a7 7 0 0 1 14 0" />
+    <path d="M16 4.5a3.5 3.5 0 0 1 0 7" />
+    <path d="M18 20a7 7 0 0 0-3-5.7" />
+  </Icon>
+);
