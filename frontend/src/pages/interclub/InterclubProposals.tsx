@@ -107,11 +107,11 @@ function InterclubProposals() {
       )}
       {list && list.sparrings.length > 0 && (
         <p className="m-0 text-[13px] leading-4.5 min-[900px]:text-[14px] min-[900px]:leading-5">
-          Un boxeur peut rencontrer plusieurs adversaires : clique sur « Opposer » à côté de son nom dans la{" "}
+          Un boxeur peut rencontrer plusieurs adversaires : ouvre le menu « ⋯ » à côté de son nom dans la{" "}
           <Link to={`/interclubs/${id}/boxeurs`} className="font-bold text-red-deep underline hover:text-ink">
             liste des boxeurs
-          </Link>
-          .
+          </Link>{" "}
+          puis choisis « Opposer ».
         </p>
       )}
       {unmatched.length > 0 && (

@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
-import Button from "../../atoms/Buttons";
+import Pill from "../../atoms/Pill";
+import RadialMenu from "../RadialMenu";
 import Verdict from "./Verdict";
 import { categoryLabel, formatFights, formatGap, formatKg, fullName, shortClubName } from "../../../lib/interclub";
 import type { Boxer, Sparring } from "../../../lib/interclub";
 
-const columns = "grid-cols-[1.3fr_70px_70px_1.3fr_70px_70px_160px_110px]";
+const columns = "grid-cols-[1.3fr_70px_70px_1.3fr_70px_70px_160px_150px]";
 const headers = ["Boxeur 1", "Poids", "Combats", "Boxeur 2", "Poids", "Combats", "Compatibilité", ""];
 
 interface ProposalListProps {
@@ -15,22 +15,25 @@ interface ProposalListProps {
   onToggle: (sparring: Sparring) => void;
 }
 
-const modifyLink = "font-bold text-red-deep underline hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink";
-
-function ValidateButton({ sparring, busy, onToggle, className = "" }: { sparring: Sparring; busy: boolean; onToggle: () => void; className?: string }) {
+/** Actions d'un sparring (valider ou annuler la validation, modifier) dans un menu en demi-cercle ; le statut reste visible à côté. */
+function SparringActions({ sparring, busy, onToggle, modifyTo }: { sparring: Sparring; busy: boolean; onToggle: () => void; modifyTo: string }) {
+  const pair = `${fullName(sparring.boxerA)} contre ${fullName(sparring.boxerB)}`;
   return (
-    <Button
-      variant={sparring.validated ? "confirm" : "secondary"}
-      size="sm"
-      flat
-      disabled={busy}
-      aria-pressed={sparring.validated}
-      aria-label={`${sparring.validated ? "Annuler la validation du" : "Valider le"} sparring ${fullName(sparring.boxerA)} contre ${fullName(sparring.boxerB)}`}
-      onClick={onToggle}
-      className={className}
-    >
-      {sparring.validated ? "✓ Validé" : "Valider"}
-    </Button>
+    <span className="flex items-center justify-end gap-2">
+      {sparring.validated && <Pill tone="success">✓ Validé</Pill>}
+      <RadialMenu
+        label={`Actions pour le sparring ${pair}`}
+        items={[
+          {
+            label: sparring.validated ? "Annuler la validation" : "Valider",
+            ariaLabel: `${sparring.validated ? "Annuler la validation du" : "Valider le"} sparring ${pair}`,
+            onSelect: onToggle,
+            disabled: busy,
+          },
+          { label: "Modifier", to: modifyTo, ariaLabel: `Modifier l'adversaire du sparring ${pair}` },
+        ]}
+      />
+    </span>
   );
 }
 
@@ -82,12 +85,7 @@ function ProposalList({ interclubId, sparrings, busyId, onToggle }: ProposalList
               <Verdict level={s.compatibility.level} />
               <span className="text-[12px] text-ink-muted">{formatGap(s.compatibility)}</span>
             </span>
-            <span className="flex flex-col items-center gap-1">
-              <ValidateButton sparring={s} busy={busyId === s.id} onToggle={() => onToggle(s)} className="px-3.5" />
-              <Link to={modifyTo(s)} className={`text-[13px] ${modifyLink}`}>
-                Modifier
-              </Link>
-            </span>
+            <SparringActions sparring={s} busy={busyId === s.id} onToggle={() => onToggle(s)} modifyTo={modifyTo(s)} />
           </div>
         ))}
       </div>
@@ -100,14 +98,9 @@ function ProposalList({ interclubId, sparrings, busyId, onToggle }: ProposalList
               <span className="flex-none rounded-pill bg-ink px-2.25 py-1 text-[11px] font-extrabold text-canvas">VS</span>
               <Fighter boxer={s.boxerB} right />
             </div>
-            <div>
-              <Verdict level={s.compatibility.level} />
-            </div>
             <div className="flex items-center justify-between gap-2">
-              <Link to={modifyTo(s)} className={`inline-flex min-h-11 items-center text-[14px] ${modifyLink}`}>
-                Modifier
-              </Link>
-              <ValidateButton sparring={s} busy={busyId === s.id} onToggle={() => onToggle(s)} className="flex-none" />
+              <Verdict level={s.compatibility.level} />
+              <SparringActions sparring={s} busy={busyId === s.id} onToggle={() => onToggle(s)} modifyTo={modifyTo(s)} />
             </div>
           </li>
         ))}

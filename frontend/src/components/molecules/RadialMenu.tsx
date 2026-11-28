@@ -14,6 +14,8 @@ export interface RadialMenuItem {
   onSelect?: () => void;
   /** Action destructrice : texte `red-deep`. */
   danger?: boolean;
+  /** Action indisponible (ex. enregistrement en cours). */
+  disabled?: boolean;
 }
 
 interface RadialMenuProps {
@@ -118,9 +120,11 @@ function RadialMenu({ items, label }: RadialMenuProps) {
   };
 
   // Demi-cercle ouvert vers la gauche : de haut (90°) en bas (270°), en passant par la gauche (180°).
+  // Avec deux actions, elles se placent en haut à gauche (135°) et en bas à gauche (225°).
   // Chaque action est accrochée par son bord droit sur l'arc, pour ne jamais dépasser à droite du bouton.
+  const [from, to] = items.length <= 2 ? [0.75 * Math.PI, 1.25 * Math.PI] : [Math.PI / 2, 1.5 * Math.PI];
   const position = (i: number): CSSProperties => {
-    const angle = Math.PI / 2 + (Math.PI * i) / Math.max(items.length - 1, 1);
+    const angle = items.length === 1 ? Math.PI : from + ((to - from) * i) / (items.length - 1);
     const dx = Math.cos(angle) * anchor.radius;
     const dy = -Math.sin(angle) * anchor.radius;
     return {
@@ -132,8 +136,10 @@ function RadialMenu({ items, label }: RadialMenuProps) {
     };
   };
 
-  const itemClass = (danger?: boolean) =>
-    `${buttonClasses({ variant: "secondary", size: "sm" })} whitespace-nowrap ${danger ? "!text-red-deep" : ""}`;
+  const itemClass = (item: RadialMenuItem) =>
+    `${buttonClasses({ variant: "secondary", size: "sm", disabled: item.disabled })} whitespace-nowrap ${
+      item.danger && !item.disabled ? "!text-red-deep" : ""
+    }`;
 
   return (
     <>
@@ -184,7 +190,7 @@ function RadialMenu({ items, label }: RadialMenuProps) {
                   role: "menuitem",
                   "aria-label": item.ariaLabel,
                   tabIndex: open ? 0 : -1,
-                  className: itemClass(item.danger),
+                  className: itemClass(item),
                 };
                 return (
                   <div
@@ -202,6 +208,7 @@ function RadialMenu({ items, label }: RadialMenuProps) {
                       <button
                         {...common}
                         type="button"
+                        disabled={item.disabled}
                         onClick={() => {
                           close();
                           item.onSelect?.();
