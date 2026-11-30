@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
 import BackLink from "../../components/molecules/BackLink";
 import PageHeader from "../../components/molecules/PageHeader";
@@ -156,6 +156,8 @@ function OpponentProfile() {
   const { id = "" } = useParams();
   const { criteria } = useSearch();
   const navigate = useNavigate();
+  // Ouverte depuis une autre page (ex. réponse à une annonce) : le lien retour y ramène.
+  const back = (useLocation().state as { back?: { to: string; label: string } } | null)?.back ?? { to: "/adversaires/resultats", label: "Résultats" };
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
   const detail = useAsync(
@@ -222,7 +224,7 @@ function OpponentProfile() {
   if (detail.status !== "done") {
     return (
       <ClubShell compactTop mobileGap="gap-4">
-        <BackLink to="/adversaires/resultats">Résultats</BackLink>
+        <BackLink to={back.to}>{back.label}</BackLink>
         <PageHeader title="Fiche adversaire" desktopOnly />
         {detail.status === "loading" ? (
           <StateMessage>Chargement de la fiche…</StateMessage>
@@ -276,7 +278,7 @@ function OpponentProfile() {
         </>
       }
     >
-      <BackLink to="/adversaires/resultats">Résultats</BackLink>
+      <BackLink to={back.to}>{back.label}</BackLink>
       <PageHeader title="Fiche adversaire" desktopOnly />
 
       <div className="flex flex-col gap-4 min-[900px]:flex-row min-[900px]:items-start min-[900px]:gap-7">

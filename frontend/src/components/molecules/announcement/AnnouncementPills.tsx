@@ -1,0 +1,15 @@
+import Pill from "../../atoms/Pill";
+import { closedLabel } from "../../../lib/announcements";
+import type { Announcement } from "../../../lib/announcements";
+
+/** Pastilles de statut d'une annonce : « Urgente », « Active » ou « Clôturée · … ». */
+function AnnouncementPills({ announcement: a, className = "" }: { announcement: Pick<Announcement, "status" | "urgent" | "closeReason">; className?: string }) {
+  return (
+    <span className={`flex flex-wrap gap-1.5 ${className}`}>
+      {a.urgent && <Pill tone="red">Urgente</Pill>}
+      {a.status === "ACTIVE" ? <Pill tone="success">Active</Pill> : <Pill tone="muted">{closedLabel(a.closeReason)}</Pill>}
+    </span>
+  );
+}
+
+export default AnnouncementPills;

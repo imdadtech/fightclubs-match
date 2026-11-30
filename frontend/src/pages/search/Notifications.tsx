@@ -21,9 +21,12 @@ import {
   sidesOf,
 } from "../../lib/fighters";
 import type { Proposal } from "../../lib/fighters";
+import { listReceivedAnnouncements, unansweredCount } from "../../lib/announcements";
+import type { ReceivedAnnouncement } from "../../lib/announcements";
 import ClubShell from "./ClubShell";
+import ReceivedAnnouncements from "./ReceivedAnnouncements";
 
-type Box = "received" | "sent";
+type Box = "received" | "sent" | "announcements";
 
 const eyebrow = "flex justify-between gap-2 text-[12px] font-bold tracking-[0.08em] uppercase";
 const title = "font-display font-extrabold";
@@ -73,10 +76,15 @@ function Notifications() {
   const [box, setBox] = useState<Box>((location.state as { box?: Box } | null)?.box ?? "received");
   const received = useAsync(() => listProposals("received"), "received");
   const sent = useAsync(() => listProposals("sent"), "sent");
+  const announcements = useAsync(listReceivedAnnouncements, "announcements");
+  // Réponses envoyées depuis l'onglet : la liste est mise à jour sans rechargement.
+  const [answered, setAnswered] = useState<ReceivedAnnouncement[]>();
+  const announcementState = answered ? ({ status: "done", data: answered } as const) : announcements;
+  const announcementCount = announcementState.status === "done" ? unansweredCount(announcementState.data) : undefined;
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
 
-  const active = box === "received" ? received : sent;
+  const active = box === "sent" ? sent : received;
   const pendingCount = received.status === "done" ? received.data.filter((p) => p.status === "PENDING").length : undefined;
 
   const answer = async (p: Proposal, accept: boolean) => {
@@ -93,26 +101,31 @@ function Notifications() {
     }
   };
 
-  const list = active.status === "done" ? active.data : [];
+  const list = box !== "announcements" && active.status === "done" ? active.data : [];
   const firstPending = list.find((p) => p.direction === "received" && p.status === "PENDING")?.id;
 
   return (
     <ClubShell>
       <PageHeader title="Notifications" />
       <PushPrompt />
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Chip active={box === "received"} onClick={() => setBox("received")} className="min-[900px]:px-4.5">
           {`Propositions reçues${pendingCount ? ` · ${pendingCount}` : ""}`}
         </Chip>
         <Chip active={box === "sent"} onClick={() => setBox("sent")} className="min-[900px]:px-4.5">
           Mes propositions
         </Chip>
+        <Chip active={box === "announcements"} onClick={() => setBox("announcements")} className="min-[900px]:px-4.5">
+          {`Annonces${announcementCount ? ` · ${announcementCount}` : ""}`}
+        </Chip>
       </div>
 
+      {box === "announcements" && <ReceivedAnnouncements state={announcementState} onChange={setAnswered} />}
+
       {error && <StateMessage alert>{error}</StateMessage>}
-      {active.status === "loading" && <StateMessage>Chargement…</StateMessage>}
-      {active.status === "error" && <StateMessage alert>Impossible de charger tes notifications. Recharge la page.</StateMessage>}
-      {active.status === "done" && list.length === 0 && (
+      {box !== "announcements" && active.status === "loading" && <StateMessage>Chargement…</StateMessage>}
+      {box !== "announcements" && active.status === "error" && <StateMessage alert>Impossible de charger tes notifications. Recharge la page.</StateMessage>}
+      {box !== "announcements" && active.status === "done" && list.length === 0 && (
         <StateMessage>
           {box === "received" ? "Aucune proposition reçue pour le moment." : "Tu n'as encore proposé aucun combat. Cherche un adversaire pour en proposer un."}
         </StateMessage>

@@ -20,11 +20,13 @@ interface AppShellProps {
   /** Nom du club affiché en bas de la barre latérale. */
   clubName?: string;
   /** Écart entre les blocs sur mobile (défaut 14 px). */
-  mobileGap?: "gap-3.5" | "gap-4";
+  mobileGap?: "gap-3" | "gap-3.5" | "gap-4";
   /** Haut du contenu mobile : 20 px, ou 12 px quand l'écran commence par un lien retour. */
   compactTop?: boolean;
   /** Haut du contenu mobile, s'il diffère de `compactTop` (ex. `pt-4`). */
-  mobileTopClassName?: "pt-4";
+  mobileTopClassName?: "pt-3.5" | "pt-4";
+  /** En-tête mobile fixe au-dessus du contenu (ex. « Annuler · Nouvelle annonce »), masqué sur desktop. */
+  mobileHeader?: ReactNode;
   /** Barre d'action mobile (blanche, bordure haute) ; elle remplace la barre d'onglets si `hideTabs`. */
   mobileActions?: ReactNode;
   mobileActionsClassName?: string;
@@ -49,6 +51,7 @@ function AppShell({
   mobileGap = "gap-3.5",
   compactTop,
   mobileTopClassName,
+  mobileHeader,
   mobileActions,
   mobileActionsClassName = "pb-4",
   hideTabs,
@@ -87,6 +90,7 @@ function AppShell({
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {mobileHeader && <div className="flex-none min-[900px]:hidden">{mobileHeader}</div>}
         <main
           className={
             `flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4 ${mobileGap} ${mobileTopClassName ?? (compactTop ? "pt-3" : "pt-5")} ` +
