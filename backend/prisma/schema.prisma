@@ -38,18 +38,22 @@ model Club {
   sharePhone       Boolean  @default(false)
   sharingConsentAt DateTime
 
-  users              User[]
-  fighters           Fighter[]
-  invites            FighterInvite[]
-  claims             ResultClaim[]
+  users               User[]
+  fighters            Fighter[]
+  invites             FighterInvite[]
+  claims              ResultClaim[]
   // Solde de crédits (5 offerts à l'inscription) ; l'historique est dans CreditTransaction.
-  credits            Int                 @default(5)
-  creditTransactions CreditTransaction[]
-  opponentUnlocks    OpponentUnlock[]
-  interclubs         Interclub[]
-  interclubGuests    InterclubClub[]
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
+  credits             Int                    @default(5)
+  creditTransactions  CreditTransaction[]
+  opponentUnlocks     OpponentUnlock[]
+  interclubs          Interclub[]
+  interclubGuests     InterclubClub[]
+  announcements       Announcement[]
+  // Annonces d'autres clubs reçues (ciblage) et réponses envoyées
+  announcementInbox   AnnouncementTarget[]
+  announcementAnswers AnnouncementResponse[]
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
 }
 
 model User {
@@ -137,36 +141,40 @@ model Fighter {
   // Renseigné quand le combattant a rempli sa fiche lui-même via un lien
   consentAt DateTime?
 
-  unlocks           OpponentUnlock[]
-  proposalsSent     Proposal[]       @relation("ProposalFrom")
-  proposalsReceived Proposal[]       @relation("ProposalTo")
-  createdAt         DateTime         @default(now())
-  updatedAt         DateTime         @updatedAt
+  unlocks             OpponentUnlock[]
+  proposalsSent       Proposal[]             @relation("ProposalFrom")
+  proposalsReceived   Proposal[]             @relation("ProposalTo")
+  announcements       Announcement[]
+  announcementAnswers AnnouncementResponse[]
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
 
   @@index([clubId])
 }
 
 // Un club propose à un autre un combat entre deux de leurs combattants.
 model Proposal {
-  id               String          @id @default(uuid())
-  fromFighter      Fighter         @relation("ProposalFrom", fields: [fromFighterId], references: [id], onDelete: Cascade)
-  fromFighterId    String
-  toFighter        Fighter         @relation("ProposalTo", fields: [toFighterId], references: [id], onDelete: Cascade)
-  toFighterId      String
-  weightClassKg    Float
+  id                   String                @id @default(uuid())
+  fromFighter          Fighter               @relation("ProposalFrom", fields: [fromFighterId], references: [id], onDelete: Cascade)
+  fromFighterId        String
+  toFighter            Fighter               @relation("ProposalTo", fields: [toFighterId], references: [id], onDelete: Cascade)
+  toFighterId          String
+  weightClassKg        Float
   // Mois souhaité (« 2026-12 »), repris des critères de recherche
-  desiredMonth     String?
-  status           ProposalStatus  @default(PENDING)
-  respondedAt      DateTime?
+  desiredMonth         String?
+  status               ProposalStatus        @default(PENDING)
+  respondedAt          DateTime?
   // Le combat est confirmé quand les deux clubs l'ont déclaré
-  fromConfirmedAt  DateTime?
-  toConfirmedAt    DateTime?
+  fromConfirmedAt      DateTime?
+  toConfirmedAt        DateTime?
   // Résultat saisi par l'un des deux clubs ; il met à jour le palmarès des deux combattants et n'est saisi qu'une fois.
-  winner           ProposalWinner?
-  resultDiscipline Discipline?
-  resultAt         DateTime?
-  createdAt        DateTime        @default(now())
-  claims           ResultClaim[]
+  winner               ProposalWinner?
+  resultDiscipline     Discipline?
+  resultAt             DateTime?
+  createdAt            DateTime              @default(now())
+  claims               ResultClaim[]
+  // Proposition créée en acceptant une réponse à une annonce
+  announcementResponse AnnouncementResponse?
 
   @@index([fromFighterId])
   @@index([toFighterId])
@@ -337,4 +345,89 @@ model Sparring {
   @@unique([boxerAId, boxerBId])
   @@index([boxerBId])
   @@index([interclubId])
+}
+
+// Annonce : un club cherche un adversaire pour un de ses combattants (SEEK) ou propose un combat (OFFER).
+enum AnnouncementKind {
+  SEEK
+  OFFER
+}
+
+enum AnnouncementStatus {
+  ACTIVE
+  CLOSED
+}
+
+// FOUND : adversaire trouvé (réponse acceptée ou clôture manuelle) ; EXPIRED : arrêtée automatiquement le jour du combat.
+enum AnnouncementCloseReason {
+  FOUND
+  CANCELLED
+  OTHER
+  EXPIRED
+}
+
+// Pas de fil public : l'annonce est envoyée aux clubs compatibles (AnnouncementTarget), dans leurs notifications.
+model Announcement {
+  id            String                   @id @default(uuid())
+  club          Club                     @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId        String
+  kind          AnnouncementKind
+  // Combattant du club (SEEK uniquement)
+  fighter       Fighter?                 @relation(fields: [fighterId], references: [id], onDelete: SetNull)
+  fighterId     String?
+  discipline    Discipline
+  weightClassKg Float
+  fightDate     DateTime                 @db.Date
+  place         String                   @db.VarChar(80)
+  // Adversaire recherché : nul = pas de limite
+  minFights     Int?
+  maxFights     Int?
+  minWins       Int?
+  maxLosses     Int?
+  purse         String?                  @db.VarChar(80)
+  message       String                   @default("") @db.VarChar(1000)
+  status        AnnouncementStatus       @default(ACTIVE)
+  closeReason   AnnouncementCloseReason?
+  closedAt      DateTime?
+  targets       AnnouncementTarget[]
+  responses     AnnouncementResponse[]
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+
+  @@index([clubId, status])
+  @@index([status, fightDate])
+}
+
+// Club compatible qui a reçu l'annonce dans ses notifications.
+model AnnouncementTarget {
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  announcementId String
+  club           Club         @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId         String
+  createdAt      DateTime     @default(now())
+
+  @@id([announcementId, clubId])
+  @@index([clubId])
+}
+
+// Réponse d'un club : il propose un de ses combattants.
+model AnnouncementResponse {
+  id             String         @id @default(uuid())
+  announcement   Announcement   @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  announcementId String
+  club           Club           @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId         String
+  fighter        Fighter        @relation(fields: [fighterId], references: [id], onDelete: Cascade)
+  fighterId      String
+  status         ProposalStatus @default(PENDING)
+  // Vue par le club qui a publié (sinon « Nouvelle »)
+  seenAt         DateTime?
+  respondedAt    DateTime?
+  // Annonce SEEK acceptée : proposition acceptée entre les deux combattants (contact, confirmation, résultat)
+  proposal       Proposal?      @relation(fields: [proposalId], references: [id], onDelete: SetNull)
+  proposalId     String?        @unique
+  createdAt      DateTime       @default(now())
+
+  @@unique([announcementId, fighterId])
+  @@index([clubId])
 }

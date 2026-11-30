@@ -8,7 +8,12 @@ firebase.initializeApp(Object.fromEntries(params));
 // Les messages avec `notification` sont affichés automatiquement par le SDK.
 firebase.messaging();
 
+// Réponse reçue à une de mes annonces : ouvre l'annonce ; sinon, l'écran Notifications.
+const targetUrl = (data) =>
+  data && data.type === "announcement_response" && data.announcementId ? `/annonces/${data.announcementId}` : "/notifications";
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(self.clients.openWindow("/notifications"));
+  const fcm = event.notification.data && event.notification.data.FCM_MSG;
+  event.waitUntil(self.clients.openWindow(targetUrl(fcm && fcm.data)));
 });

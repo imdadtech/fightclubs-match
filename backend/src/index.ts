@@ -4,6 +4,7 @@ import cors from "cors";
 import express from "express";
 import { prisma } from "./db/prisma.js";
 import { logger } from "./lib/logger.js";
+import { announcementRouter } from "./modules/announcement/announcement.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { creditRouter } from "./modules/credit/credit.routes.js";
 import { fighterRouter } from "./modules/fighter/fighter.routes.js";
@@ -22,6 +23,7 @@ app.use(express.json());
 // Les routes sont aussi exposées sous `/api` : en prod, Firebase Hosting redirige `/api/**` vers Cloud Run
 // (même origine que le front, donc cookie de session « first-party »).
 const api = express.Router();
+api.use("/announcements", announcementRouter);
 api.use("/auth", authRouter);
 api.use("/credits", creditRouter);
 api.use("/fighters", fighterRouter);

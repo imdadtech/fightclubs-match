@@ -1,0 +1,152 @@
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { ButtonLink } from "../../components/atoms/Buttons";
+import AnnouncementPills from "../../components/molecules/announcement/AnnouncementPills";
+import ResponseList from "../../components/molecules/announcement/ResponseList";
+import BackLink from "../../components/molecules/interclub/InterclubBack";
+import StateMessage from "../../components/molecules/StateMessage";
+import { acceptResponse, announcementTitle, criteriaLabel, declineResponse, formatDay } from "../../lib/announcements";
+import type { AnnouncementDetail as Detail, AnnouncementResponse } from "../../lib/announcements";
+import { criteriaForFighter, disciplineLabel, fighterName, formatWeight } from "../../lib/fighters";
+import { useSearch } from "../search/useSearch";
+import AnnouncementScreen from "./AnnouncementScreen";
+import { useAnnouncement } from "./useAnnouncement";
+
+const eyebrow = "text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase";
+
+/** Récapitulatif : lignes libellé / valeur sur mobile, grille de 4 colonnes sur desktop. */
+function Summary({ a }: { a: Detail }) {
+  const items: [string, string][] = [
+    ...(a.kind === "SEEK" && a.fighter ? [["Combattant", `${fighterName(a.fighter)} · ${a.fighter.fights} combat${a.fighter.fights > 1 ? "s" : ""}`] as [string, string]] : []),
+    ["Discipline", disciplineLabel(a.discipline)],
+    ["Catégorie", formatWeight(a.weightClassKg)],
+    ["Date", formatDay(a.fightDate, true)],
+    ["Lieu", a.place],
+    [a.kind === "SEEK" ? "Adversaire recherché" : "Combattant recherché", criteriaLabel(a)],
+    ...(a.purse ? [["Bourse", a.purse] as [string, string]] : []),
+  ];
+  return (
+    <div className="flex flex-col gap-2 rounded-lg bg-surface-raised p-3.5 shadow-soft min-[900px]:box-border min-[900px]:grid min-[900px]:grid-cols-4 min-[900px]:gap-x-6 min-[900px]:gap-y-4 min-[900px]:px-6 min-[900px]:py-5">
+      {items.map(([label, value]) => (
+        <div key={label} className="flex justify-between gap-3 text-[13px] leading-4.5 min-[900px]:min-w-0 min-[900px]:flex-col min-[900px]:justify-start min-[900px]:gap-0.5 min-[900px]:leading-normal">
+          <span className="text-ink-muted min-[900px]:text-[12px]">{label}</span>
+          <strong className="text-right min-[900px]:text-left min-[900px]:text-[15px]">{value}</strong>
+        </div>
+      ))}
+      {a.message && (
+        <div className="flex flex-col gap-0.5 border-t border-line pt-2 text-[13px] leading-4.5 min-[900px]:col-span-4 min-[900px]:pt-4 min-[900px]:leading-normal">
+          <span className="text-ink-muted min-[900px]:text-[12px]">Message aux clubs</span>
+          <span className="whitespace-pre-line min-[900px]:text-[15px]">{a.message}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Mon annonce : récapitulatif et réponses reçues (accepter, décliner, voir la fiche). */
+function AnnouncementDetail() {
+  const { id = "" } = useParams();
+  const navigate = useNavigate();
+  const { fighters, setCriteria } = useSearch();
+  const { announcement: a, fallback } = useAnnouncement(id, { to: "/annonces", label: "Mes annonces" });
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string>();
+  if (!a) return fallback;
+
+  const active = a.status === "ACTIVE";
+  const own = a.kind === "SEEK" && a.fighter ? fighters.find((f) => f.id === a.fighter!.id) : undefined;
+  const contactTo = (r: AnnouncementResponse) => (r.proposalId ? `/notifications/${r.proposalId}` : `/annonces/${a.id}/reponses/${r.id}/contact`);
+
+  const answer = async (r: AnnouncementResponse, accept: boolean) => {
+    setBusyId(r.id);
+    setError(undefined);
+    try {
+      if (accept) {
+        const { proposalId } = await acceptResponse(a.id, r.id);
+        navigate(proposalId ? `/notifications/${proposalId}` : `/annonces/${a.id}/reponses/${r.id}/contact`);
+      } else {
+        await declineResponse(a.id, r.id);
+        navigate("/annonces");
+      }
+    } catch {
+      setError("Ta réponse n'a pas pu être enregistrée. Recharge la page et réessaie.");
+      setBusyId(null);
+    }
+  };
+
+  const viewProfile = own
+    ? (r: AnnouncementResponse) => {
+        setCriteria({ ...criteriaForFighter(own), disciplines: [a.discipline], weights: [a.weightClassKg] });
+        navigate(`/adversaires/${r.fighter.id}`, { state: { back: { to: `/annonces/${a.id}`, label: "Mon annonce" } } });
+      }
+    : undefined;
+
+  const published = `Publiée le ${formatDay(a.createdAt)} · envoyée à ${a.sentTo} club${a.sentTo > 1 ? "s" : ""}`;
+  const closed = a.closedAt ? ` · clôturée le ${formatDay(a.closedAt)}` : "";
+
+  return (
+    <AnnouncementScreen
+      mobileActions={
+        active ? (
+          <div className="flex gap-2.5">
+            <ButtonLink to={`/annonces/${a.id}/modifier`} variant="secondary" size="lg" flat className="flex-none px-5">
+              Modifier
+            </ButtonLink>
+            <ButtonLink to={`/annonces/${a.id}/cloturer`} size="lg" className="flex-1 px-8">
+              Clôturer
+            </ButtonLink>
+          </div>
+        ) : undefined
+      }
+    >
+      <BackLink to="/annonces">Mes annonces</BackLink>
+      <div className="flex items-end justify-between gap-6">
+        <div className="min-w-0">
+          <AnnouncementPills announcement={a} className="mb-2 min-[900px]:mb-2.5" />
+          <h1 className="m-0 font-display text-[26px] leading-7 font-black min-[900px]:text-[38px] min-[900px]:leading-9.5 min-[900px]:tracking-[-0.02em]">
+            {announcementTitle(a)}
+          </h1>
+          <p className="mt-2 mb-0 text-[13px] text-ink-muted min-[900px]:text-[17px]">
+            {published}
+            {closed}
+          </p>
+        </div>
+        {active && (
+          <div className="hidden flex-none gap-3 min-[900px]:flex">
+            <ButtonLink to={`/annonces/${a.id}/modifier`} variant="secondary" size="lg" flat className="px-6 whitespace-nowrap">
+              Modifier
+            </ButtonLink>
+            <ButtonLink to={`/annonces/${a.id}/cloturer`} size="lg" className="px-6 whitespace-nowrap">
+              Clôturer l’annonce
+            </ButtonLink>
+          </div>
+        )}
+      </div>
+
+      <Summary a={a} />
+
+      <div className="flex flex-col gap-3.5 min-[900px]:gap-3">
+        <span className={eyebrow}>Réponses reçues · {a.responses.length}</span>
+        {error && <StateMessage alert>{error}</StateMessage>}
+        {a.responses.length === 0 ? (
+          <StateMessage>
+            {active ? "Aucune réponse pour l'instant. Tu es notifié dès qu'un club propose un combattant." : "Aucun club n'a répondu à cette annonce."}
+          </StateMessage>
+        ) : (
+          <ResponseList
+            responses={a.responses}
+            weightClassKg={a.weightClassKg}
+            open={active}
+            busyId={busyId}
+            onAccept={(r) => void answer(r, true)}
+            onDecline={(r) => void answer(r, false)}
+            onViewProfile={viewProfile}
+            contactTo={contactTo}
+          />
+        )}
+      </div>
+    </AnnouncementScreen>
+  );
+}
+
+export default AnnouncementDetail;
