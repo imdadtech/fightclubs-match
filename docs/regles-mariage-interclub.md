@@ -36,24 +36,27 @@ Le sexe est choisi à l'ajout d'un boxeur ; il vient de la fiche pour un combatt
 
 L'**écart de poids maximum** est choisi à la création de l'interclub (3 kg par défaut).
 
-| Verdict | Écart de poids | Écart de combats | Proposé automatiquement |
-|---|---|---|---|
-| ✓ Très compatible | au plus la moitié du maximum | 3 au plus | oui |
-| Compatible · à vérifier | au-dessus de la moitié, jusqu'au maximum | indifférent | oui |
-| Compatible · à vérifier | jusqu'au maximum | **plus de 3** | oui |
-| Hors seuils | au-delà du maximum | indifférent | non |
+| Verdict | Écart de poids | Proposé automatiquement |
+|---|---|---|
+| ✓ Très compatible | au plus la moitié du maximum | oui |
+| Compatible · à vérifier | au-dessus de la moitié, jusqu'au maximum | oui |
+| Hors seuils | au-delà du maximum | non |
 
-- **Seul le poids exclut** un mariage. Le nombre de combats n'en exclut aucun.
-- Le seuil de 3 combats est fixe : l'entraîneur ne le règle pas.
+**Seul le poids détermine ce verdict.** Le nombre de combats n'exclut aucun mariage et ne change pas le verdict.
+
+### Alerte « Écart d'expérience »
+
+Elle s'ajoute au verdict quand un **débutant (5 combats ou moins)** rencontre un boxeur **expérimenté (15 combats ou plus)**. Elle apparaît dans les propositions, la liste des adversaires et le programme. Elle n'empêche rien : le mariage reste proposé et validable.
 
 Exemples avec un maximum de 3 kg :
 
-| Écart de poids | Écart de combats | Verdict |
+| Écart de poids | Combats de chacun | Résultat |
 |---|---|---|
-| 1 kg | 2 | Très compatible |
-| 2 kg | 0 | À vérifier (poids) |
-| 0 kg | 40 | À vérifier (expérience) |
-| 4 kg | 0 | Hors seuils |
+| 1 kg | 2 et 4 | Très compatible |
+| 2 kg | 8 et 8 | À vérifier |
+| 0 kg | 0 et 40 | Très compatible + alerte d'expérience |
+| 0 kg | 20 et 40 | Très compatible |
+| 4 kg | 8 et 8 | Hors seuils |
 
 ## 4. Comment les propositions sont construites
 
@@ -62,7 +65,7 @@ Exemples avec un maximum de 3 kg :
 3. En suivant ce classement, chaque boxeur reçoit **au plus un** mariage proposé.
 4. Un boxeur sans adversaire possible reste signalé comme non apparié.
 
-Un boxeur peut donc recevoir un adversaire très différent en expérience s'il n'en reste pas d'autre. Le mariage est alors marqué « à vérifier ».
+Un boxeur peut donc recevoir un adversaire très différent en expérience s'il n'en reste pas d'autre, avec l'alerte « Écart d'expérience » s'il s'agit d'un débutant face à un boxeur expérimenté. L'entraîneur compare les nombres de combats avant de valider.
 
 Au recalcul des propositions, les mariages **validés** ou **choisis par l'entraîneur** sont conservés. Les autres sont refaits.
 

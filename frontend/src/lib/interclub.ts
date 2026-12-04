@@ -22,6 +22,8 @@ export interface Gap {
   level: Compatibility;
   weightGapKg: number;
   fightGap: number;
+  /** Débutant face à un boxeur expérimenté. */
+  experienceAlert: boolean;
 }
 
 export interface InterclubClub {

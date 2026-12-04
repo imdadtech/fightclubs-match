@@ -1,5 +1,6 @@
 import Pill from "../../atoms/Pill";
 import RadialMenu from "../RadialMenu";
+import ExperienceAlert from "./ExperienceAlert";
 import Verdict from "./Verdict";
 import { categoryLabel, formatFights, formatGap, formatKg, fullName, shortClubName } from "../../../lib/interclub";
 import type { Boxer, Sparring } from "../../../lib/interclub";
@@ -74,7 +75,7 @@ function ProposalList({ interclubId, sparrings, busyId, onToggle }: ProposalList
           ))}
         </div>
         {sparrings.map((s) => (
-          <div key={s.id} className={`grid ${columns} min-h-17.5 items-center gap-3 border-b border-line px-6 text-[15px] last:border-b-0`}>
+          <div key={s.id} className={`grid ${columns} min-h-17.5 items-center gap-3 border-b border-line px-6 py-2 text-[15px] last:border-b-0`}>
             {cell(s.boxerA)}
             <span className="font-semibold">{formatKg(s.boxerA.weightKg)}</span>
             <span className="font-semibold">{s.boxerA.fights}</span>
@@ -83,6 +84,7 @@ function ProposalList({ interclubId, sparrings, busyId, onToggle }: ProposalList
             <span className="font-semibold">{s.boxerB.fights}</span>
             <span className="flex flex-col items-start gap-1">
               <Verdict level={s.compatibility.level} />
+              {s.compatibility.experienceAlert && <ExperienceAlert />}
               <span className="text-[12px] text-ink-muted">{formatGap(s.compatibility)}</span>
             </span>
             <SparringActions sparring={s} busy={busyId === s.id} onToggle={() => onToggle(s)} modifyTo={modifyTo(s)} />
@@ -99,7 +101,10 @@ function ProposalList({ interclubId, sparrings, busyId, onToggle }: ProposalList
               <Fighter boxer={s.boxerB} right />
             </div>
             <div className="flex items-center justify-between gap-2">
-              <Verdict level={s.compatibility.level} />
+              <span className="flex flex-wrap items-center gap-1.5">
+                <Verdict level={s.compatibility.level} />
+                {s.compatibility.experienceAlert && <ExperienceAlert />}
+              </span>
               <SparringActions sparring={s} busy={busyId === s.id} onToggle={() => onToggle(s)} modifyTo={modifyTo(s)} />
             </div>
           </li>

@@ -22,10 +22,13 @@ export interface Gap {
   level: Compatibility;
   weightGapKg: number;
   fightGap: number;
+  /** Débutant face à un boxeur expérimenté : à signaler, sans changer le verdict ni exclure la paire. */
+  experienceAlert: boolean;
 }
 
-/** Au-delà, l'écart d'expérience est « grand » : la paire reste proposée mais l'entraîneur doit la vérifier. */
-const LARGE_FIGHT_GAP = 3;
+/** « Débutant » : au plus le premier nombre de combats ; « expérimenté » : au moins le second. */
+const BEGINNER_MAX_FIGHTS = 5;
+const EXPERIENCED_MIN_FIGHTS = 15;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
@@ -34,16 +37,18 @@ const sameSex = (a: { sex: Sex | null }, b: { sex: Sex | null }) => a.sex !== nu
 
 /**
  * Écarts entre deux boxeurs et verdict (règle détaillée : `docs/regles-mariage-interclub.md`). « sex » si les sexes diffèrent
- * ou sont inconnus ; sinon seul le poids exclut : « hors seuils » au-delà de l'écart maximum. « Très compatible » : au plus la moitié de cet écart et pas de grand
- * écart de combats ; sinon « à vérifier ».
+ * ou sont inconnus ; sinon seul le poids compte : « hors seuils » au-delà de l'écart maximum, « très compatible » à au
+ * plus la moitié de cet écart, « à vérifier » entre les deux. L'écart de combats ne change
+ * pas le verdict ; seul le cas débutant contre expérimenté lève une alerte.
  */
 export function compare(a: MatchBoxer, b: MatchBoxer, t: Thresholds): Gap {
   const weightGapKg = round1(Math.abs(a.weightKg - b.weightKg));
   const fightGap = Math.abs(a.fights - b.fights);
   const within = weightGapKg <= t.maxWeightGapKg;
-  const close = weightGapKg <= t.maxWeightGapKg / 2 && fightGap <= LARGE_FIGHT_GAP;
+  const close = weightGapKg <= t.maxWeightGapKg / 2;
   const level: Compatibility = !sameSex(a, b) ? "sex" : !within ? "out" : close ? "very" : "check";
-  return { weightGapKg, fightGap, level };
+  const experienceAlert = Math.min(a.fights, b.fights) <= BEGINNER_MAX_FIGHTS && Math.max(a.fights, b.fights) >= EXPERIENCED_MIN_FIGHTS;
+  return { weightGapKg, fightGap, level, experienceAlert };
 }
 
 /**

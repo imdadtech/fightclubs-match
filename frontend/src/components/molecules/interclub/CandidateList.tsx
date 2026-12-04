@@ -1,4 +1,5 @@
 import Pill from "../../atoms/Pill";
+import ExperienceAlert from "./ExperienceAlert";
 import Verdict from "./Verdict";
 import { formatFights, formatGap, formatKg, fullName, shortClubName, categoryLabel, sexLabel } from "../../../lib/interclub";
 import type { Candidate, CandidateStatus } from "../../../lib/interclub";
@@ -76,6 +77,7 @@ function CandidateList({ candidates, selectedId, onSelect }: CandidateListProps)
             <span className="font-semibold">{c.boxer.fights}</span>
             <span className="flex flex-col items-start gap-1">
               <Verdict level={c.compatibility.level} />
+              {c.compatibility.experienceAlert && <ExperienceAlert />}
               <span className="text-[12px] text-ink-muted">{formatGap(c.compatibility)}</span>
             </span>
             <span>{statusPill(c)}</span>
@@ -94,6 +96,7 @@ function CandidateList({ candidates, selectedId, onSelect }: CandidateListProps)
               </span>
               <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                 <Verdict level={c.compatibility.level} />
+                {c.compatibility.experienceAlert && <ExperienceAlert />}
                 <span className="text-[11px] text-ink-muted">{formatGap(c.compatibility)}</span>
               </span>
               <span className="mt-1 block">{statusPill(c)}</span>

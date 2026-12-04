@@ -99,8 +99,8 @@ function InterclubProposals() {
             <strong>À vérifier par l’entraîneur :</strong>{" "}
             <span className="min-[900px]:hidden">compare le niveau et le nombre de combats.</span>
             <span className="hidden min-[900px]:inline">
-              le niveau technique n'est pas pris en compte. Écart de poids maximum : {String(maxWeightGapKg).replace(".", ",")} kg. Au-delà de
-              3 combats d'écart, un appariement reste proposé mais il est « à vérifier ».
+              le niveau technique n'est pas pris en compte et le nombre de combats n'exclut aucun appariement. Un débutant face à un boxeur expérimenté est signalé « Écart d'expérience ». Écart de poids maximum :{" "}
+              {String(maxWeightGapKg).replace(".", ",")} kg.
             </span>
           </div>
         </>
