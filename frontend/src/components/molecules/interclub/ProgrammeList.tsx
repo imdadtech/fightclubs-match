@@ -12,7 +12,7 @@ function Side({ boxer, right }: { boxer: Boxer; right?: boolean }) {
   );
 }
 
-/** Programme : les sparrings validés, numérotés. Les écarts hors seuils et les choix de l'entraîneur sont signalés. */
+/** Programme : les sparrings validés, numérotés. Les écarts hors seuils, les sexes à vérifier et les choix de l'entraîneur sont signalés. */
 function ProgrammeList({ sparrings }: { sparrings: Sparring[] }) {
   return (
     <ol className="m-0 flex list-none flex-col gap-3.5 p-0 min-[900px]:gap-3">
@@ -34,11 +34,17 @@ function ProgrammeList({ sparrings }: { sparrings: Sparring[] }) {
               <Pill tone={categoryTone(s.boxerA.ageCategory)}>{categoryLabel(s.boxerA.ageCategory)}</Pill>
             </div>
           </div>
-          {(s.compatibility.level === "out" || s.coachChoice) && (
+          {(s.compatibility.level === "out" || s.compatibility.level === "sex" || s.coachChoice) && (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-11.5 min-[900px]:pl-15.5">
               {s.compatibility.level === "out" && (
                 <>
                   <Pill tone="red">⚠ Hors seuils</Pill>
+                  <span className="text-[12px] text-ink-muted">{formatGap(s.compatibility)}</span>
+                </>
+              )}
+              {s.compatibility.level === "sex" && (
+                <>
+                  <Pill tone="red">⚠ Sexes différents ou à renseigner</Pill>
                   <span className="text-[12px] text-ink-muted">{formatGap(s.compatibility)}</span>
                 </>
               )}

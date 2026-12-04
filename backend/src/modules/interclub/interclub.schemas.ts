@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AgeCategory } from "../../generated/prisma/enums.js";
+import { AgeCategory, Sex } from "../../generated/prisma/enums.js";
 
 const name = z.string().trim().min(1, "Champ obligatoire.").max(80);
 
@@ -10,7 +10,6 @@ export const createInterclubSchema = z.object({
   name,
   date: z.iso.date("Date invalide."),
   maxWeightGapKg: z.number().min(0).max(50),
-  maxFightGap: z.number().int().min(0).max(50),
   guests: z.array(guest).min(1, "Invite au moins un club.").max(10),
 });
 
@@ -18,6 +17,7 @@ export const createBoxerSchema = z.object({
   participantId: z.uuid(),
   firstName: z.string().trim().min(1, "Champ obligatoire.").max(60),
   lastName: z.string().trim().min(1, "Champ obligatoire.").max(60),
+  sex: z.enum(Sex),
   ageCategory: z.enum(AgeCategory),
   weightKg: z.number().positive().max(200),
   fights: z.number().int().min(0).max(500),
@@ -25,8 +25,8 @@ export const createBoxerSchema = z.object({
 });
 
 export const updateBoxerSchema = z
-  .object({ weightKg: z.number().positive().max(200).optional(), ageCategory: z.enum(AgeCategory).optional() })
-  .refine((v) => v.weightKg !== undefined || v.ageCategory !== undefined, "Rien à modifier.");
+  .object({ weightKg: z.number().positive().max(200).optional(), ageCategory: z.enum(AgeCategory).optional(), sex: z.enum(Sex).optional() })
+  .refine((v) => Object.values(v).some((x) => x !== undefined), "Rien à modifier.");
 
 export const updateSparringSchema = z
   .object({ validated: z.boolean().optional(), opponentId: z.uuid().optional() })

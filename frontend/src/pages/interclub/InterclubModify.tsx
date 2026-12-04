@@ -13,6 +13,7 @@ import {
   formatFights,
   formatKg,
   fullName,
+  sexLabel,
   getBoxerCandidates,
   getCandidates,
   shortClubName,
@@ -21,10 +22,10 @@ import {
 import InterclubScreen from "./InterclubScreen";
 
 const note =
-  "Un boxeur peut rencontrer plusieurs adversaires. Tu peux choisir un adversaire hors seuils : un avertissement apparaît alors dans le programme.";
+  "Un boxeur peut rencontrer plusieurs adversaires. Tu peux choisir un adversaire hors seuils ou de l'autre sexe : un avertissement apparaît alors dans le programme.";
 
 /**
- * Choix d'un adversaire, même hors seuils. Avec `sparringId` : remplace l'adversaire d'une proposition (validée ou
+ * Choix d'un adversaire, même hors seuils ou de l'autre sexe. Avec `sparringId` : remplace l'adversaire d'une proposition (validée ou
  * non). Avec `boxerId` : ajoute un sparring au boxeur, qui peut rencontrer plusieurs adversaires.
  */
 function InterclubModify() {
@@ -106,7 +107,7 @@ function InterclubModify() {
         <div>
           <div className="font-display text-[20px] font-extrabold">{fullName(subject)}</div>
           <div className="text-[14px] text-ink-muted">
-            {shortClubName(subject.clubName)} · {categoryLabel(subject.ageCategory)} · {formatKg(subject.weightKg)} · {formatFights(subject.fights)}
+            {shortClubName(subject.clubName)} · {sexLabel(subject.sex)} · {categoryLabel(subject.ageCategory)} · {formatKg(subject.weightKg)} · {formatFights(subject.fights)}
           </div>
         </div>
       </div>

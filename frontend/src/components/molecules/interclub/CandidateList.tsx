@@ -1,6 +1,6 @@
 import Pill from "../../atoms/Pill";
 import Verdict from "./Verdict";
-import { formatFights, formatGap, formatKg, fullName, shortClubName, categoryLabel } from "../../../lib/interclub";
+import { formatFights, formatGap, formatKg, fullName, shortClubName, categoryLabel, sexLabel } from "../../../lib/interclub";
 import type { Candidate, CandidateStatus } from "../../../lib/interclub";
 
 const columns = "grid-cols-[40px_1.4fr_80px_90px_190px_190px]";
@@ -69,7 +69,7 @@ function CandidateList({ candidates, selectedId, onSelect }: CandidateListProps)
               <strong>{c.boxer.firstName}</strong> {c.boxer.lastName}
               <br />
               <span className="text-[12px] text-ink-muted">
-                {categoryLabel(c.boxer.ageCategory)} · {shortClubName(c.boxer.clubName)}
+                {sexLabel(c.boxer.sex)} · {categoryLabel(c.boxer.ageCategory)} · {shortClubName(c.boxer.clubName)}
               </span>
             </span>
             <span className="font-semibold">{formatKg(c.boxer.weightKg)}</span>
@@ -90,7 +90,7 @@ function CandidateList({ candidates, selectedId, onSelect }: CandidateListProps)
             <span className="min-w-0 flex-1">
               <span className="block font-display text-[16px] leading-5 font-extrabold">{fullName(c.boxer)}</span>
               <span className="block text-[12px] text-ink-muted">
-                {shortClubName(c.boxer.clubName)} · {formatKg(c.boxer.weightKg)} · {formatFights(c.boxer.fights)}
+                {sexLabel(c.boxer.sex)} · {shortClubName(c.boxer.clubName)} · {formatKg(c.boxer.weightKg)} · {formatFights(c.boxer.fights)}
               </span>
               <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                 <Verdict level={c.compatibility.level} />

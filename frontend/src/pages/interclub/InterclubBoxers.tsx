@@ -11,6 +11,8 @@ import TextField from "../../components/molecules/form/TextField";
 import StateMessage from "../../components/molecules/StateMessage";
 import { AGE_CATEGORIES, deleteBoxer, deleteInterclub, formatDate, fullName, updateBoxer } from "../../lib/interclub";
 import type { AgeCategory, Boxer } from "../../lib/interclub";
+import { SEXES } from "../../lib/fighters";
+import type { Sex } from "../../lib/fighters";
 import InterclubScreen from "./InterclubScreen";
 import { useInterclub } from "./useInterclub";
 
@@ -26,6 +28,7 @@ function InterclubBoxers() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Boxer | null>(null);
   const [weight, setWeight] = useState("");
+  const [sex, setSex] = useState<Sex | null>(null);
   const [category, setCategory] = useState<AgeCategory>("SENIOR");
   const [removing, setRemoving] = useState<Boxer | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,6 +38,7 @@ function InterclubBoxers() {
   const openEdit = (b: Boxer) => {
     setWeight(String(b.weightKg).replace(".", ","));
     setCategory(b.ageCategory);
+    setSex(b.sex);
     setActionError(null);
     setEditing(b);
   };
@@ -57,12 +61,13 @@ function InterclubBoxers() {
   const saveEdit = () => {
     const kg = Number(weight.trim().replace(",", "."));
     if (!weight.trim() || !Number.isFinite(kg) || kg <= 0 || kg > 200) return setActionError("Indique un poids en kg (ex. 71 ou 63,5).");
-    void run(() => updateBoxer(id, editing!.id, { weightKg: kg, ageCategory: category }), () => setEditing(null));
+    void run(() => updateBoxer(id, editing!.id, { weightKg: kg, ageCategory: category, sex: sex ?? undefined }), () => setEditing(null));
   };
 
   const activeId = interclub.clubs.some((c) => c.id === picked) ? picked! : interclub.clubs[0].id;
   const boxers = interclub.boxers.filter((b) => b.clubId === activeId);
   const total = interclub.boxers.length;
+  const withoutSex = interclub.boxers.filter((b) => b.sex === null).length;
   const addTo = `/interclubs/${id}/boxeurs/nouveau?club=${activeId}`;
   const confirmDelete = async () => {
     setDeleting(true);
@@ -100,6 +105,12 @@ function InterclubBoxers() {
       </div>
 
       <ClubTabs clubs={interclub.clubs} activeId={activeId} onChange={setPicked} />
+
+      {withoutSex > 0 && (
+        <StateMessage>
+          {`Sexe à renseigner pour ${withoutSex} boxeur${withoutSex > 1 ? "s" : ""} : aucun adversaire ne leur est proposé automatiquement tant qu'il manque (menu « ⋯ », « Modifier »).`}
+        </StateMessage>
+      )}
 
       {boxers.length === 0 ? (
         <StateMessage>Aucun boxeur dans ce club pour l'instant. Ajoute-en un pour qu'il soit rapproché des autres clubs.</StateMessage>
@@ -168,9 +179,10 @@ function InterclubBoxers() {
       >
         <div className="flex flex-col gap-3">
           <p className="m-0 text-[15px] leading-5.5">
-            Poids à la pesée et catégorie d'âge de <strong>{editing && fullName(editing)}</strong>. Pour un boxeur FightClubs, la catégorie est
+            Sexe, poids à la pesée et catégorie d'âge de <strong>{editing && fullName(editing)}</strong>. Pour un boxeur FightClubs, la catégorie est
             déduite de sa date de naissance : corrige-la si elle ne correspond pas. Les propositions non validées en tiendront compte.
           </p>
+          <ChoiceGroup label="Sexe" options={SEXES} value={sex} onChange={setSex} />
           <TextField label="Poids (kg)" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
           <ChoiceGroup label="Catégorie d'âge" options={AGE_CATEGORIES} value={category} onChange={setCategory} />
           {actionError && editing && <StateMessage alert>{actionError}</StateMessage>}

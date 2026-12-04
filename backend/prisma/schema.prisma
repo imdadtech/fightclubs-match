@@ -278,9 +278,8 @@ model Interclub {
   clubId         String
   name           String           @db.VarChar(80)
   date           DateTime         @db.Date
-  // Seuils de rapprochement : au-delà, l'appariement est « hors seuils » (autorisé, avec avertissement).
+  // Écart de poids maximum : au-delà, l'appariement est « hors seuils » (autorisé, avec avertissement).
   maxWeightGapKg Float
-  maxFightGap    Int
   participants   InterclubClub[]
   boxers         InterclubBoxer[]
   sparrings      Sparring[]
@@ -314,6 +313,8 @@ model InterclubBoxer {
   fighterId     String?
   firstName     String
   lastName      String
+  // Nul pour les boxeurs saisis à la main avant ce champ : à renseigner avant tout mariage
+  sex           Sex?
   ageCategory   AgeCategory
   weightKg      Float
   fights        Int

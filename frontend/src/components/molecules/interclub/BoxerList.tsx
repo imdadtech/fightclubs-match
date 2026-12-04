@@ -1,10 +1,12 @@
 import RadialMenu from "../RadialMenu";
 import Pill from "../../atoms/Pill";
-import { categoryLabel, categoryTone, formatFights, formatKg, fullName } from "../../../lib/interclub";
+import { categoryLabel, categoryTone, formatFights, formatKg, fullName, sexLabel } from "../../../lib/interclub";
 import type { Boxer } from "../../../lib/interclub";
 
 const columns = "grid-cols-[56px_1.2fr_1.2fr_130px_110px_100px_110px_64px]";
 const headers = ["N°", "Nom", "Prénom", "Catégorie", "Poids", "Combats", "Origine", ""];
+
+const sex = (b: Boxer) => <span className={`text-[12px] ${b.sex ? "text-ink-muted" : "font-bold text-red-deep"}`}>{sexLabel(b.sex)}</span>;
 
 const origin = (b: Boxer) => <Pill tone="neutral">{b.origin === "FIGHTCLUBS" ? "FightClubs" : "Saisi"}</Pill>;
 
@@ -24,7 +26,7 @@ function BoxerList({ boxers, opposeTo, onEdit, onRemove }: BoxerListProps) {
         label={`Actions pour ${fullName(b)}`}
         items={[
           { label: "Opposer", to: opposeTo(b), ariaLabel: `Ajouter un adversaire à ${fullName(b)}` },
-          { label: "Modifier", onSelect: () => onEdit(b), ariaLabel: `Modifier le poids ou la catégorie de ${fullName(b)}` },
+          { label: "Modifier", onSelect: () => onEdit(b), ariaLabel: `Modifier le sexe, le poids ou la catégorie de ${fullName(b)}` },
           { label: "Retirer", onSelect: () => onRemove(b), ariaLabel: `Retirer ${fullName(b)}`, danger: true },
         ]}
       />
@@ -45,8 +47,9 @@ function BoxerList({ boxers, opposeTo, onEdit, onRemove }: BoxerListProps) {
             <span className="font-bold text-ink-muted">{i + 1}</span>
             <strong>{b.lastName}</strong>
             <span>{b.firstName}</span>
-            <span>
+            <span className="flex flex-col items-start gap-1">
               <Pill tone={categoryTone(b.ageCategory)}>{categoryLabel(b.ageCategory)}</Pill>
+              {sex(b)}
             </span>
             <span className="font-semibold">{formatKg(b.weightKg)}</span>
             <span className="font-semibold">{b.fights}</span>
@@ -62,8 +65,9 @@ function BoxerList({ boxers, opposeTo, onEdit, onRemove }: BoxerListProps) {
             <span className="w-7 flex-none font-bold text-ink-muted">{i + 1}</span>
             <div className="min-w-0 flex-1">
               <div className="font-display text-[17px] leading-5.5 font-extrabold">{fullName(b)}</div>
-              <div className="mt-0.5">
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <Pill tone={categoryTone(b.ageCategory)}>{categoryLabel(b.ageCategory)}</Pill>
+                {sex(b)}
               </div>
             </div>
             <div className="flex-none text-right text-[13px] leading-4.75">

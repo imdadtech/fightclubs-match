@@ -5,6 +5,7 @@ const verdicts: Record<Compatibility, { tone: "success" | "tape" | "red"; label:
   very: { tone: "success", label: "✓ Très compatible" },
   check: { tone: "tape", label: "Compatible · à vérifier" },
   out: { tone: "red", label: "Hors seuils" },
+  sex: { tone: "red", label: "Sexe à vérifier" },
 };
 
 /** Verdict de rapprochement de deux boxeurs. */

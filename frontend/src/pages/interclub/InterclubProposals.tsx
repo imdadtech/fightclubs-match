@@ -53,7 +53,7 @@ function InterclubProposals() {
 
   const programmeTo = `/interclubs/${id}/programme`;
   const list = state.status === "ready" ? state.list : null;
-  const { maxWeightGapKg, maxFightGap } = list?.thresholds ?? { maxWeightGapKg: 0, maxFightGap: 0 };
+  const { maxWeightGapKg } = list?.thresholds ?? { maxWeightGapKg: 0 };
   const unmatched = list?.unmatched ?? [];
   const names = (withClub: boolean) =>
     joinNames(unmatched.map((b) => (withClub ? `${fullName(b)} (${shortClubName(b.clubName)})` : fullName(b))));
@@ -71,8 +71,8 @@ function InterclubProposals() {
         <ScreenTitle
           title="Propositions"
           desktopTitle="Propositions de sparring"
-          subtitle="Même catégorie d’âge, poids et combats proches."
-          desktopSubtitle="Entre les clubs de l'interclub · âge, poids et combats proches."
+          subtitle="Même sexe, même âge, poids proches."
+          desktopSubtitle="Entre les clubs de l'interclub · même sexe, même catégorie d'âge et poids proches."
         />
         <div className="hidden flex-none min-[900px]:block">
           <ButtonLink to={programmeTo} size="lg" className="px-8 whitespace-nowrap">
@@ -87,8 +87,8 @@ function InterclubProposals() {
 
       {list && list.sparrings.length === 0 && (
         <StateMessage>
-          Aucune proposition : il faut au moins deux boxeurs de clubs différents, de même catégorie d'âge et sous les seuils. Ajoute des boxeurs ou
-          élargis les seuils.
+          Aucune proposition : il faut au moins deux boxeurs de clubs différents, de même sexe, de même catégorie d'âge et dans l'écart de poids maximum.
+          Ajoute des boxeurs pour obtenir des propositions.
         </StateMessage>
       )}
       {list && list.sparrings.length > 0 && <ProposalList interclubId={id} sparrings={list.sparrings} busyId={busyId} onToggle={(s) => void toggle(s)} />}
@@ -97,10 +97,10 @@ function InterclubProposals() {
         <>
           <div className="rounded-xl border-l-4 border-tape bg-tape-tint px-3 py-2.5 text-[13px] leading-4.5 min-[900px]:px-4 min-[900px]:py-3 min-[900px]:text-[14px] min-[900px]:leading-5">
             <strong>À vérifier par l’entraîneur :</strong>{" "}
-            <span className="min-[900px]:hidden">le niveau technique n’est pas pris en compte.</span>
+            <span className="min-[900px]:hidden">compare le niveau et le nombre de combats.</span>
             <span className="hidden min-[900px]:inline">
-              le niveau technique et l'expérience ne sont pas pris en compte dans le rapprochement. Seuils : {String(maxWeightGapKg).replace(".", ",")} kg
-              d'écart de poids et {maxFightGap} combat{maxFightGap > 1 ? "s" : ""} d'écart.
+              le niveau technique n'est pas pris en compte. Écart de poids maximum : {String(maxWeightGapKg).replace(".", ",")} kg. Au-delà de
+              3 combats d'écart, un appariement reste proposé mais il est « à vérifier ».
             </span>
           </div>
         </>

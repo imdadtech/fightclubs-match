@@ -1,8 +1,7 @@
-import type { AgeCategory } from "../../generated/prisma/enums.js";
+import type { AgeCategory, Sex } from "../../generated/prisma/enums.js";
 
 export interface Thresholds {
   maxWeightGapKg: number;
-  maxFightGap: number;
 }
 
 export interface MatchBoxer {
@@ -10,13 +9,14 @@ export interface MatchBoxer {
   /** Position du club dans l'interclub (0 = organisateur). */
   clubPosition: number;
   participantId: string;
+  sex: Sex | null;
   ageCategory: AgeCategory;
   weightKg: number;
   fights: number;
 }
 
-/** very : très compatible · check : compatible, à vérifier · out : hors seuils. */
-export type Compatibility = "very" | "check" | "out";
+/** very : très compatible · check : compatible, à vérifier · out : hors seuils · sex : sexes différents ou inconnus. */
+export type Compatibility = "very" | "check" | "out" | "sex";
 
 export interface Gap {
   level: Compatibility;
@@ -24,18 +24,26 @@ export interface Gap {
   fightGap: number;
 }
 
+/** Au-delà, l'écart d'expérience est « grand » : la paire reste proposée mais l'entraîneur doit la vérifier. */
+const LARGE_FIGHT_GAP = 3;
+
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
+/** Même sexe, exigé pour une proposition automatique ; un sexe non renseigné ne permet pas de le garantir. */
+const sameSex = (a: { sex: Sex | null }, b: { sex: Sex | null }) => a.sex !== null && a.sex === b.sex;
+
 /**
- * Écarts entre deux boxeurs et verdict. « Très compatible » : écarts d'au plus la moitié des seuils ;
- * « à vérifier » : sous les seuils ; « hors seuils » : au-delà d'un des deux seuils.
+ * Écarts entre deux boxeurs et verdict (règle détaillée : `docs/regles-mariage-interclub.md`). « sex » si les sexes diffèrent
+ * ou sont inconnus ; sinon seul le poids exclut : « hors seuils » au-delà de l'écart maximum. « Très compatible » : au plus la moitié de cet écart et pas de grand
+ * écart de combats ; sinon « à vérifier ».
  */
 export function compare(a: MatchBoxer, b: MatchBoxer, t: Thresholds): Gap {
   const weightGapKg = round1(Math.abs(a.weightKg - b.weightKg));
   const fightGap = Math.abs(a.fights - b.fights);
-  const within = weightGapKg <= t.maxWeightGapKg && fightGap <= t.maxFightGap;
-  const close = weightGapKg <= t.maxWeightGapKg / 2 && fightGap <= t.maxFightGap / 2;
-  return { weightGapKg, fightGap, level: !within ? "out" : close ? "very" : "check" };
+  const within = weightGapKg <= t.maxWeightGapKg;
+  const close = weightGapKg <= t.maxWeightGapKg / 2 && fightGap <= LARGE_FIGHT_GAP;
+  const level: Compatibility = !sameSex(a, b) ? "sex" : !within ? "out" : close ? "very" : "check";
+  return { weightGapKg, fightGap, level };
 }
 
 /**
@@ -58,8 +66,8 @@ export function categoryFromBirthDate(birthDate: Date, now = new Date()): AgeCat
 }
 
 /**
- * Propose des paires entre clubs différents, de même catégorie d'âge et sous les seuils. Glouton : les paires aux
- * écarts les plus faibles d'abord ; un boxeur n'est dans qu'une paire proposée (l'entraîneur peut ensuite
+ * Propose des paires entre clubs différents, de même sexe, de même catégorie d'âge et dans l'écart de poids maximum. Glouton : les paires aux
+ * écarts (poids et combats) les plus faibles d'abord ; un boxeur n'est dans qu'une paire proposée (l'entraîneur peut ensuite
  * lui ajouter d'autres adversaires). Retourne `[sujet, adversaire]`, le sujet
  * étant le boxeur du club le plus en amont.
  */
@@ -71,7 +79,7 @@ export function proposePairs(boxers: MatchBoxer[], t: Thresholds): [MatchBoxer, 
       const y = boxers[j];
       if (x.participantId === y.participantId || x.ageCategory !== y.ageCategory) continue;
       const gap = compare(x, y, t);
-      if (gap.level === "out") continue;
+      if (gap.level === "out" || gap.level === "sex") continue;
       const [a, b] = x.clubPosition <= y.clubPosition ? [x, y] : [y, x];
       candidates.push({ a, b, score: gap.weightGapKg + gap.fightGap });
     }
