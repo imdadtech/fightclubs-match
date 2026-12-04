@@ -54,20 +54,12 @@ function InterclubCreate() {
   const pick = (value: string) => {
     if (value === MANUAL) return setManual(true);
     const club = clubs.find((c) => c.id === value);
-    if (club)
-      setGuests((g) => [
-        ...g,
-        { key: club.id, name: club.name, clubId: club.id },
-      ]);
+    if (club) setGuests((g) => [...g, { key: club.id, name: club.name, clubId: club.id }]);
   };
 
   const addManual = () => {
     const trimmed = manualName.trim();
-    if (
-      !trimmed ||
-      guests.some((g) => g.name.toLowerCase() === trimmed.toLowerCase())
-    )
-      return;
+    if (!trimmed || guests.some((g) => g.name.toLowerCase() === trimmed.toLowerCase())) return;
     setGuests((g) => [...g, { key: `manual:${trimmed}`, name: trimmed }]);
     setManualName("");
     setManual(false);
@@ -80,8 +72,7 @@ function InterclubCreate() {
     if (!name.trim()) next.name = "Donne un nom à l'interclub.";
     if (!date) next.date = "Choisis la date de l'interclub.";
     if (guests.length === 0) next.guests = "Invite au moins un club.";
-    if (maxWeightGapKg === null)
-      next.weight = "Indique un écart en kg (0 ou plus).";
+    if (maxWeightGapKg === null) next.weight = "Indique un écart en kg (0 ou plus).";
     setErrors(next);
     setFailed(false);
     if (Object.keys(next).length > 0 || maxWeightGapKg === null) return;
@@ -92,9 +83,7 @@ function InterclubCreate() {
         name: name.trim(),
         date,
         maxWeightGapKg,
-        guests: guests.map((g) =>
-          g.clubId ? { clubId: g.clubId } : { name: g.name },
-        ),
+        guests: guests.map((g) => (g.clubId ? { clubId: g.clubId } : { name: g.name })),
       });
       navigate(`/interclubs/${id}/boxeurs`);
     } catch {
@@ -108,13 +97,7 @@ function InterclubCreate() {
   return (
     <InterclubScreen
       mobileActions={
-        <Button
-          type="submit"
-          form={FORM_ID}
-          size="lg"
-          disabled={submitting}
-          className="w-full px-8"
-        >
+        <Button type="submit" form={FORM_ID} size="lg" disabled={submitting} className="w-full px-8">
           {submitLabel}
         </Button>
       }
@@ -126,46 +109,19 @@ function InterclubCreate() {
         desktopSubtitle="Prépare les sparrings entre ton club et les clubs invités."
       />
       <div className="flex flex-col gap-3.5 min-[900px]:flex-row min-[900px]:items-start min-[900px]:gap-7">
-        <FormCard
-          id={FORM_ID}
-          onSubmit={(e) => void submit(e)}
-          className="min-[900px]:min-w-0 min-[900px]:flex-1"
-        >
+        <FormCard id={FORM_ID} onSubmit={(e) => void submit(e)} className="min-[900px]:min-w-0 min-[900px]:flex-1">
           <div className="flex flex-col gap-3.5 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
-            <TextField
-              label="Nom de l'interclub"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              error={errors.name}
-              autoComplete="off"
-            />
-            <TextField
-              label="Date"
-              type="date"
-              min={today()}
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              error={errors.date}
-            />
+            <TextField label="Nom de l'interclub" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} autoComplete="off" />
+            <TextField label="Date" type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} error={errors.date} />
           </div>
 
           <div className="flex flex-col gap-2 min-[900px]:gap-2.5">
             <span className="text-[13px] font-bold">
-              Clubs invités{" "}
-              <span className="font-medium text-ink-muted">
-                (un ou plusieurs)
-              </span>
+              Clubs invités <span className="font-medium text-ink-muted">(un ou plusieurs)</span>
             </span>
             <div className="flex flex-wrap gap-2">
               {guests.map((g) => (
-                <Chip
-                  key={g.key}
-                  active
-                  aria-label={`Retirer ${g.name}`}
-                  onClick={() =>
-                    setGuests((all) => all.filter((x) => x.key !== g.key))
-                  }
-                >
+                <Chip key={g.key} active aria-label={`Retirer ${g.name}`} onClick={() => setGuests((all) => all.filter((x) => x.key !== g.key))}>
                   {g.name}
                 </Chip>
               ))}
@@ -186,9 +142,7 @@ function InterclubCreate() {
                     {c.name} · {c.city}
                   </option>
                 ))}
-                <option value={MANUAL}>
-                  Saisie manuelle (club hors FightClubs)…
-                </option>
+                <option value={MANUAL}>Saisie manuelle (club hors FightClubs)…</option>
               </select>
               {manual && (
                 <div className="flex items-end gap-2">
@@ -205,33 +159,22 @@ function InterclubCreate() {
                     className="flex-1"
                     autoFocus
                   />
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    flat
-                    onClick={addManual}
-                    className="mb-0.5 flex-none"
-                  >
+                  <Button variant="secondary" size="sm" flat onClick={addManual} className="mb-0.5 flex-none">
                     Ajouter
                   </Button>
                 </div>
               )}
               <span className="text-[12px] leading-4 text-ink-muted">
                 <span className="min-[900px]:hidden">
-                  Les boxeurs des clubs FightClubs sont repris automatiquement.
-                  Club hors FightClubs : saisie manuelle.
+                  Les boxeurs des clubs FightClubs sont repris automatiquement. Club hors FightClubs : saisie manuelle.
                 </span>
                 <span className="hidden min-[900px]:inline">
-                  Les combattants des clubs présents sur FightClubs sont repris
-                  automatiquement. Pour un club hors FightClubs, choisis «
-                  Saisie manuelle » et ajoute ses boxeurs toi-même.
+                  Les combattants des clubs présents sur FightClubs sont repris automatiquement. Pour un club hors FightClubs, choisis « Saisie
+                  manuelle » et ajoute ses boxeurs toi-même.
                 </span>
               </span>
               {errors.guests && (
-                <p
-                  role="alert"
-                  className="m-0 text-[14px] leading-5 font-bold text-red-deep"
-                >
+                <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">
                   {errors.guests}
                 </p>
               )}
@@ -242,12 +185,8 @@ function InterclubCreate() {
             <TextField
               label={
                 <>
-                  <span className="min-[900px]:hidden">
-                    Écart de poids max (kg)
-                  </span>
-                  <span className="hidden min-[900px]:inline">
-                    Écart de poids maximum (kg)
-                  </span>
+                  <span className="min-[900px]:hidden">Écart de poids max (kg)</span>
+                  <span className="hidden min-[900px]:inline">Écart de poids maximum (kg)</span>
                 </>
               }
               inputMode="decimal"
@@ -257,18 +196,9 @@ function InterclubCreate() {
             />
           </div>
 
-          {failed && (
-            <StateMessage alert>
-              La création a échoué. Réessaie dans un instant.
-            </StateMessage>
-          )}
+          {failed && <StateMessage alert>La création a échoué. Réessaie dans un instant.</StateMessage>}
           <div className="hidden justify-end min-[900px]:flex">
-            <Button
-              type="submit"
-              size="lg"
-              disabled={submitting}
-              className="px-8 whitespace-nowrap"
-            >
+            <Button type="submit" size="lg" disabled={submitting} className="px-8 whitespace-nowrap">
               {submitLabel}
             </Button>
           </div>
@@ -285,8 +215,7 @@ function InterclubCreate() {
             3. Valide, puis partage le programme.
           </div>
           <div className="text-[13px] leading-4.75 text-ink-muted">
-            L'écart de poids maximum sert à repérer les appariements trop
-            éloignés : c'est toujours l'entraîneur qui décide.
+            L'écart de poids maximum sert à repérer les appariements trop éloignés : c'est toujours l'entraîneur qui décide.
           </div>
         </aside>
       </div>
