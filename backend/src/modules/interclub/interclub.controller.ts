@@ -25,15 +25,15 @@ interface ParticipantSource {
 const withParticipant = { participant: true } as const;
 const validation = (res: Response, error: z.ZodError) => res.status(400).json({ error: "validation", issues: z.flattenError(error) });
 
-const thresholds = (i: Pick<Interclub, "maxWeightGapKg" | "maxFightGap">): Thresholds => ({
+const thresholds = (i: Pick<Interclub, "maxWeightGapKg">): Thresholds => ({
   maxWeightGapKg: i.maxWeightGapKg,
-  maxFightGap: i.maxFightGap,
 });
 
 const toMatch = (b: Boxer): MatchBoxer => ({
   id: b.id,
   participantId: b.participantId,
   clubPosition: b.participant.position,
+  sex: b.sex,
   ageCategory: b.ageCategory,
   weightKg: b.weightKg,
   fights: b.fights,
@@ -43,6 +43,7 @@ const boxerDto = (b: Boxer) => ({
   id: b.id,
   firstName: b.firstName,
   lastName: b.lastName,
+  sex: b.sex,
   ageCategory: b.ageCategory,
   weightKg: b.weightKg,
   fights: b.fights,
@@ -57,7 +58,6 @@ const interclubDto = (i: Interclub, participants: (InterclubClub & { _count: { b
   name: i.name,
   date: i.date.toISOString().slice(0, 10),
   maxWeightGapKg: i.maxWeightGapKg,
-  maxFightGap: i.maxFightGap,
   clubs: [...participants]
     .sort((a, b) => a.position - b.position)
     .map((p) => ({ id: p.id, name: p.name, boxerCount: p._count.boxers })),
@@ -181,6 +181,7 @@ export async function createInterclub(req: Request, res: Response) {
           fighterId: f.id,
           firstName: f.firstName,
           lastName: f.lastName,
+          sex: f.sex,
           ageCategory: categoryFromBirthDate(f.birthDate),
           weightKg: Math.min(...f.weightClassesKg),
           fights: f.records.reduce((sum, r) => sum + r.fights, 0),
@@ -304,7 +305,10 @@ const findDuel = (tx: Tx, x: string, y: string, exceptId?: string) =>
     },
   });
 
-/** Un adversaire doit venir d'un autre club et être de la même catégorie d'âge. */
+/**
+ * Un adversaire doit venir d'un autre club et être de la même catégorie d'âge. Le sexe n'est pas bloquant ici :
+ * seules les propositions automatiques l'imposent, l'entraîneur peut choisir un mariage mixte (signalé).
+ */
 const canFace = (subject: Boxer, opponent: Boxer) => opponent.participantId !== subject.participantId && opponent.ageCategory === subject.ageCategory;
 
 /**
@@ -365,7 +369,7 @@ export async function updateSparring(req: Request, res: Response) {
 }
 
 /**
- * Adversaires possibles pour `subject` : autres clubs, même catégorie d'âge. `CURRENT` : l'adversaire du sparring
+ * Adversaires possibles pour `subject` : autres clubs, même catégorie d'âge (ceux du même sexe d'abord). `CURRENT` : l'adversaire du sparring
  * modifié ; `PAIRED` : déjà opposé à `subject` dans un autre sparring (non sélectionnable) ; `BUSY` : déjà dans
  * d'autres sparrings, il peut quand même en faire un de plus.
  */
@@ -389,6 +393,7 @@ async function candidatesFor(interclub: Interclub, subject: Boxer, current?: Spa
   candidates.sort(
     (a, b) =>
       Number(a.status === "PAIRED") - Number(b.status === "PAIRED") ||
+      Number(a.compatibility.level === "sex") - Number(b.compatibility.level === "sex") ||
       a.sparringCount - b.sparringCount ||
       score(a) - score(b) ||
       a.boxer.lastName.localeCompare(b.boxer.lastName),

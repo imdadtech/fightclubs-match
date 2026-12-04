@@ -30,14 +30,13 @@ const parseNumber = (value: string) => {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** Création d'un interclub : nom, date, clubs invités, seuils de rapprochement. */
+/** Création d'un interclub : nom, date, clubs invités, écart de poids maximum. */
 function InterclubCreate() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [date, setDate] = useState("");
   const [guests, setGuests] = useState<Guest[]>([]);
   const [weightGap, setWeightGap] = useState("3");
-  const [fightGap, setFightGap] = useState("3");
   const [clubs, setClubs] = useState<GuestClub[]>([]);
   const [manual, setManual] = useState(false);
   const [manualName, setManualName] = useState("");
@@ -69,16 +68,14 @@ function InterclubCreate() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const maxWeightGapKg = parseNumber(weightGap);
-    const maxFightGap = parseNumber(fightGap);
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = "Donne un nom à l'interclub.";
     if (!date) next.date = "Choisis la date de l'interclub.";
     if (guests.length === 0) next.guests = "Invite au moins un club.";
     if (maxWeightGapKg === null) next.weight = "Indique un écart en kg (0 ou plus).";
-    if (maxFightGap === null || !Number.isInteger(maxFightGap)) next.fights = "Indique un nombre entier de combats (0 ou plus).";
     setErrors(next);
     setFailed(false);
-    if (Object.keys(next).length > 0 || maxWeightGapKg === null || maxFightGap === null) return;
+    if (Object.keys(next).length > 0 || maxWeightGapKg === null) return;
 
     setSubmitting(true);
     try {
@@ -86,7 +83,6 @@ function InterclubCreate() {
         name: name.trim(),
         date,
         maxWeightGapKg,
-        maxFightGap,
         guests: guests.map((g) => (g.clubId ? { clubId: g.clubId } : { name: g.name })),
       });
       navigate(`/interclubs/${id}/boxeurs`);
@@ -185,38 +181,19 @@ function InterclubCreate() {
             </div>
           </div>
 
-          <div role="group" aria-labelledby="thresholds" className="flex flex-col gap-2.5">
-            <span id="thresholds" className="hidden text-[13px] font-bold min-[900px]:block">
-              Seuils de rapprochement
-            </span>
-            <div className="flex gap-2.5 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
-              <TextField
-                className="flex-1"
-                label={
-                  <>
-                    <span className="min-[900px]:hidden">Écart de poids max (kg)</span>
-                    <span className="hidden min-[900px]:inline">Écart de poids maximum (kg)</span>
-                  </>
-                }
-                inputMode="decimal"
-                value={weightGap}
-                onChange={(e) => setWeightGap(e.target.value)}
-                error={errors.weight}
-              />
-              <TextField
-                className="flex-1"
-                label={
-                  <>
-                    <span className="min-[900px]:hidden">Écart de combats max</span>
-                    <span className="hidden min-[900px]:inline">Écart de combats maximum</span>
-                  </>
-                }
-                inputMode="numeric"
-                value={fightGap}
-                onChange={(e) => setFightGap(e.target.value)}
-                error={errors.fights}
-              />
-            </div>
+          <div className="min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
+            <TextField
+              label={
+                <>
+                  <span className="min-[900px]:hidden">Écart de poids max (kg)</span>
+                  <span className="hidden min-[900px]:inline">Écart de poids maximum (kg)</span>
+                </>
+              }
+              inputMode="decimal"
+              value={weightGap}
+              onChange={(e) => setWeightGap(e.target.value)}
+              error={errors.weight}
+            />
           </div>
 
           {failed && <StateMessage alert>La création a échoué. Réessaie dans un instant.</StateMessage>}
@@ -238,7 +215,7 @@ function InterclubCreate() {
             3. Valide, puis partage le programme.
           </div>
           <div className="text-[13px] leading-4.75 text-ink-muted">
-            Les seuils servent uniquement à signaler les appariements trop éloignés : c'est toujours l'entraîneur qui décide.
+            L'écart de poids maximum sert à repérer les appariements trop éloignés : c'est toujours l'entraîneur qui décide.
           </div>
         </aside>
       </div>
