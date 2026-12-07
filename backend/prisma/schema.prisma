@@ -455,8 +455,9 @@ model ClubEvent {
   place       String      @db.VarChar(120)
   description String      @default("") @db.VarChar(2000)
   link        String?     @db.VarChar(300)
-  // Affiche : 10 Mo maximum à l'envoi ; le navigateur la réduit avant (voir frontend/src/lib/image.ts). Servie par l'API.
-  poster      Bytes?
+  // Affiche : 10 Mo maximum à l'envoi ; le navigateur la réduit avant (voir frontend/src/lib/image.ts). Le fichier est
+  // dans Google Cloud Storage (dossier local en développement) sous `posterKey`, et servi par l'API.
+  posterKey   String?
   posterType  String?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt

@@ -24,7 +24,21 @@ La date ne peut pas être dans le passé ; un événement passé ne se modifie p
 
 - Fichier JPEG, PNG ou WebP de **10 Mo maximum** choisi par le club.
 - Le navigateur la réduit avant l'envoi (1 400 px sur le grand côté, JPEG, environ 1,5 Mo au plus) : la page d'accueil est publique et doit rester légère. Voir `frontend/src/lib/image.ts`.
-- L'API accepte jusqu'à 10 Mo, vérifie le type d'image à ses premiers octets et la stocke dans la base (colonne `ClubEvent.poster`). Il n'y a pas de stockage de fichiers séparé.
+- L'API accepte jusqu'à 10 Mo et vérifie le type d'image à ses premiers octets.
+
+### Stockage
+
+| Environnement | Où | Réglage |
+|---|---|---|
+| Production | bucket Google Cloud Storage privé `fightclubs-match-event-posters` (`europe-west1`) | variable `POSTER_BUCKET` |
+| Développement | dossier `backend/uploads/posters` (ignoré par git) | `POSTER_BUCKET` vide |
+
+- La base ne garde que le nom du fichier (`ClubEvent.posterKey`) et son type. Le code est dans `backend/src/modules/event/poster.storage.ts`.
+- Le bucket n'est pas public : l'API lit le fichier et le sert elle-même (`GET /events/:id/poster`). Elle peut ainsi refuser l'affiche d'un événement passé.
+- Chaque envoi crée un nouveau fichier ; l'ancien est supprimé, comme l'affiche d'un événement supprimé.
+- En production sans `POSTER_BUCKET`, l'envoi d'une affiche est refusé (503) plutôt qu'écrit sur le disque de Cloud Run, qui est effacé à chaque redémarrage.
+
+Le bucket, le droit d'écriture du compte de service de Cloud Run (`roles/storage.objectAdmin`) et la variable `POSTER_BUCKET` sont déclarés dans `backend/backend.tf`.
 
 ## API
 

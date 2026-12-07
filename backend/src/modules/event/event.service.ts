@@ -24,10 +24,7 @@ export const liveWhere = (): Prisma.ClubEventWhereInput => ({ eventDate: { gte: 
 
 export const eventInclude = { club: { select: { id: true, name: true, city: true } } } as const satisfies Prisma.ClubEventInclude;
 
-/** Tout sauf l'image : elle est servie à part (`/events/:id/poster`). */
-export const withoutPoster = { poster: true } as const satisfies Prisma.ClubEventOmit;
-
-type EventRow = Prisma.ClubEventGetPayload<{ include: typeof eventInclude; omit: typeof withoutPoster }>;
+type EventRow = Prisma.ClubEventGetPayload<{ include: typeof eventInclude }>;
 
 export function toEventDto(e: EventRow) {
   return {
@@ -41,8 +38,8 @@ export function toEventDto(e: EventRow) {
     place: e.place,
     description: e.description,
     link: e.link,
-    hasPoster: e.posterType !== null,
-    // Change à chaque modification : sert à rafraîchir l'affiche en cache
+    hasPoster: e.posterKey !== null,
+    // Change à chaque modification : l'URL de l'affiche change, le navigateur ne ressert pas l'ancienne
     version: e.updatedAt.getTime(),
     club: e.club,
   };

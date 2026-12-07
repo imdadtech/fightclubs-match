@@ -1,9 +1,12 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { randomUUID } from "node:crypto";
 import { prisma } from "../../db/prisma.js";
+import { logger } from "../../lib/logger.js";
+import { posterStorage } from "./poster.storage.js";
 import { eventInputSchema } from "./event.schemas.js";
 import type { EventInput } from "./event.schemas.js";
-import { eventInclude, isoDate, liveWhere, phaseOf, toEventDto, today, withoutPoster } from "./event.service.js";
+import { eventInclude, isoDate, liveWhere, phaseOf, toEventDto, today } from "./event.service.js";
 
 const invalid = (res: Response, error: z.ZodError) => res.status(400).json({ error: "validation", issues: z.flattenError(error) });
 
@@ -12,7 +15,6 @@ async function loadOwn(req: Request, res: Response) {
   const event = await prisma.clubEvent.findFirst({
     where: { id: String(req.params.id), clubId: req.clubId },
     include: eventInclude,
-    omit: withoutPoster,
   });
   if (!event) res.status(404).json({ error: "event_not_found" });
   return event ?? undefined;
@@ -33,7 +35,6 @@ export async function listFeatured(_req: Request, res: Response) {
   const events = await prisma.clubEvent.findMany({
     where: liveWhere(),
     include: eventInclude,
-    omit: withoutPoster,
     orderBy: [{ eventDate: "asc" }, { createdAt: "asc" }],
   });
   res.set("Cache-Control", "public, max-age=60").json(events.map(toEventDto));
@@ -44,7 +45,6 @@ export async function listMine(req: Request, res: Response) {
   const events = await prisma.clubEvent.findMany({
     where: { clubId: req.clubId },
     include: eventInclude,
-    omit: withoutPoster,
     orderBy: { eventDate: "asc" },
   });
   const upcoming = events.filter((e) => e.eventDate >= today());
@@ -64,7 +64,6 @@ export async function createEvent(req: Request, res: Response) {
   const created = await prisma.clubEvent.create({
     data: { ...toData(parsed.data), clubId: req.clubId! },
     include: eventInclude,
-    omit: withoutPoster,
   });
   res.status(201).json(toEventDto(created));
 }
@@ -81,7 +80,6 @@ export async function updateEvent(req: Request, res: Response) {
     where: { id: existing.id },
     data: toData(parsed.data),
     include: eventInclude,
-    omit: withoutPoster,
   });
   res.json(toEventDto(updated));
 }
@@ -90,8 +88,20 @@ export async function deleteEvent(req: Request, res: Response) {
   const existing = await loadOwn(req, res);
   if (!existing) return;
   await prisma.clubEvent.delete({ where: { id: existing.id } });
+  if (existing.posterKey) void removeFile(existing.posterKey);
   res.status(204).end();
 }
+
+/** Supprime un fichier d'affiche devenu inutile ; un échec laisse seulement un fichier orphelin. */
+async function removeFile(key: string) {
+  try {
+    await posterStorage?.remove(key);
+  } catch (err) {
+    logger.error("Suppression d'affiche impossible", err, { key });
+  }
+}
+
+const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 /** Types d'image acceptés, reconnus à leurs premiers octets (l'en-tête Content-Type ne suffit pas). */
 function imageType(bytes: Buffer) {
@@ -109,25 +119,33 @@ export async function uploadPoster(req: Request, res: Response) {
   const body: unknown = req.body;
   const type = Buffer.isBuffer(body) ? imageType(body) : undefined;
   if (!Buffer.isBuffer(body) || !type) return res.status(400).json({ error: "invalid_image" });
-  await prisma.clubEvent.update({ where: { id: existing.id }, data: { poster: new Uint8Array(body), posterType: type } });
+  if (!posterStorage) {
+    logger.error("POSTER_BUCKET n'est pas configuré : affiche refusée");
+    return res.status(503).json({ error: "storage_unavailable" });
+  }
+  // Nouveau nom à chaque envoi : l'ancienne affiche en cache n'est jamais resservie à la place de la nouvelle.
+  const key = `events/${existing.id}/${randomUUID()}.${EXTENSIONS[type]}`;
+  await posterStorage.save(key, body, type);
+  await prisma.clubEvent.update({ where: { id: existing.id }, data: { posterKey: key, posterType: type } });
+  if (existing.posterKey) void removeFile(existing.posterKey);
   res.status(204).end();
 }
 
 export async function deletePoster(req: Request, res: Response) {
   const existing = await loadOwn(req, res);
   if (!existing) return;
-  await prisma.clubEvent.update({ where: { id: existing.id }, data: { poster: null, posterType: null } });
+  await prisma.clubEvent.update({ where: { id: existing.id }, data: { posterKey: null, posterType: null } });
+  if (existing.posterKey) void removeFile(existing.posterKey);
   res.status(204).end();
 }
 
 /** Public : affiche d'un événement qui n'est pas passé (l'identifiant n'est pas devinable avant sa mise en avant). */
 export async function getPoster(req: Request, res: Response) {
   const event = await prisma.clubEvent.findFirst({
-    where: { id: String(req.params.id), eventDate: { gte: today() }, posterType: { not: null } },
-    select: { poster: true, posterType: true },
+    where: { id: String(req.params.id), eventDate: { gte: today() }, posterKey: { not: null } },
+    select: { posterKey: true, posterType: true },
   });
-  if (!event?.poster || !event.posterType) return res.status(404).json({ error: "poster_not_found" });
-  res
-    .set({ "Content-Type": event.posterType, "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" })
-    .send(Buffer.from(event.poster));
+  const bytes = event?.posterKey && posterStorage ? await posterStorage.read(event.posterKey) : null;
+  if (!bytes || !event?.posterType) return res.status(404).json({ error: "poster_not_found" });
+  res.set({ "Content-Type": event.posterType, "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" }).send(bytes);
 }
