@@ -1,6 +1,7 @@
 import { ButtonLink } from "../../components/atoms/Buttons";
 import AppLogo from "../../components/atoms/AppLogo";
 import EventCard from "../../components/molecules/event/EventCard";
+import EmptyState from "../../components/molecules/EmptyState";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
 import { HIGHLIGHT_DAYS, listFeaturedEvents } from "../../lib/events";
@@ -24,10 +25,19 @@ function Home() {
               </ButtonLink>
             ) : (
               <>
-                <ButtonLink to="/login" variant="subtle" size="sm" className="px-2 whitespace-nowrap">
+                <ButtonLink
+                  to="/login"
+                  variant="subtle"
+                  size="sm"
+                  className="px-2 whitespace-nowrap"
+                >
                   Se connecter
                 </ButtonLink>
-                <ButtonLink to="/onboarding" size="sm" className="px-3.5 whitespace-nowrap">
+                <ButtonLink
+                  to="/onboarding"
+                  size="sm"
+                  className="px-3.5 whitespace-nowrap"
+                >
                   S'inscrire
                 </ButtonLink>
               </>
@@ -38,17 +48,30 @@ function Home() {
 
       <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pt-3 pb-12 sm:px-8 min-[900px]:gap-7 min-[900px]:pt-8">
         <div>
-          <h1 className="m-0 font-display text-[clamp(32px,8vw,52px)] leading-[1.05] font-black tracking-[-0.02em] text-balance">Événements à venir</h1>
+          <h1 className="m-0 font-display text-[clamp(32px,8vw,52px)] leading-[1.05] font-black tracking-[-0.02em] text-balance">
+            Événements à venir
+          </h1>
           <p className="mt-2 mb-0 max-w-150 text-[16px] leading-6 text-ink-muted min-[900px]:text-[18px] min-[900px]:leading-7">
-            Galas, tournois et stages publiés par les clubs. Chaque événement est mis en avant les {HIGHLIGHT_DAYS} jours qui précèdent sa date, puis disparaît.
+            Galas, tournois et stages publiés par les clubs.
           </p>
         </div>
 
-        {events.status === "loading" && <StateMessage>Chargement des événements…</StateMessage>}
-        {events.status === "error" && <StateMessage alert>Impossible de charger les événements. Recharge la page.</StateMessage>}
+        {events.status === "loading" && (
+          <StateMessage>Chargement des événements…</StateMessage>
+        )}
+        {events.status === "error" && (
+          <StateMessage alert>
+            Impossible de charger les événements. Recharge la page.
+          </StateMessage>
+        )}
         {events.status === "done" &&
           (events.data.length === 0 ? (
-            <StateMessage>{`Aucun événement dans les ${HIGHLIGHT_DAYS} prochains jours. Les prochains apparaîtront ici une semaine avant leur date.`}</StateMessage>
+            <EmptyState
+              title="Rien à l'affiche cette semaine"
+              illustration="calendar"
+            >
+              {`Aucun événement dans les ${HIGHLIGHT_DAYS} prochains jours. Les prochains apparaîtront ici une semaine avant leur date.`}
+            </EmptyState>
           ) : (
             <div className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[900px]:gap-6 min-[1100px]:grid-cols-3">
               {events.data.map((e) => (
