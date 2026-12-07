@@ -16,7 +16,17 @@ export interface ClubForm {
 }
 
 export const DISCIPLINES = ["Boxe anglaise", "Muay-thaï", "Kick-boxing", "K-1"];
-export const FEDERATIONS = ["FFB", "FFKMDA", "Autre", "Non affilié"];
+
+/** Disciplines de chaque fédération : le club choisit sa fédération, puis parmi les disciplines qu'elle regroupe. */
+export const FEDERATION_DISCIPLINES: Record<string, string[]> = {
+  FFB: ["Boxe anglaise"],
+  FFKMDA: ["Muay-thaï", "Kick-boxing", "K-1"],
+};
+export const FEDERATIONS = Object.keys(FEDERATION_DISCIPLINES);
+
+/** Disciplines des fédérations choisies, dans l'ordre habituel (sans doublon). */
+export const disciplinesOf = (federations: string[]) =>
+  DISCIPLINES.filter((d) => federations.some((f) => FEDERATION_DISCIPLINES[f]?.includes(d)));
 
 export const initialClubForm: ClubForm = {
   clubName: "",

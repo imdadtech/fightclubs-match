@@ -10,7 +10,7 @@ const clubStep = Yup.object({
   disciplines: Yup.array().of(Yup.string().required()).min(1, "Choisis au moins une discipline."),
   city: Yup.string().trim().required("Indique ta ville."),
   postalCode: Yup.string().matches(/^\d{5}$/, "Le code postal doit contenir 5 chiffres.").required("Indique ton code postal."),
-  federations: Yup.array().of(Yup.string().required()).min(1, "Choisis au moins une option (ou « Non affilié »)."),
+  federations: Yup.array().of(Yup.string().required()).min(1, "Choisis au moins une fédération."),
 });
 
 const managerStep = Yup.object({

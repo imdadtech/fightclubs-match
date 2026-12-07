@@ -49,25 +49,33 @@ describe("ClubOnboarding : champs vides + bouton principal", () => {
 
     for (const message of [
       "Indique le nom de ton club.",
-      "Choisis au moins une discipline.",
       "Indique ta ville.",
       "Indique ton code postal.",
-      "Choisis au moins une option (ou « Non affilié »).",
+      "Choisis au moins une fédération.",
     ]) {
       expect(await screen.findByText(message)).toBeInTheDocument();
     }
+    // Les disciplines n'apparaissent qu'une fois une fédération choisie : pas d'erreur pour un champ absent.
+    expect(screen.queryByText("Choisis au moins une discipline.")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ton club" })).toBeInTheDocument();
+  });
+
+  it("étape 1 : une fédération sans discipline demande de choisir une discipline", async () => {
+    const user = setup();
+    await user.click(screen.getByRole("button", { name: "FFB" }));
+    await clickMain(user, "Suivant");
+    expect(await screen.findByText("Choisis au moins une discipline.")).toBeInTheDocument();
   });
 
   it("étape 1 : choisir une discipline ou une fédération n'affiche pas d'erreur", async () => {
     const user = setup();
-    await user.click(screen.getByRole("button", { name: "Boxe anglaise" }));
     await user.click(screen.getByRole("button", { name: "FFB" }));
+    await user.click(screen.getByRole("button", { name: "Boxe anglaise" }));
 
     // Laisse passer les validations asynchrones de Formik.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByText("Choisis au moins une discipline.")).not.toBeInTheDocument();
-    expect(screen.queryByText("Choisis au moins une option (ou « Non affilié »).")).not.toBeInTheDocument();
+    expect(screen.queryByText("Choisis au moins une fédération.")).not.toBeInTheDocument();
   });
 
   it("étape 2 : affiche les erreurs, dont le consentement, et reste sur l'étape", async () => {
@@ -75,8 +83,8 @@ describe("ClubOnboarding : champs vides + bouton principal", () => {
     await user.type(screen.getByLabelText(/nom du club/i), "Fight Club Paris");
     await user.type(screen.getByLabelText(/ville/i), "Paris");
     await user.type(screen.getByLabelText(/code postal/i), "75001");
-    await user.click(screen.getByRole("button", { name: "Boxe anglaise" }));
     await user.click(screen.getByRole("button", { name: "FFB" }));
+    await user.click(screen.getByRole("button", { name: "Boxe anglaise" }));
     await clickMain(user, "Suivant");
 
     expect(await screen.findByRole("heading", { name: "Responsable du compte" })).toBeInTheDocument();
@@ -99,8 +107,8 @@ describe("ClubOnboarding : champs vides + bouton principal", () => {
     await user.type(screen.getByLabelText(/nom du club/i), "Fight Club Paris");
     await user.type(screen.getByLabelText(/ville/i), "Paris");
     await user.type(screen.getByLabelText(/code postal/i), "75001");
-    await user.click(screen.getByRole("button", { name: "Boxe anglaise" }));
     await user.click(screen.getByRole("button", { name: "FFB" }));
+    await user.click(screen.getByRole("button", { name: "Boxe anglaise" }));
     await clickMain(user, "Suivant");
 
     await user.type(await screen.findByLabelText("Prénom"), "Jean");
@@ -125,8 +133,8 @@ describe("ClubOnboarding : envoi à l'API", () => {
     await user.type(screen.getByLabelText(/nom du club/i), "Fight Club Paris");
     await user.type(screen.getByLabelText(/ville/i), "Paris");
     await user.type(screen.getByLabelText(/code postal/i), "75001");
-    await user.click(screen.getByRole("button", { name: "Boxe anglaise" }));
     await user.click(screen.getByRole("button", { name: "FFB" }));
+    await user.click(screen.getByRole("button", { name: "Boxe anglaise" }));
     await clickMain(user, "Suivant");
 
     await user.type(await screen.findByLabelText("Prénom"), "Jean");
@@ -167,5 +175,43 @@ describe("ClubOnboarding : envoi à l'API", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Une erreur s'est produite. Réessaie dans un instant.");
     expect(screen.getByRole("button", { name: "Créer le compte du club" })).toBeEnabled();
+  });
+});
+
+describe("ClubOnboarding : disciplines liées aux fédérations", () => {
+  // Une puce active est préfixée de « ✓ ».
+  const chip = (label: string) => screen.queryByRole("button", { name: new RegExp(`^(✓ )?${label}$`) });
+  const present = (label: string) => chip(label) !== null;
+  const click = (user: ReturnType<typeof userEvent.setup>, label: string) => user.click(chip(label)!);
+
+  it("n'affiche pas la section disciplines tant qu'aucune fédération n'est choisie", () => {
+    setup();
+    for (const label of ["Boxe anglaise", "Muay-thaï", "Kick-boxing", "K-1"]) expect(present(label)).toBe(false);
+    expect(screen.queryByText("Disciplines enseignées")).not.toBeInTheDocument();
+  });
+
+  it("affiche les disciplines de la fédération choisie, puis celles des deux", async () => {
+    const user = setup();
+    await click(user, "FFKMDA");
+    expect(["Muay-thaï", "Kick-boxing", "K-1"].every(present)).toBe(true);
+    expect(present("Boxe anglaise")).toBe(false);
+
+    await click(user, "FFB");
+    expect(present("Boxe anglaise")).toBe(true);
+  });
+
+  it("retire les disciplines choisies quand leur fédération est décochée", async () => {
+    const user = setup();
+    await click(user, "FFB");
+    await click(user, "FFKMDA");
+    await click(user, "Boxe anglaise");
+    await click(user, "K-1");
+
+    await click(user, "FFB");
+    expect(present("Boxe anglaise")).toBe(false);
+    await click(user, "FFB");
+    // Réapparue, la discipline n'est plus sélectionnée ; K-1 (FFKMDA) l'est toujours.
+    expect(chip("Boxe anglaise")).toHaveAttribute("aria-pressed", "false");
+    expect(chip("K-1")).toHaveAttribute("aria-pressed", "true");
   });
 });
