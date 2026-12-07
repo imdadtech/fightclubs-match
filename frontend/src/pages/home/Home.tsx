@@ -4,7 +4,7 @@ import EventCard from "../../components/molecules/event/EventCard";
 import EmptyState from "../../components/molecules/EmptyState";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
-import { HIGHLIGHT_DAYS, listFeaturedEvents } from "../../lib/events";
+import { listFeaturedEvents } from "../../lib/events";
 import { useAuth } from "../auth/useAuth";
 
 /** Page d'accueil publique : les événements des clubs mis en avant, du plus proche au plus lointain. */
@@ -67,11 +67,9 @@ function Home() {
         {events.status === "done" &&
           (events.data.length === 0 ? (
             <EmptyState
-              title="Rien à l'affiche cette semaine"
+              children="Rien à l'affiche cette semaine"
               illustration="calendar"
-            >
-              {`Aucun événement dans les ${HIGHLIGHT_DAYS} prochains jours. Les prochains apparaîtront ici une semaine avant leur date.`}
-            </EmptyState>
+            />
           ) : (
             <div className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[900px]:gap-6 min-[1100px]:grid-cols-3">
               {events.data.map((e) => (
