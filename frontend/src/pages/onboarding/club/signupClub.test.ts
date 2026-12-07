@@ -10,7 +10,7 @@ const form: ClubForm = {
   disciplines: ["Boxe anglaise", "Muay-thaï", "K-1"],
   city: "Paris",
   postalCode: "75011",
-  federations: ["FFB", "Non affilié"],
+  federations: ["FFB", "FFKMDA"],
   firstName: "Jean",
   lastName: "Dupont",
   email: " jean@example.com ",
@@ -29,7 +29,7 @@ describe("toSignupPayload", () => {
     const { club, manager } = toSignupPayload(form);
     expect(club.name).toBe("Fight Club Paris");
     expect(club.disciplines).toEqual(["BOXE_ANGLAISE", "MUAY_THAI", "K1"]);
-    expect(club.federations).toEqual(["FFB", "NON_AFFILIE"]);
+    expect(club.federations).toEqual(["FFB", "FFKMDA"]);
     expect(manager.email).toBe("jean@example.com");
   });
 

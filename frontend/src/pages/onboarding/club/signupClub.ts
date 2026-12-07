@@ -12,8 +12,6 @@ const DISCIPLINE_VALUES: Record<string, string> = {
 const FEDERATION_VALUES: Record<string, string> = {
   FFB: "FFB",
   FFKMDA: "FFKMDA",
-  Autre: "AUTRE",
-  "Non affilié": "NON_AFFILIE",
 };
 
 /** Corps attendu par `POST /auth/signup/club`. */

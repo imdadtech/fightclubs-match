@@ -1,9 +1,11 @@
 import ChipGroup from "../../../components/molecules/form/ChipGroup";
 import TextField from "../../../components/molecules/form/TextField";
-import { DISCIPLINES, FEDERATIONS } from "./clubForm";
+import { FEDERATIONS, disciplinesOf } from "./clubForm";
 import type { StepProps } from "./types";
 
 function ClubStepClub({ form, update, errors, touch }: StepProps) {
+  const available = disciplinesOf(form.federations);
+
   return (
     <>
       <TextField
@@ -14,15 +16,6 @@ function ClubStepClub({ form, update, errors, touch }: StepProps) {
         error={errors.clubName}
         onBlur={() => touch("clubName")}
         onChange={(e) => update({ clubName: e.target.value })}
-      />
-      <ChipGroup
-        className="col-span-2"
-        label="Disciplines enseignées"
-        hint="(plusieurs choix possibles)"
-        options={DISCIPLINES}
-        value={form.disciplines}
-        error={errors.disciplines}
-        onChange={(disciplines) => update({ disciplines }, { touch: true })}
       />
       <TextField
         label="Ville"
@@ -49,8 +42,25 @@ function ClubStepClub({ form, update, errors, touch }: StepProps) {
         options={FEDERATIONS}
         value={form.federations}
         error={errors.federations}
-        onChange={(federations) => update({ federations }, { touch: true })}
+        onChange={(federations) => {
+          // Une discipline disparaît quand plus aucune fédération choisie ne la regroupe ; sinon on ne touche pas au champ
+          // (il serait marqué « touché » et afficherait son erreur trop tôt).
+          const allowed = disciplinesOf(federations);
+          const kept = form.disciplines.filter((d) => allowed.includes(d));
+          update(kept.length === form.disciplines.length ? { federations } : { federations, disciplines: kept }, { touch: true });
+        }}
       />
+      {available.length > 0 && (
+        <ChipGroup
+          className="col-span-2"
+          label="Disciplines enseignées"
+          hint="(plusieurs choix possibles)"
+          options={available}
+          value={form.disciplines}
+          error={errors.disciplines}
+          onChange={(disciplines) => update({ disciplines }, { touch: true })}
+        />
+      )}
     </>
   );
 }
