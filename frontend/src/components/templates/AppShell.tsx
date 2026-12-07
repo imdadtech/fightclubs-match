@@ -2,14 +2,16 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../atoms/Buttons";
 import AppLogo from "../atoms/AppLogo";
-import { BellIcon, CoinIcon, MegaphoneIcon, ProfileIcon, SearchIcon, UsersIcon } from "../atoms/NavIcons";
+import { BellIcon, CalendarIcon, CoinIcon, MegaphoneIcon, ProfileIcon, SearchIcon, UsersIcon } from "../atoms/NavIcons";
 
-const links = [
+/** `short` : libellé de la barre d'onglets mobile quand le nom entier ne tient pas dans une colonne. */
+const links: { to: string; label: string; short?: string; icon: ReactNode }[] = [
   { to: "/profil", label: "Profil", icon: <ProfileIcon /> },
   { to: "/adversaires", label: "Adversaires", icon: <SearchIcon /> },
   { to: "/interclubs", label: "Interclubs", icon: <UsersIcon /> },
   { to: "/annonces", label: "Annonces", icon: <MegaphoneIcon /> },
-  { to: "/notifications", label: "Notifications", icon: <BellIcon /> },
+  { to: "/evenements", label: "Événements", icon: <CalendarIcon /> },
+  { to: "/notifications", label: "Notifications", short: "Notifs", icon: <BellIcon /> },
   { to: "/credits", label: "Crédits", icon: <CoinIcon /> },
 ];
 
@@ -124,19 +126,19 @@ function AppShell({
             className="flex flex-none border-t border-line bg-surface-raised pb-1 min-[900px]:hidden"
             aria-label="Navigation principale"
           >
-            {links.map(({ to, label, icon }) => (
+            {links.map(({ to, label, short, icon }) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] min-[420px]:text-[12px] no-underline ${focus} ` +
+                  `flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[10px] min-[420px]:text-[11px] no-underline ${focus} ` +
                   (isActive
                     ? "-mt-px border-t-[3px] border-corner-red font-bold text-ink hover:text-ink"
                     : "font-semibold text-ink-muted hover:text-ink-muted")
                 }
               >
                 {icon}
-                {label}
+                {short ?? label}
               </NavLink>
             ))}
           </nav>

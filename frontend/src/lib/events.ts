@@ -1,0 +1,85 @@
+import { API_URL, api } from "./api";
+import { formatDay } from "./announcements";
+import type { Discipline } from "./fighters";
+
+export type EventType = "GALA" | "TOURNAMENT" | "STAGE" | "OTHER";
+/** « scheduled » : pas encore mis en avant · « live » : mis en avant · « past » : date passée. */
+export type EventPhase = "scheduled" | "live" | "past";
+
+export const EVENT_TYPES: { value: EventType; label: string }[] = [
+  { value: "GALA", label: "Gala" },
+  { value: "TOURNAMENT", label: "Tournoi" },
+  { value: "STAGE", label: "Stage" },
+  { value: "OTHER", label: "Autre" },
+];
+export const eventTypeLabel = (type: EventType) => EVENT_TYPES.find((t) => t.value === type)?.label ?? type;
+
+/** Nombre de jours avant la date de l'événement à partir duquel il est mis en avant. */
+export const HIGHLIGHT_DAYS = 7;
+
+export interface ClubEvent {
+  id: string;
+  title: string;
+  type: EventType;
+  discipline: Discipline | null;
+  /** « 2026-12-12 » */
+  eventDate: string;
+  /** Premier jour de mise en avant. */
+  visibleFrom: string;
+  phase: EventPhase;
+  place: string;
+  description: string;
+  link: string | null;
+  hasPoster: boolean;
+  /** Change à chaque modification : rafraîchit l'affiche en cache. */
+  version: number;
+  club: { id: string; name: string; city: string };
+}
+
+export interface EventInput {
+  title: string;
+  type: EventType;
+  discipline: Discipline | null;
+  eventDate: string;
+  place: string;
+  description: string;
+  link: string | null;
+}
+
+export const listFeaturedEvents = () => api<ClubEvent[]>("/events/featured");
+export const listMyEvents = () => api<ClubEvent[]>("/events");
+export const getEvent = (id: string) => api<ClubEvent>(`/events/${id}`);
+export const createEvent = (input: EventInput) => api<ClubEvent>("/events", { method: "POST", body: input });
+export const updateEvent = (id: string, input: EventInput) => api<ClubEvent>(`/events/${id}`, { method: "PUT", body: input });
+export const deleteEvent = (id: string) => api<void>(`/events/${id}`, { method: "DELETE" });
+export const uploadPoster = (id: string, image: Blob) => api<void>(`/events/${id}/poster`, { method: "PUT", file: image });
+export const deletePoster = (id: string) => api<void>(`/events/${id}/poster`, { method: "DELETE" });
+export const posterUrl = (e: Pick<ClubEvent, "id" | "version">) => `${API_URL}/events/${e.id}/poster?v=${e.version}`;
+
+/** Jours entre aujourd'hui et la date (0 = aujourd'hui), à minuit UTC comme côté API. */
+export function daysUntil(date: string, now = new Date()) {
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((new Date(date.slice(0, 10)).getTime() - today) / 86_400_000);
+}
+
+/** « Aujourd'hui », « Demain », « Dans 5 jours » ; vide si la date est passée. */
+export function countdown(date: string, now = new Date()) {
+  const days = daysUntil(date, now);
+  if (days < 0) return "";
+  if (days === 0) return "Aujourd'hui";
+  return days === 1 ? "Demain" : `Dans ${days} jours`;
+}
+
+/** Statut vu par le club qui a publié l'événement. */
+export function phaseLabel(e: Pick<ClubEvent, "phase" | "visibleFrom">) {
+  if (e.phase === "live") return "Mis en avant";
+  if (e.phase === "past") return "Terminé";
+  return `Programmé · dès le ${formatDay(e.visibleFrom)}`;
+}
+
+/** Premier jour de mise en avant d'une date d'événement (« 2026-12-12 » → « 2026-12-05 »). */
+export function visibleFromDate(date: string) {
+  const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - HIGHLIGHT_DAYS);
+  return d.toISOString().slice(0, 10);
+}

@@ -49,6 +49,7 @@ model Club {
   interclubs          Interclub[]
   interclubGuests     InterclubClub[]
   announcements       Announcement[]
+  events              ClubEvent[]
   // Annonces d'autres clubs reçues (ciblage) et réponses envoyées
   announcementInbox   AnnouncementTarget[]
   announcementAnswers AnnouncementResponse[]
@@ -431,4 +432,35 @@ model AnnouncementResponse {
 
   @@unique([announcementId, fighterId])
   @@index([clubId])
+}
+
+enum EventType {
+  GALA
+  TOURNAMENT
+  STAGE
+  OTHER
+}
+
+// Événement publié par un club (gala, tournoi, stage…). Il est mis en avant les 7 jours qui précèdent sa date, jour J
+// compris, puis n'est plus affiché nulle part.
+model ClubEvent {
+  id          String      @id @default(uuid())
+  club        Club        @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId      String
+  title       String      @db.VarChar(100)
+  type        EventType
+  discipline  Discipline?
+  // Jour de l'événement (sans heure)
+  eventDate   DateTime    @db.Date
+  place       String      @db.VarChar(120)
+  description String      @default("") @db.VarChar(2000)
+  link        String?     @db.VarChar(300)
+  // Affiche : 10 Mo maximum à l'envoi ; le navigateur la réduit avant (voir frontend/src/lib/image.ts). Servie par l'API.
+  poster      Bytes?
+  posterType  String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([clubId])
+  @@index([eventDate])
 }
