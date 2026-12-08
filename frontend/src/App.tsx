@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes } from "react-router-dom";
+import { Outlet, Route, Routes } from "react-router-dom";
 import AnnouncementClose from "./pages/announcements/AnnouncementClose";
 import AnnouncementContact from "./pages/announcements/AnnouncementContact";
 import AnnouncementDetail from "./pages/announcements/AnnouncementDetail";
@@ -6,6 +6,9 @@ import AnnouncementForm from "./pages/announcements/AnnouncementForm";
 import AnnouncementList from "./pages/announcements/AnnouncementList";
 import AnnouncementPublished from "./pages/announcements/AnnouncementPublished";
 import Credits from "./pages/credits/Credits";
+import EventForm from "./pages/events/EventForm";
+import EventList from "./pages/events/EventList";
+import Home from "./pages/home/Home";
 import CreditsHistory from "./pages/credits/History";
 import CreditsPricing from "./pages/credits/Pricing";
 import AddFighter from "./pages/fighters/AddFighter";
@@ -44,7 +47,7 @@ function App() {
   return (
     <AuthProvider>
       <Routes>
-        <Route path="/" element={<Navigate to="/onboarding" replace />} />
+        <Route path="/" element={<Home />} />
         <Route element={<RedirectIfSignedIn />}>
           <Route path="/onboarding" element={<ProfilePicker />} />
           <Route path="/onboarding/club" element={<ClubOnboarding />} />
@@ -76,6 +79,9 @@ function App() {
             <Route path="/annonces/:id/modifier" element={<AnnouncementForm />} />
             <Route path="/annonces/:id/cloturer" element={<AnnouncementClose />} />
             <Route path="/annonces/:id/reponses/:responseId/contact" element={<AnnouncementContact />} />
+            <Route path="/evenements" element={<EventList />} />
+            <Route path="/evenements/nouveau" element={<EventForm />} />
+            <Route path="/evenements/:id/modifier" element={<EventForm />} />
             <Route path="/profil" element={<Fighters />} />
             <Route path="/profil/combattants/:id/modifier" element={<EditFighter />} />
             <Route

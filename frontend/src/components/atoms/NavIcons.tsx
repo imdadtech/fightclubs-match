@@ -67,3 +67,9 @@ export const UsersIcon = () => (
     <path d="M18 20a7 7 0 0 0-3-5.7" />
   </Icon>
 );
+export const CalendarIcon = () => (
+  <Icon>
+    <rect x="4" y="5" width="16" height="16" rx="2" />
+    <path d="M4 10h16M8 3v4M16 3v4" />
+  </Icon>
+);

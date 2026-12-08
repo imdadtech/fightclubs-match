@@ -3,7 +3,7 @@ function EmptyRingIllustration() {
   return (
     <svg
       viewBox="0 0 220 140"
-      className="h-auto w-[200px] min-[900px]:w-[240px]"
+      className="h-auto w-50 min-[900px]:w-60"
       aria-hidden="true"
       fill="none"
     >
@@ -73,20 +73,142 @@ function EmptyRingIllustration() {
   );
 }
 
+/** Illustration « calendrier vide » : rien de prévu pour l'instant, une case en pointillés à venir. */
+function EmptyCalendarIllustration() {
+  const cols = [64, 88, 112, 136];
+  const rows = [58, 80, 102];
+  return (
+    <svg
+      viewBox="0 0 220 140"
+      className="h-auto w-50 min-[900px]:w-60"
+      aria-hidden="true"
+      fill="none"
+    >
+      {/* Ombre dure, comme les boutons */}
+      <rect
+        x="54"
+        y="24"
+        width="120"
+        height="104"
+        rx="10"
+        fill="var(--color-ink)"
+      />
+      {/* Feuille */}
+      <rect
+        x="50"
+        y="20"
+        width="120"
+        height="104"
+        rx="10"
+        fill="var(--color-surface-raised)"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
+      />
+      {/* En-tête */}
+      <path
+        d="M60 20H160A10 10 0 0 1 170 30V46H50V30A10 10 0 0 1 60 20Z"
+        fill="var(--color-corner-red)"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
+      />
+      {/* Anneaux */}
+      <rect
+        x="74"
+        y="10"
+        width="8"
+        height="20"
+        rx="4"
+        fill="var(--color-surface-raised)"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
+      />
+      <rect
+        x="138"
+        y="10"
+        width="8"
+        height="20"
+        rx="4"
+        fill="var(--color-surface-raised)"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
+      />
+      {/* Jours vides */}
+      {rows.flatMap((y) =>
+        cols.map((x) => (
+          <rect
+            key={`${x}-${y}`}
+            x={x}
+            y={y}
+            width="18"
+            height="14"
+            rx="3"
+            fill="var(--color-surface-sunken)"
+          />
+        )),
+      )}
+      {/* Prochain événement, encore à venir */}
+      <rect
+        x="136"
+        y="102"
+        width="18"
+        height="14"
+        rx="3"
+        fill="var(--color-surface-raised)"
+        stroke="var(--color-line-strong)"
+        strokeWidth="2"
+        strokeDasharray="4 3"
+      />
+      {/* Ruban adhésif */}
+      <rect
+        x="144"
+        y="12"
+        width="46"
+        height="14"
+        rx="2"
+        fill="var(--color-tape)"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
+        transform="rotate(18 167 19)"
+      />
+    </svg>
+  );
+}
+
+const illustrations = {
+  ring: EmptyRingIllustration,
+  calendar: EmptyCalendarIllustration,
+};
+
+interface EmptyStateProps {
+  title?: string;
+  children?: string;
+  /** `ring` (défaut) : quelque chose à ajouter ; `calendar` : rien de prévu pour l'instant. */
+  illustration?: keyof typeof illustrations;
+}
+
 /** État vide : illustration, titre court et phrase qui dit quoi faire. */
-function EmptyState({ title, children }: { title: string; children: string }) {
+function EmptyState({
+  title,
+  children,
+  illustration = "ring",
+}: EmptyStateProps) {
+  const Illustration = illustrations[illustration];
   return (
     <div
       role="status"
       className="flex flex-col items-center gap-3 rounded-2xl  px-6 py-8 text-center min-[900px]:gap-4 min-[900px]:py-12"
     >
-      <EmptyRingIllustration />
-      <h2 className="m-0 font-display text-[20px] leading-6 font-black min-[900px]:text-[24px] min-[900px]:leading-7">
-        {title}
-      </h2>
-      <p className="m-0 max-w-[34ch] text-[15px] leading-5.5 text-ink-muted">
-        {children}
-      </p>
+      <Illustration />
+      {title && (
+        <h2 className="m-0 font-display text-[20px] leading-6 font-black min-[900px]:text-[24px] min-[900px]:leading-7">
+          {title}
+        </h2>
+      )}
+      {children && (
+        <p className="m-0 max-w-[34ch] text-[15px] leading-5.5 text-ink-muted">
+          {children}
+        </p>
+      )}
     </div>
   );
 }

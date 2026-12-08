@@ -10,7 +10,7 @@ data "google_project" "this" {
 }
 
 resource "google_project_service" "apis" {
-  for_each           = toset(["run.googleapis.com", "secretmanager.googleapis.com"])
+  for_each           = toset(["run.googleapis.com", "secretmanager.googleapis.com", "storage.googleapis.com"])
   project            = var.project_id
   service            = each.key
   disable_on_destroy = false
@@ -46,6 +46,28 @@ resource "google_project_iam_member" "fcm" {
   member  = "serviceAccount:${data.google_project.this.number}-compute@developer.gserviceaccount.com"
 }
 
+# Affiches des événements publiés par les clubs. Bucket privé : seule l'API (compte de service de Cloud Run) lit et
+# écrit les fichiers, et les sert elle-même (`GET /events/:id/poster`), ce qui lui permet de ne plus servir l'affiche
+# d'un événement passé.
+resource "google_storage_bucket" "posters" {
+  project  = var.project_id
+  name     = "${var.project_id}-event-posters"
+  location = var.region
+
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+  # Refuse `terraform destroy` tant que le bucket contient des affiches.
+  force_destroy = false
+
+  depends_on = [google_project_service.apis]
+}
+
+resource "google_storage_bucket_iam_member" "posters_runtime" {
+  bucket = google_storage_bucket.posters.name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${data.google_project.this.number}-compute@developer.gserviceaccount.com"
+}
+
 module "cloud_run" {
   source  = "GoogleCloudPlatform/cloud-run/google"
   version = "~> 0.34"
@@ -65,6 +87,7 @@ module "cloud_run" {
     { name = "NODE_ENV", value = "production" },
     { name = "LOG_LEVEL", value = "info" },
     { name = "FRONTEND_URL", value = var.frontend_url },
+    { name = "POSTER_BUCKET", value = google_storage_bucket.posters.name },
   ]
 
   env_secret_vars = [
@@ -79,7 +102,7 @@ module "cloud_run" {
     }
   ]
 
-  # Scale-to-zero : pas d'instance active sans trafic (démarrage à froid au premier appel).
+  # Une instance reste toujours active (minScale 1) : pas de démarrage à froid, facturée en continu.
   # Surcharger la variable remplace toute la map : on remet les annotations par défaut du module.
   template_annotations = {
     "run.googleapis.com/client-name"   = "terraform"
@@ -95,9 +118,14 @@ module "cloud_run" {
     google_project_service.apis,
     google_secret_manager_secret_iam_member.runtime,
     google_project_iam_member.fcm,
+    google_storage_bucket_iam_member.posters_runtime,
   ]
 }
 
 output "service_url" {
   value = module.cloud_run.service_url
+}
+
+output "posters_bucket" {
+  value = google_storage_bucket.posters.name
 }

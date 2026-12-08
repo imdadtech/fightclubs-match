@@ -1,0 +1,53 @@
+# Événements
+
+Un club publie un événement (gala, tournoi, stage ou autre). Il est mis en avant sur la page d'accueil du site (`/`), visible sans connexion, pendant une durée fixe avant sa date.
+
+## Règle d'affichage
+
+| Phase | Quand | Page d'accueil | « Mes événements » du club |
+|---|---|---|---|
+| Programmé | plus de 7 jours avant la date | non | oui, « Programmé · dès le … » |
+| Mis en avant | de 7 jours avant la date au jour J compris | **oui** | oui, « Mis en avant » |
+| Terminé | à partir du lendemain de la date | **non** | oui, « Terminé » (suppression seulement) |
+
+- La durée de 7 jours est la même pour tous les clubs (`HIGHLIGHT_DAYS`, `backend/src/modules/event/event.service.ts`).
+- Aucune tâche planifiée : la phase est calculée à chaque lecture à partir de la date du jour. Un événement passé n'est donc plus renvoyé par l'API publique et son affiche n'est plus servie.
+- Les dates sont des jours sans heure, comparés à minuit UTC (comme les annonces).
+
+## Contenu d'un événement
+
+Titre, type (gala, tournoi, stage, autre), date, lieu, discipline (facultative), description (facultative, 2 000 caractères), lien d'inscription ou d'information (facultatif, http ou https) et affiche (facultative).
+
+La date ne peut pas être dans le passé ; un événement passé ne se modifie plus.
+
+## Affiche
+
+- Fichier JPEG, PNG ou WebP de **10 Mo maximum** choisi par le club.
+- Le navigateur la réduit avant l'envoi (1 400 px sur le grand côté, JPEG, environ 1,5 Mo au plus) : la page d'accueil est publique et doit rester légère. Voir `frontend/src/lib/image.ts`.
+- L'API accepte jusqu'à 10 Mo et vérifie le type d'image à ses premiers octets.
+
+### Stockage
+
+| Environnement | Où | Réglage |
+|---|---|---|
+| Production | bucket Google Cloud Storage privé `fightclubs-match-event-posters` (`europe-west1`) | variable `POSTER_BUCKET` |
+| Développement | dossier `backend/uploads/posters` (ignoré par git) | `POSTER_BUCKET` vide |
+
+- La base ne garde que le nom du fichier (`ClubEvent.posterKey`) et son type. Le code est dans `backend/src/modules/event/poster.storage.ts`.
+- Le bucket n'est pas public : l'API lit le fichier et le sert elle-même (`GET /events/:id/poster`). Elle peut ainsi refuser l'affiche d'un événement passé.
+- Chaque envoi crée un nouveau fichier ; l'ancien est supprimé, comme l'affiche d'un événement supprimé.
+- En production sans `POSTER_BUCKET`, l'envoi d'une affiche est refusé (503) plutôt qu'écrit sur le disque de Cloud Run, qui est effacé à chaque redémarrage.
+
+Le bucket, le droit d'écriture du compte de service de Cloud Run (`roles/storage.objectAdmin`) et la variable `POSTER_BUCKET` sont déclarés dans `backend/backend.tf`.
+
+## API
+
+| Route | Accès | Rôle |
+|---|---|---|
+| `GET /events/featured` | public | événements mis en avant, du plus proche au plus lointain |
+| `GET /events/:id/poster` | public | affiche d'un événement qui n'est pas passé |
+| `GET /events` | club | mes événements (à venir, puis passés) |
+| `POST /events`, `PUT /events/:id`, `DELETE /events/:id` | club | publier, modifier, supprimer |
+| `PUT /events/:id/poster`, `DELETE /events/:id/poster` | club | envoyer ou retirer l'affiche (corps = l'image) |
+
+L'API publique expose uniquement ce que le club a publié : titre, type, discipline, date, lieu, description, lien, affiche, nom et ville du club. Aucune coordonnée de contact.

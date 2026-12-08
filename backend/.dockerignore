@@ -9,3 +9,4 @@ docker-compose.yml
 Dockerfile
 config/*.json
 src/generated
+uploads

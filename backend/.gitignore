@@ -6,6 +6,9 @@ dist
 
 logs
 
+# Affiches d'événements en développement (en production : Google Cloud Storage)
+uploads/
+
 /config/fightclubs-match-firebase-adminsdk-fbsvc-cb4e86e0c7.json
 .env.*
 !.env.example
