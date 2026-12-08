@@ -30,7 +30,7 @@ const toData = (input: EventInput) => ({
   link: input.link,
 });
 
-/** Public : événements mis en avant en ce moment (de aujourd'hui à dans 7 jours), les plus proches d'abord. */
+/** Public : événements mis en avant en ce moment (galas et tournois d'ici 7 jours, stages à venir), les plus proches d'abord. */
 export async function listFeatured(_req: Request, res: Response) {
   const events = await prisma.clubEvent.findMany({
     where: liveWhere(),
@@ -74,7 +74,7 @@ export async function updateEvent(req: Request, res: Response) {
   if (!parsed.success) return invalid(res, parsed.error);
   const existing = await loadOwn(req, res);
   if (!existing) return;
-  if (phaseOf(existing.eventDate) === "past") return res.status(409).json({ error: "past" });
+  if (phaseOf(existing) === "past") return res.status(409).json({ error: "past" });
   if (parsed.data.eventDate < isoDate(today())) return res.status(400).json({ error: "date_passed" });
   const updated = await prisma.clubEvent.update({
     where: { id: existing.id },
@@ -115,7 +115,7 @@ function imageType(bytes: Buffer) {
 export async function uploadPoster(req: Request, res: Response) {
   const existing = await loadOwn(req, res);
   if (!existing) return;
-  if (phaseOf(existing.eventDate) === "past") return res.status(409).json({ error: "past" });
+  if (phaseOf(existing) === "past") return res.status(409).json({ error: "past" });
   const body: unknown = req.body;
   const type = Buffer.isBuffer(body) ? imageType(body) : undefined;
   if (!Buffer.isBuffer(body) || !type) return res.status(400).json({ error: "invalid_image" });

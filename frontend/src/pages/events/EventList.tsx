@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
+import EmptyState from "../../components/molecules/EmptyState";
 import EventCard from "../../components/molecules/event/EventCard";
 import Modal from "../../components/molecules/Modal";
 import StateMessage from "../../components/molecules/StateMessage";
@@ -31,7 +31,11 @@ function EventList() {
   };
 
   const publish = (
-    <ButtonLink to="/evenements/nouveau" size="lg" className="w-full px-8 whitespace-nowrap min-[900px]:w-auto">
+    <ButtonLink
+      to="/evenements/nouveau"
+      size="lg"
+      className="w-full px-8 whitespace-nowrap min-[900px]:w-auto"
+    >
       Publier un événement
     </ButtonLink>
   );
@@ -44,17 +48,28 @@ function EventList() {
             Événements
           </h1>
           <p className="mt-2 mb-0 text-[15px] leading-5.5 text-ink-muted min-[900px]:text-[17px] min-[900px]:leading-normal">
-            Les événements de ton club. Chacun est mis en avant sur la page d'accueil du site {HIGHLIGHT_DAYS} jours avant sa date.
+            Les événements de ton club. Un gala ou un tournoi est mis en avant
+            sur la page d'accueil du site {HIGHLIGHT_DAYS} jours avant sa date,
+            un stage dès sa publication.
           </p>
         </div>
         <div className="hidden flex-none min-[900px]:block">{publish}</div>
       </div>
 
-      {list.status === "loading" && <StateMessage>Chargement de tes événements…</StateMessage>}
-      {list.status === "error" && <StateMessage alert>Impossible de charger tes événements. Recharge la page.</StateMessage>}
+      {list.status === "loading" && (
+        <StateMessage>Chargement de tes événements…</StateMessage>
+      )}
+      {list.status === "error" && (
+        <StateMessage alert>
+          Impossible de charger tes événements. Recharge la page.
+        </StateMessage>
+      )}
       {list.status === "done" &&
         (list.data.length === 0 ? (
-          <StateMessage>Aucun événement publié. Publie un gala, un tournoi ou un stage : il sera mis en avant une semaine avant sa date.</StateMessage>
+          <EmptyState title="Aucun événement publié" illustration="calendar">
+            Publie un gala, un tournoi ou un stage pour le faire connaître sur
+            la page d'accueil.
+          </EmptyState>
         ) : (
           <div className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[900px]:gap-6 min-[1200px]:grid-cols-3">
             {list.data.map((e) => (
@@ -64,15 +79,28 @@ function EventList() {
                 owner
                 actions={
                   e.phase === "past" ? (
-                    <Button variant="subtle" size="sm" onClick={() => setRemoving(e)}>
+                    <Button
+                      variant="subtle"
+                      size="sm"
+                      onClick={() => setRemoving(e)}
+                    >
                       Supprimer
                     </Button>
                   ) : (
                     <>
-                      <ButtonLink to={`/evenements/${e.id}/modifier`} variant="secondary" size="sm" flat>
+                      <ButtonLink
+                        to={`/evenements/${e.id}/modifier`}
+                        variant="secondary"
+                        size="sm"
+                        flat
+                      >
                         Modifier
                       </ButtonLink>
-                      <Button variant="subtle" size="sm" onClick={() => setRemoving(e)}>
+                      <Button
+                        variant="subtle"
+                        size="sm"
+                        onClick={() => setRemoving(e)}
+                      >
                         Supprimer
                       </Button>
                     </>
@@ -83,24 +111,24 @@ function EventList() {
           </div>
         ))}
 
-      <p className="m-0 text-[13px] leading-4.75 text-ink-muted min-[900px]:text-[14px] min-[900px]:leading-normal">
-        Un événement n'est plus affiché après sa date. Pour voir ce que les autres clubs publient,{" "}
-        <Link to="/" className="font-bold text-red-deep underline hover:text-ink">
-          ouvre la page d'accueil
-        </Link>
-        .
-      </p>
-
       <Modal
         open={removing !== null}
         onClose={() => (busy ? undefined : setRemoving(null))}
         title="Supprimer cet événement ?"
         footer={
           <>
-            <Button variant="subtle" disabled={busy} onClick={() => setRemoving(null)}>
+            <Button
+              variant="subtle"
+              disabled={busy}
+              onClick={() => setRemoving(null)}
+            >
               Annuler
             </Button>
-            <Button variant="secondary" disabled={busy} onClick={() => void remove()}>
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => void remove()}
+            >
               {busy ? "Suppression…" : "Supprimer"}
             </Button>
           </>
@@ -108,9 +136,14 @@ function EventList() {
       >
         <div className="flex flex-col gap-3">
           <p className="m-0 text-[15px] leading-5.5">
-            <strong>{removing?.title}</strong> ne sera plus affiché nulle part. Cette opération est irréversible.
+            <strong>{removing?.title}</strong> ne sera plus affiché nulle part.
+            Cette opération est irréversible.
           </p>
-          {failed && <StateMessage alert>La suppression a échoué. Réessaie dans un instant.</StateMessage>}
+          {failed && (
+            <StateMessage alert>
+              La suppression a échoué. Réessaie dans un instant.
+            </StateMessage>
+          )}
         </div>
       </Modal>
     </EventScreen>

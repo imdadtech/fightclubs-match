@@ -12,7 +12,7 @@ import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
 import { ApiError } from "../../lib/api";
 import { formatDay } from "../../lib/announcements";
-import { EVENT_TYPES, createEvent, deletePoster, getEvent, posterUrl, updateEvent, uploadPoster, visibleFromDate } from "../../lib/events";
+import { EVENT_TYPES, createEvent, deletePoster, getEvent, isWindowed, posterUrl, updateEvent, uploadPoster, visibleFromDate } from "../../lib/events";
 import type { ClubEvent, EventInput, EventType } from "../../lib/events";
 import { DISCIPLINES } from "../../lib/fighters";
 import type { Discipline } from "../../lib/fighters";
@@ -173,7 +173,9 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
         </div>
         {eventDate && eventDate >= today() && (
           <p className="m-0 -mt-1.5 text-[13px] leading-4.5 text-ink-muted">
-            {`Mis en avant du ${formatDay(visibleFromDate(eventDate) < today() ? today() : visibleFromDate(eventDate))} au ${formatDay(eventDate)}, puis retiré.`}
+            {isWindowed(type)
+              ? `Mis en avant du ${formatDay(visibleFromDate(eventDate) < today() ? today() : visibleFromDate(eventDate))} au ${formatDay(eventDate)}, puis retiré.`
+              : `Mis en avant dès sa publication jusqu'au ${formatDay(eventDate)}, puis retiré.`}
           </p>
         )}
         <TextField label="Lieu" value={place} onChange={(e) => setPlace(e.target.value)} error={errors.place} maxLength={120} autoComplete="off" />

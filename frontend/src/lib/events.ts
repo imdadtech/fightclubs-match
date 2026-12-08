@@ -2,7 +2,7 @@ import { API_URL, api } from "./api";
 import { formatDay } from "./announcements";
 import type { Discipline } from "./fighters";
 
-export type EventType = "GALA" | "TOURNAMENT" | "STAGE" | "OTHER";
+export type EventType = "GALA" | "TOURNAMENT" | "STAGE";
 /** « scheduled » : pas encore mis en avant · « live » : mis en avant · « past » : date passée. */
 export type EventPhase = "scheduled" | "live" | "past";
 
@@ -10,12 +10,13 @@ export const EVENT_TYPES: { value: EventType; label: string }[] = [
   { value: "GALA", label: "Gala" },
   { value: "TOURNAMENT", label: "Tournoi" },
   { value: "STAGE", label: "Stage" },
-  { value: "OTHER", label: "Autre" },
 ];
 export const eventTypeLabel = (type: EventType) => EVENT_TYPES.find((t) => t.value === type)?.label ?? type;
 
-/** Nombre de jours avant la date de l'événement à partir duquel il est mis en avant. */
+/** Nombre de jours avant sa date à partir duquel un gala ou un tournoi est mis en avant. */
 export const HIGHLIGHT_DAYS = 7;
+/** Galas et tournois attendent 7 jours avant leur date ; un stage est mis en avant dès sa publication. */
+export const isWindowed = (type: EventType) => type === "GALA" || type === "TOURNAMENT";
 
 export interface ClubEvent {
   id: string;
@@ -77,7 +78,7 @@ export function phaseLabel(e: Pick<ClubEvent, "phase" | "visibleFrom">) {
   return `Programmé · dès le ${formatDay(e.visibleFrom)}`;
 }
 
-/** Premier jour de mise en avant d'une date d'événement (« 2026-12-12 » → « 2026-12-05 »). */
+/** Premier jour de mise en avant d'un gala ou d'un tournoi (« 2026-12-12 » → « 2026-12-05 »). */
 export function visibleFromDate(date: string) {
   const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - HIGHLIGHT_DAYS);

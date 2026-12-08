@@ -438,11 +438,10 @@ enum EventType {
   GALA
   TOURNAMENT
   STAGE
-  OTHER
 }
 
-// Événement publié par un club (gala, tournoi, stage…). Il est mis en avant les 7 jours qui précèdent sa date, jour J
-// compris, puis n'est plus affiché nulle part.
+// Événement publié par un club (gala, tournoi ou stage). Un gala ou un tournoi est mis en avant les 7 jours qui précèdent
+// sa date, jour J compris ; un stage dès sa publication. Après sa date, il n'est plus affiché nulle part.
 model ClubEvent {
   id          String      @id @default(uuid())
   club        Club        @relation(fields: [clubId], references: [id], onDelete: Cascade)

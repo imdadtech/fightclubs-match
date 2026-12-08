@@ -1,22 +1,24 @@
 # Événements
 
-Un club publie un événement (gala, tournoi, stage ou autre). Il est mis en avant sur la page d'accueil du site (`/`), visible sans connexion, pendant une durée fixe avant sa date.
+Un club publie un événement : gala, tournoi ou stage. Il est mis en avant sur la page d'accueil du site (`/`), visible sans connexion, jusqu'à sa date.
 
 ## Règle d'affichage
 
-| Phase | Quand | Page d'accueil | « Mes événements » du club |
-|---|---|---|---|
-| Programmé | plus de 7 jours avant la date | non | oui, « Programmé · dès le … » |
-| Mis en avant | de 7 jours avant la date au jour J compris | **oui** | oui, « Mis en avant » |
-| Terminé | à partir du lendemain de la date | **non** | oui, « Terminé » (suppression seulement) |
+Un **gala** ou un **tournoi** n'est mis en avant que les 7 jours qui précèdent sa date. Un **stage** l'est dès sa publication.
 
-- La durée de 7 jours est la même pour tous les clubs (`HIGHLIGHT_DAYS`, `backend/src/modules/event/event.service.ts`).
+| Phase | Gala, tournoi | Stage | Page d'accueil | « Mes événements » du club |
+|---|---|---|---|---|
+| Programmé | plus de 7 jours avant la date | jamais | non | oui, « Programmé · dès le … » |
+| Mis en avant | de 7 jours avant la date au jour J compris | de la publication au jour J compris | **oui** | oui, « Mis en avant » |
+| Terminé | à partir du lendemain de la date | idem | **non** | oui, « Terminé » (suppression seulement) |
+
+- La durée de 7 jours est la même pour tous les clubs. Les types concernés et la durée sont dans `backend/src/modules/event/event.service.ts` (`WINDOWED_TYPES`, `HIGHLIGHT_DAYS`).
 - Aucune tâche planifiée : la phase est calculée à chaque lecture à partir de la date du jour. Un événement passé n'est donc plus renvoyé par l'API publique et son affiche n'est plus servie.
 - Les dates sont des jours sans heure, comparés à minuit UTC (comme les annonces).
 
 ## Contenu d'un événement
 
-Titre, type (gala, tournoi, stage, autre), date, lieu, discipline (facultative), description (facultative, 2 000 caractères), lien d'inscription ou d'information (facultatif, http ou https) et affiche (facultative).
+Titre, type (gala, tournoi ou stage), date, lieu, discipline (facultative), description (facultative, 2 000 caractères), lien d'inscription ou d'information (facultatif, http ou https) et affiche (facultative).
 
 La date ne peut pas être dans le passé ; un événement passé ne se modifie plus.
 
