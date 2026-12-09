@@ -18,7 +18,7 @@ Un **gala** ou un **tournoi** n'est mis en avant que les 7 jours qui précèdent
 
 ## Contenu d'un événement
 
-Titre, type (gala, tournoi ou stage), date, lieu, discipline (facultative), description (facultative, 2 000 caractères), lien d'inscription ou d'information (facultatif, http ou https) et affiche (facultative).
+Titre, type (gala, tournoi ou stage), date, lieu, disciplines (facultatif, plusieurs possibles), description (facultative, 2 000 caractères), lien d'inscription ou d'information (facultatif, http ou https) et affiche (facultative).
 
 La date ne peut pas être dans le passé ; un événement passé ne se modifie plus.
 
@@ -63,4 +63,4 @@ Le bucket, le droit d'écriture du compte de service de Cloud Run (`roles/storag
 | `POST /events`, `PUT /events/:id`, `DELETE /events/:id` | club | publier, modifier, supprimer |
 | `PUT /events/:id/poster`, `DELETE /events/:id/poster` | club | envoyer ou retirer l'affiche (corps = l'image) |
 
-L'API publique expose uniquement ce que le club a publié : titre, type, discipline, date, lieu, description, lien, affiche, nom et ville du club. Aucune coordonnée de contact.
+L'API publique expose uniquement ce que le club a publié : titre, type, disciplines, date, lieu, description, lien, affiche, nom et ville du club. Aucune coordonnée de contact.

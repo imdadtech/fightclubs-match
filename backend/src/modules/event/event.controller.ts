@@ -23,7 +23,7 @@ async function loadOwn(req: Request, res: Response) {
 const toData = (input: EventInput) => ({
   title: input.title,
   type: input.type,
-  discipline: input.discipline ?? null,
+  disciplines: [...new Set(input.disciplines)],
   eventDate: new Date(`${input.eventDate}T00:00:00.000Z`),
   place: input.place,
   description: input.description,

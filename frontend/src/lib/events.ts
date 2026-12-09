@@ -22,7 +22,7 @@ export interface ClubEvent {
   id: string;
   title: string;
   type: EventType;
-  discipline: Discipline | null;
+  disciplines: Discipline[];
   /** « 2026-12-12 » */
   eventDate: string;
   /** Premier jour de mise en avant. */
@@ -42,7 +42,7 @@ export interface ClubEvent {
 export interface EventInput {
   title: string;
   type: EventType;
-  discipline: Discipline | null;
+  disciplines: Discipline[];
   eventDate: string;
   place: string;
   description: string;
