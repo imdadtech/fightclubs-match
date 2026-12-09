@@ -4,9 +4,9 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "../../db/prisma.js";
 import { logger } from "../../lib/logger.js";
 import { posterStorage } from "./poster.storage.js";
-import { eventInputSchema } from "./event.schemas.js";
+import { eventInputSchema, impressionsSchema } from "./event.schemas.js";
 import type { EventInput } from "./event.schemas.js";
-import { eventInclude, isoDate, liveWhere, phaseOf, toEventDto, today } from "./event.service.js";
+import { eventInclude, isoDate, liveWhere, phaseOf, toEventDto, toOwnerEventDto, today } from "./event.service.js";
 
 const invalid = (res: Response, error: z.ZodError) => res.status(400).json({ error: "validation", issues: z.flattenError(error) });
 
@@ -40,6 +40,21 @@ export async function listFeatured(_req: Request, res: Response) {
   res.set("Cache-Control", "public, max-age=60").json(events.map(toEventDto));
 }
 
+/**
+ * Public : la page d'accueil signale les événements qu'elle vient d'afficher (une fois par visiteur et par session).
+ * Seuls les événements mis en avant sont comptés. `updatedAt` n'est pas touché : il sert à rafraîchir l'affiche en cache.
+ */
+export async function recordImpressions(req: Request, res: Response) {
+  const parsed = impressionsSchema.safeParse(req.body);
+  if (!parsed.success) return invalid(res, parsed.error);
+  const live = await prisma.clubEvent.findMany({ where: { ...liveWhere(), id: { in: parsed.data.ids } }, select: { id: true } });
+  if (live.length > 0) {
+    const ids = live.map((e) => e.id);
+    await prisma.$executeRaw`UPDATE "ClubEvent" SET "impressions" = "impressions" + 1 WHERE "id" = ANY(${ids}::text[])`;
+  }
+  res.status(204).end();
+}
+
 /** Mes événements : à venir (les plus proches d'abord), puis passés (les plus récents d'abord). */
 export async function listMine(req: Request, res: Response) {
   const events = await prisma.clubEvent.findMany({
@@ -49,12 +64,12 @@ export async function listMine(req: Request, res: Response) {
   });
   const upcoming = events.filter((e) => e.eventDate >= today());
   const past = events.filter((e) => e.eventDate < today()).reverse();
-  res.json([...upcoming, ...past].map(toEventDto));
+  res.json([...upcoming, ...past].map(toOwnerEventDto));
 }
 
 export async function getEvent(req: Request, res: Response) {
   const event = await loadOwn(req, res);
-  if (event) res.json(toEventDto(event));
+  if (event) res.json(toOwnerEventDto(event));
 }
 
 export async function createEvent(req: Request, res: Response) {
@@ -65,7 +80,7 @@ export async function createEvent(req: Request, res: Response) {
     data: { ...toData(parsed.data), clubId: req.clubId! },
     include: eventInclude,
   });
-  res.status(201).json(toEventDto(created));
+  res.status(201).json(toOwnerEventDto(created));
 }
 
 /** Modifie un événement qui n'est pas encore passé. */
@@ -81,7 +96,7 @@ export async function updateEvent(req: Request, res: Response) {
     data: toData(parsed.data),
     include: eventInclude,
   });
-  res.json(toEventDto(updated));
+  res.json(toOwnerEventDto(updated));
 }
 
 export async function deleteEvent(req: Request, res: Response) {

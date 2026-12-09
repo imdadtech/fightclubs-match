@@ -1,10 +1,11 @@
+import { useEffect } from "react";
 import { ButtonLink } from "../../components/atoms/Buttons";
 import AppLogo from "../../components/atoms/AppLogo";
 import EventCard from "../../components/molecules/event/EventCard";
 import EmptyState from "../../components/molecules/EmptyState";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
-import { listFeaturedEvents } from "../../lib/events";
+import { countNewImpressions, listFeaturedEvents } from "../../lib/events";
 import { useAuth } from "../auth/useAuth";
 
 /** Page d'accueil publique : les événements des clubs mis en avant, du plus proche au plus lointain. */
@@ -12,6 +13,12 @@ function Home() {
   const { auth } = useAuth();
   const events = useAsync(listFeaturedEvents, "featured");
   const signedIn = auth.status === "signed-in";
+  const shown = events.status === "done" ? events.data.map((e) => e.id).join(",") : "";
+
+  // Chaque événement affiché compte une impression (une fois par session).
+  useEffect(() => {
+    if (shown) countNewImpressions(shown.split(","));
+  }, [shown]);
 
   return (
     <div className="min-h-dvh bg-canvas text-ink">

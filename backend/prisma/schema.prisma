@@ -458,6 +458,8 @@ model ClubEvent {
   // dans Google Cloud Storage (dossier local en développement) sous `posterKey`, et servi par l'API.
   posterKey   String?
   posterType  String?
+  // Nombre de fois où l'événement a été affiché sur la page d'accueil (une fois par visiteur et par session).
+  impressions Int         @default(0)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 

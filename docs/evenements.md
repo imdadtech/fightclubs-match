@@ -22,6 +22,16 @@ Titre, type (gala, tournoi ou stage), date, lieu, discipline (facultative), desc
 
 La date ne peut pas être dans le passé ; un événement passé ne se modifie plus.
 
+## Impressions
+
+Chaque événement compte le nombre de fois où il a été affiché sur la page d'accueil. Le club le voit dans « Mes événements » (« 12 impressions »).
+
+- Une impression = l'événement figure dans la liste de l'accueil d'un visiteur. Le navigateur le signale une seule fois par événement et par session de navigation (`sessionStorage`) : un rechargement ne recompte pas.
+- Seuls les événements mis en avant sont comptés ; ni la liste « Mes événements », ni un événement programmé ou terminé ne comptent.
+- Le compteur (`ClubEvent.impressions`) est incrémenté en SQL sans toucher `updatedAt`, qui sert à rafraîchir l'affiche en cache.
+- Aucune donnée sur le visiteur n'est enregistrée, et l'API publique n'expose pas le compteur.
+- C'est une mesure indicative : elle ne filtre pas les robots et un visiteur qui ouvre un nouvel onglet est recompté.
+
 ## Affiche
 
 - Fichier JPEG, PNG ou WebP de **10 Mo maximum** choisi par le club.
@@ -48,6 +58,7 @@ Le bucket, le droit d'écriture du compte de service de Cloud Run (`roles/storag
 |---|---|---|
 | `GET /events/featured` | public | événements mis en avant, du plus proche au plus lointain |
 | `GET /events/:id/poster` | public | affiche d'un événement qui n'est pas passé |
+| `POST /events/impressions` | public | `{ ids }` : compte une impression pour chaque événement mis en avant listé (50 au plus) |
 | `GET /events` | club | mes événements (à venir, puis passés) |
 | `POST /events`, `PUT /events/:id`, `DELETE /events/:id` | club | publier, modifier, supprimer |
 | `PUT /events/:id/poster`, `DELETE /events/:id/poster` | club | envoyer ou retirer l'affiche (corps = l'image) |

@@ -27,3 +27,6 @@ export const eventInputSchema = z.object({
 });
 
 export type EventInput = z.infer<typeof eventInputSchema>;
+
+/** Événements affichés sur la page d'accueil, à compter une fois. */
+export const impressionsSchema = z.object({ ids: z.array(z.string().min(1).max(64)).min(1).max(50) });

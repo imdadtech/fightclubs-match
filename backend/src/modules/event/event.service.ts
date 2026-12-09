@@ -53,3 +53,6 @@ export function toEventDto(e: EventRow) {
     club: e.club,
   };
 }
+
+/** Vue du club propriétaire : l'événement avec son nombre d'impressions (non exposé publiquement). */
+export const toOwnerEventDto = (e: EventRow) => ({ ...toEventDto(e), impressions: e.impressions });
