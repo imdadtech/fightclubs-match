@@ -448,7 +448,8 @@ model ClubEvent {
   clubId      String
   title       String      @db.VarChar(100)
   type        EventType
-  discipline  Discipline?
+  // Disciplines concernées (facultatif, plusieurs possibles)
+  disciplines Discipline[] @default([])
   // Jour de l'événement (sans heure)
   eventDate   DateTime    @db.Date
   place       String      @db.VarChar(120)

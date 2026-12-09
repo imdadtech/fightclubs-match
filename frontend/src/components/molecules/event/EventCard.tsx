@@ -31,7 +31,11 @@ function EventCard({ event: e, owner, actions }: EventCardProps) {
       <div className="flex flex-1 flex-col gap-2 p-3.5 min-[900px]:gap-2.5 min-[900px]:p-5">
         <div className="flex flex-wrap items-center gap-1.5">
           <Pill tone="blue">{eventTypeLabel(e.type)}</Pill>
-          {e.discipline && <Pill tone="neutral">{disciplineLabel(e.discipline)}</Pill>}
+          {e.disciplines.map((d) => (
+            <Pill key={d} tone="neutral">
+              {disciplineLabel(d)}
+            </Pill>
+          ))}
           {!owner && soon && <Pill tone={soon === "Aujourd'hui" || soon === "Demain" ? "red" : "tape"}>{soon}</Pill>}
           {owner && <Pill tone={e.phase === "live" ? "success" : e.phase === "past" ? "muted" : "tape"}>{phaseLabel(e)}</Pill>}
         </div>

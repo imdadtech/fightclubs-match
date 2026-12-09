@@ -6,7 +6,7 @@ import ChoiceGroup from "../../components/molecules/interclub/ChoiceGroup";
 import FormCard from "../../components/molecules/interclub/FormCard";
 import BackLink from "../../components/molecules/interclub/InterclubBack";
 import ScreenTitle from "../../components/molecules/interclub/ScreenTitle";
-import SelectField from "../../components/molecules/form/SelectField";
+import ChipGroup from "../../components/molecules/form/ChipGroup";
 import TextField from "../../components/molecules/form/TextField";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
@@ -14,7 +14,7 @@ import { ApiError } from "../../lib/api";
 import { formatDay } from "../../lib/announcements";
 import { EVENT_TYPES, createEvent, deletePoster, getEvent, isWindowed, posterUrl, updateEvent, uploadPoster, visibleFromDate } from "../../lib/events";
 import type { ClubEvent, EventInput, EventType } from "../../lib/events";
-import { DISCIPLINES } from "../../lib/fighters";
+import { DISCIPLINES, disciplineLabel } from "../../lib/fighters";
 import type { Discipline } from "../../lib/fighters";
 import { POSTER_MAX_FILE_BYTES, compressImage } from "../../lib/image";
 import EventScreen from "./EventScreen";
@@ -47,7 +47,7 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
   const posterFailed = (useLocation().state as { posterFailed?: boolean } | null)?.posterFailed;
   const [title, setTitle] = useState(event?.title ?? "");
   const [type, setType] = useState<EventType>(event?.type ?? "GALA");
-  const [discipline, setDiscipline] = useState<Discipline | "">(event?.discipline ?? "");
+  const [disciplines, setDisciplines] = useState<Discipline[]>(event?.disciplines ?? []);
   const [eventDate, setEventDate] = useState(event?.eventDate ?? "");
   const [place, setPlace] = useState(event?.place ?? "");
   const [description, setDescription] = useState(event?.description ?? "");
@@ -107,7 +107,7 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
     const input: EventInput = {
       title: title.trim(),
       type,
-      discipline: discipline || null,
+      disciplines,
       eventDate,
       place: place.trim(),
       description: description.trim(),
@@ -160,17 +160,7 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
       <FormCard id={FORM_ID} onSubmit={(e) => void submit(e)} className="min-[900px]:w-190 min-[900px]:self-start">
         <TextField label="Titre" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} maxLength={100} autoComplete="off" />
         <ChoiceGroup label="Type" options={EVENT_TYPES} value={type} onChange={setType} />
-        <div className="flex flex-col gap-3.5 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
-          <TextField label="Date" type="date" min={today()} value={eventDate} onChange={(e) => setEventDate(e.target.value)} error={errors.eventDate} />
-          <SelectField label="Discipline (facultatif)" value={discipline} onChange={(e) => setDiscipline(e.target.value as Discipline | "")}>
-            <option value="">Non précisée</option>
-            {DISCIPLINES.map((d) => (
-              <option key={d.value} value={d.value}>
-                {d.label}
-              </option>
-            ))}
-          </SelectField>
-        </div>
+        <TextField label="Date" type="date" min={today()} value={eventDate} onChange={(e) => setEventDate(e.target.value)} error={errors.eventDate} />
         {eventDate && eventDate >= today() && (
           <p className="m-0 -mt-1.5 text-[13px] leading-4.5 text-ink-muted">
             {isWindowed(type)
@@ -178,6 +168,13 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
               : `Mis en avant dès sa publication jusqu'au ${formatDay(eventDate)}, puis retiré.`}
           </p>
         )}
+        <ChipGroup
+          label="Disciplines"
+          hint="(facultatif, plusieurs choix possibles)"
+          options={DISCIPLINES.map((d) => d.label)}
+          value={disciplines.map(disciplineLabel)}
+          onChange={(labels) => setDisciplines(DISCIPLINES.filter((d) => labels.includes(d.label)).map((d) => d.value))}
+        />
         <TextField label="Lieu" value={place} onChange={(e) => setPlace(e.target.value)} error={errors.place} maxLength={120} autoComplete="off" />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="event-description">

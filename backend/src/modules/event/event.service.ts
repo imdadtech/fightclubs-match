@@ -40,7 +40,7 @@ export function toEventDto(e: EventRow) {
     id: e.id,
     title: e.title,
     type: e.type,
-    discipline: e.discipline,
+    disciplines: e.disciplines,
     eventDate: isoDate(e.eventDate),
     visibleFrom: isoDate(visibleFrom(e)),
     phase: phaseOf(e),
