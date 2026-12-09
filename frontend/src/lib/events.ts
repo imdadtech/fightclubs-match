@@ -32,6 +32,8 @@ export interface ClubEvent {
   description: string;
   link: string | null;
   hasPoster: boolean;
+  /** Nombre d'affichages sur la page d'accueil ; renvoyé seulement au club qui a publié l'événement. */
+  impressions?: number;
   /** Change à chaque modification : rafraîchit l'affiche en cache. */
   version: number;
   club: { id: string; name: string; city: string };
@@ -49,6 +51,9 @@ export interface EventInput {
 
 export const listFeaturedEvents = () => api<ClubEvent[]>("/events/featured");
 export const listMyEvents = () => api<ClubEvent[]>("/events");
+/** Signale à l'API les événements affichés sur l'accueil. Sans effet visible : un échec est ignoré. */
+export const recordImpressions = (ids: string[]) =>
+  api<void>("/events/impressions", { method: "POST", body: { ids } }).catch(() => undefined);
 export const getEvent = (id: string) => api<ClubEvent>(`/events/${id}`);
 export const createEvent = (input: EventInput) => api<ClubEvent>("/events", { method: "POST", body: input });
 export const updateEvent = (id: string, input: EventInput) => api<ClubEvent>(`/events/${id}`, { method: "PUT", body: input });
@@ -83,4 +88,27 @@ export function visibleFromDate(date: string) {
   const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - HIGHLIGHT_DAYS);
   return d.toISOString().slice(0, 10);
+}
+
+/** « 0 impression », « 1 impression », « 12 impressions ». */
+export const impressionsLabel = (n: number) => `${n} impression${n > 1 ? "s" : ""}`;
+
+const SEEN_KEY = "events:impressions";
+
+/** Compte les événements affichés sur l'accueil, une fois par session de navigation (un rechargement ne recompte pas). */
+export function countNewImpressions(ids: string[]) {
+  let seen: string[] = [];
+  try {
+    seen = JSON.parse(sessionStorage.getItem(SEEN_KEY) ?? "[]") as string[];
+  } catch {
+    // stockage indisponible : on compte sans mémoire
+  }
+  const fresh = ids.filter((id) => !seen.includes(id));
+  if (fresh.length === 0) return;
+  try {
+    sessionStorage.setItem(SEEN_KEY, JSON.stringify([...seen, ...fresh]));
+  } catch {
+    // ignoré
+  }
+  void recordImpressions(fresh.slice(0, 50));
 }
