@@ -14,7 +14,7 @@ import { ApiError } from "../../lib/api";
 import { DISCIPLINES, SEXES, WEIGHT_CLASSES_KG, disciplineLabel, formatWeight } from "../../lib/fighters";
 import type { Discipline, FighterInput, Sex } from "../../lib/fighters";
 import ClubShell from "../search/ClubShell";
-import { EMPTY_RECORD, initialFighterForm, toFighterInput, validateIdentity, validateProfile } from "./fighterForm";
+import { EMPTY_RECORD, birthDateBounds, initialFighterForm, toFighterInput, validateIdentity, validateProfile } from "./fighterForm";
 import type { FighterForm } from "./fighterForm";
 
 interface FighterFormFlowProps {
@@ -127,7 +127,7 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
     <>
       <TextField label="Prénom" type="text" autoComplete="off" value={form.firstName} error={errors.firstName} onChange={(e) => update({ firstName: e.target.value })} />
       <TextField label="Nom" type="text" autoComplete="off" value={form.lastName} error={errors.lastName} onChange={(e) => update({ lastName: e.target.value })} />
-      <TextField label="Date de naissance" type="date" value={form.birthDate} error={errors.birthDate} onChange={(e) => update({ birthDate: e.target.value })} />
+      <TextField label="Date de naissance" type="date" {...birthDateBounds()} value={form.birthDate} error={errors.birthDate} onChange={(e) => update({ birthDate: e.target.value })} />
       <SelectField label="Sexe" value={form.sex} onChange={(e) => update({ sex: e.target.value as Sex })}>
         {SEXES.map((s) => (
           <option key={s.value} value={s.value}>

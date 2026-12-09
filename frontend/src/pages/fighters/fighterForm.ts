@@ -44,7 +44,7 @@ export type FighterFormErrors = Partial<
 > &
   Partial<Record<`fights:${Discipline}` | `wins:${Discipline}` | `koWins:${Discipline}`, string>>;
 
-export const EMPTY_RECORD: RecordFields = { fights: "0", wins: "0", koWins: "0", tkoWins: "0" };
+export const EMPTY_RECORD: RecordFields = { fights: "", wins: "", koWins: "", tkoWins: "" };
 
 const toInt = (value: string) => (value.trim() === "" ? 0 : Number.parseInt(value, 10));
 
@@ -55,6 +55,16 @@ function validBirthDate(value: string, now = new Date()): boolean {
   if (Number.isNaN(born.getTime())) return false;
   const age = (now.getTime() - born.getTime()) / (365.25 * 24 * 3600 * 1000);
   return age >= 10 && age <= 80;
+}
+
+/** Bornes du sélecteur de date (`min`/`max`) : 10 à 80 ans, donc ni année présente ni année future. */
+export function birthDateBounds(now = new Date()): { min: string; max: string } {
+  const iso = (years: number) => {
+    const d = new Date(now);
+    d.setFullYear(d.getFullYear() - years);
+    return d.toISOString().slice(0, 10);
+  };
+  return { min: iso(80), max: iso(10) };
 }
 
 /** Étape 1 : prénom, nom, date de naissance, au moins une catégorie de poids ; la taille est facultative. */
