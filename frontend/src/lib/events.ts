@@ -2,7 +2,7 @@ import { API_URL, api } from "./api";
 import { formatDay } from "./announcements";
 import type { Discipline } from "./fighters";
 
-export type EventType = "GALA" | "TOURNAMENT" | "STAGE" | "OTHER";
+export type EventType = "GALA" | "TOURNAMENT" | "STAGE";
 /** « scheduled » : pas encore mis en avant · « live » : mis en avant · « past » : date passée. */
 export type EventPhase = "scheduled" | "live" | "past";
 
@@ -10,18 +10,19 @@ export const EVENT_TYPES: { value: EventType; label: string }[] = [
   { value: "GALA", label: "Gala" },
   { value: "TOURNAMENT", label: "Tournoi" },
   { value: "STAGE", label: "Stage" },
-  { value: "OTHER", label: "Autre" },
 ];
 export const eventTypeLabel = (type: EventType) => EVENT_TYPES.find((t) => t.value === type)?.label ?? type;
 
-/** Nombre de jours avant la date de l'événement à partir duquel il est mis en avant. */
+/** Nombre de jours avant sa date à partir duquel un gala ou un tournoi est mis en avant. */
 export const HIGHLIGHT_DAYS = 7;
+/** Galas et tournois attendent 7 jours avant leur date ; un stage est mis en avant dès sa publication. */
+export const isWindowed = (type: EventType) => type === "GALA" || type === "TOURNAMENT";
 
 export interface ClubEvent {
   id: string;
   title: string;
   type: EventType;
-  discipline: Discipline | null;
+  disciplines: Discipline[];
   /** « 2026-12-12 » */
   eventDate: string;
   /** Premier jour de mise en avant. */
@@ -31,6 +32,8 @@ export interface ClubEvent {
   description: string;
   link: string | null;
   hasPoster: boolean;
+  /** Nombre d'affichages sur la page d'accueil ; renvoyé seulement au club qui a publié l'événement. */
+  impressions?: number;
   /** Change à chaque modification : rafraîchit l'affiche en cache. */
   version: number;
   club: { id: string; name: string; city: string };
@@ -39,7 +42,7 @@ export interface ClubEvent {
 export interface EventInput {
   title: string;
   type: EventType;
-  discipline: Discipline | null;
+  disciplines: Discipline[];
   eventDate: string;
   place: string;
   description: string;
@@ -48,6 +51,9 @@ export interface EventInput {
 
 export const listFeaturedEvents = () => api<ClubEvent[]>("/events/featured");
 export const listMyEvents = () => api<ClubEvent[]>("/events");
+/** Signale à l'API les événements affichés sur l'accueil. Sans effet visible : un échec est ignoré. */
+export const recordImpressions = (ids: string[]) =>
+  api<void>("/events/impressions", { method: "POST", body: { ids } }).catch(() => undefined);
 export const getEvent = (id: string) => api<ClubEvent>(`/events/${id}`);
 export const createEvent = (input: EventInput) => api<ClubEvent>("/events", { method: "POST", body: input });
 export const updateEvent = (id: string, input: EventInput) => api<ClubEvent>(`/events/${id}`, { method: "PUT", body: input });
@@ -77,9 +83,32 @@ export function phaseLabel(e: Pick<ClubEvent, "phase" | "visibleFrom">) {
   return `Programmé · dès le ${formatDay(e.visibleFrom)}`;
 }
 
-/** Premier jour de mise en avant d'une date d'événement (« 2026-12-12 » → « 2026-12-05 »). */
+/** Premier jour de mise en avant d'un gala ou d'un tournoi (« 2026-12-12 » → « 2026-12-05 »). */
 export function visibleFromDate(date: string) {
   const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - HIGHLIGHT_DAYS);
   return d.toISOString().slice(0, 10);
+}
+
+/** « 0 impression », « 1 impression », « 12 impressions ». */
+export const impressionsLabel = (n: number) => `${n} impression${n > 1 ? "s" : ""}`;
+
+const SEEN_KEY = "events:impressions";
+
+/** Compte les événements affichés sur l'accueil, une fois par session de navigation (un rechargement ne recompte pas). */
+export function countNewImpressions(ids: string[]) {
+  let seen: string[] = [];
+  try {
+    seen = JSON.parse(sessionStorage.getItem(SEEN_KEY) ?? "[]") as string[];
+  } catch {
+    // stockage indisponible : on compte sans mémoire
+  }
+  const fresh = ids.filter((id) => !seen.includes(id));
+  if (fresh.length === 0) return;
+  try {
+    sessionStorage.setItem(SEEN_KEY, JSON.stringify([...seen, ...fresh]));
+  } catch {
+    // ignoré
+  }
+  void recordImpressions(fresh.slice(0, 50));
 }

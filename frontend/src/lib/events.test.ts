@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdown, daysUntil, eventTypeLabel, phaseLabel, visibleFromDate } from "./events";
+import { countdown, daysUntil, eventTypeLabel, impressionsLabel, isWindowed, phaseLabel, visibleFromDate } from "./events";
 import { scaledSize } from "./image";
 
 const now = new Date(2026, 11, 7, 15, 30); // 7 décembre 2026, en journée
@@ -46,5 +46,21 @@ describe("visibleFromDate", () => {
   it("remonte de 7 jours, y compris à cheval sur deux mois", () => {
     expect(visibleFromDate("2026-12-12")).toBe("2026-12-05");
     expect(visibleFromDate("2027-01-03")).toBe("2026-12-27");
+  });
+});
+
+describe("isWindowed", () => {
+  it("applique la fenêtre de 7 jours aux galas et tournois, pas aux stages", () => {
+    expect(isWindowed("GALA")).toBe(true);
+    expect(isWindowed("TOURNAMENT")).toBe(true);
+    expect(isWindowed("STAGE")).toBe(false);
+  });
+});
+
+describe("impressionsLabel", () => {
+  it("accorde le pluriel", () => {
+    expect(impressionsLabel(0)).toBe("0 impression");
+    expect(impressionsLabel(1)).toBe("1 impression");
+    expect(impressionsLabel(12)).toBe("12 impressions");
   });
 });

@@ -8,6 +8,7 @@ import {
   getPoster,
   listFeatured,
   listMine,
+  recordImpressions,
   updateEvent,
   uploadPoster,
 } from "./event.controller.js";
@@ -17,6 +18,7 @@ export const eventRouter = Router();
 // Public : la page d'accueil du site affiche les événements mis en avant, sans connexion.
 eventRouter.get("/featured", listFeatured);
 eventRouter.get("/:id/poster", getPoster);
+eventRouter.post("/impressions", recordImpressions);
 
 // Événements du club connecté
 eventRouter.use(requireAuth, requireClub);

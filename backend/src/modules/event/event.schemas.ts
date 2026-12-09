@@ -12,7 +12,7 @@ const isHttpUrl = (value: string) => {
 export const eventInputSchema = z.object({
   title: z.string().trim().min(1, "Donne un titre à l'événement.").max(100),
   type: z.enum(EventType),
-  discipline: z.enum(Discipline).nullish(),
+  disciplines: z.array(z.enum(Discipline)).max(Object.values(Discipline).length).default([]),
   eventDate: z.iso.date("Date invalide."),
   place: z.string().trim().min(1, "Indique le lieu de l'événement.").max(120),
   description: z.string().trim().max(2000).default(""),
@@ -27,3 +27,6 @@ export const eventInputSchema = z.object({
 });
 
 export type EventInput = z.infer<typeof eventInputSchema>;
+
+/** Événements affichés sur la page d'accueil, à compter une fois. */
+export const impressionsSchema = z.object({ ids: z.array(z.string().min(1).max(64)).min(1).max(50) });
