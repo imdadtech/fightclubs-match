@@ -47,9 +47,12 @@ for role in run.admin secretmanager.admin storage.admin resourcemanager.projectI
   done
 done
 
-# Agir en tant que compte d'exécution (Cloud Run et functions), et lui seul.
-gcloud iam service-accounts add-iam-policy-binding "$NUMBER-compute@developer.gserviceaccount.com" \
-  --project "$PROJECT" --member "serviceAccount:$SA" --role roles/iam.serviceAccountUser >/dev/null
+# Agir en tant que compte d'exécution (Cloud Run et functions) et compte App Engine, exigé par `firebase deploy`
+# pour les functions ; sur ces deux comptes seulement.
+for runtime in "$NUMBER-compute@developer.gserviceaccount.com" "$PROJECT@appspot.gserviceaccount.com"; do
+  gcloud iam service-accounts add-iam-policy-binding "$runtime" \
+    --project "$PROJECT" --member "serviceAccount:$SA" --role roles/iam.serviceAccountUser >/dev/null
+done
 
 # --- Workload Identity Federation : seul ce dépôt, sur main, peut obtenir un jeton
 gcloud iam workload-identity-pools describe github --location global --project "$PROJECT" >/dev/null 2>&1 ||
