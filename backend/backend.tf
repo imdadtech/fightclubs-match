@@ -145,6 +145,29 @@ module "cloud_run" {
   ]
 }
 
+# API aussi accessible sur son propre domaine (le front continue de passer par `/api`, sur son origine).
+# Créer ce rattachement exige d'être propriétaire de fightclubs.fr (Search Console) ; la CI, qui ne l'est pas, ne fait
+# que le lire. DNS : CNAME `api` vers ghs.googlehosted.com. Le certificat TLS est géré par Google.
+resource "google_cloud_run_domain_mapping" "api" {
+  project  = var.project_id
+  location = var.region
+  name     = "api.fightclubs.fr"
+
+  metadata {
+    namespace = var.project_id
+  }
+
+  spec {
+    route_name = module.cloud_run.service_name
+  }
+
+  # Rattachement créé hors Terraform puis importé (imports.tf) : ces options, non renvoyées par l'API,
+  # forceraient sinon son remplacement.
+  lifecycle {
+    ignore_changes = [spec[0].certificate_mode, spec[0].force_override]
+  }
+}
+
 output "service_url" {
   value = module.cloud_run.service_url
 }
