@@ -31,21 +31,21 @@ interface FighterFormFlowProps {
 
 const COPY = {
   club: {
-    step1: { title: "Nouveau combattant", subtitle: "Renseigne les informations de ton combattant." },
-    step2: { title: "Profil sportif", subtitle: "Ces informations servent à trouver des adversaires compatibles." },
+    step1: { title: "Nouveau combattant", subtitle: "Commence par son sport et son palmarès, pour trouver des adversaires compatibles." },
+    step2: { title: "Identité et gabarit", subtitle: "Renseigne les informations de ton combattant." },
     submit: "Ajouter le combattant",
   },
   edit: {
-    step1: { title: "Modifier le combattant", subtitle: "Mets à jour les informations de ton combattant." },
-    step2: { title: "Profil sportif", subtitle: "Ces informations servent à trouver des adversaires compatibles." },
+    step1: { title: "Modifier le combattant", subtitle: "Mets à jour son sport et son palmarès." },
+    step2: { title: "Identité et gabarit", subtitle: "Mets à jour les informations de ton combattant." },
     submit: "Enregistrer les modifications",
   },
   link: {
-    step1: {
+    step1: { title: "Ton profil sportif", subtitle: "Ces informations servent à trouver des adversaires compatibles." },
+    step2: {
       title: "Qui es-tu ?",
       subtitle: "Ton club utilise ces informations pour te proposer des adversaires de ton gabarit.",
     },
-    step2: { title: "Ton profil sportif", subtitle: "Ces informations servent à trouver des adversaires compatibles." },
     submit: "Envoyer ma fiche",
   },
 } as const;
@@ -63,7 +63,7 @@ function submitErrorMessage(error: unknown): string {
   return "Le serveur ne répond pas. Réessaie dans un instant.";
 }
 
-/** Formulaire en deux étapes (identité, puis profil sportif), partagé par le parcours club et le parcours par lien. */
+/** Formulaire en deux étapes (profil sportif, puis identité), partagé par le parcours club et le parcours par lien. */
 function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: FighterFormFlowProps) {
   const isLink = variant === "link";
   const [step, setStep] = useState<1 | 2>(1);
@@ -73,7 +73,7 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Les erreurs n'apparaissent qu'après un clic sur « Suivant » / « Envoyer » qui échoue.
-  const errors = showErrors ? (step === 1 ? validateIdentity(form) : validateProfile(form, isLink)) : {};
+  const errors = showErrors ? (step === 1 ? validateProfile(form) : validateIdentity(form, isLink)) : {};
   const copyKey = edit ? "edit" : variant;
   const copy = COPY[copyKey][step === 1 ? "step1" : "step2"];
 
@@ -92,7 +92,7 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
   };
 
   const next = () => {
-    if (Object.keys(validateIdentity(form)).length > 0) {
+    if (Object.keys(validateProfile(form)).length > 0) {
       setShowErrors(true);
       revealFirstError();
       return;
@@ -101,7 +101,7 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
   };
 
   const submit = async () => {
-    if (Object.keys(validateProfile(form, isLink)).length > 0) {
+    if (Object.keys(validateIdentity(form, isLink)).length > 0) {
       setShowErrors(true);
       revealFirstError();
       return;
@@ -156,20 +156,16 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
         error={errors.height}
         onChange={(e) => update({ height: e.target.value.replace(/\D/g, "").slice(0, 3) })}
       />
+      {isLink && (
+        <ConsentCheckbox className="col-span-2" checked={form.consent} error={errors.consent} onChange={(consent) => update({ consent })}>
+          J'accepte que {clubName ?? "mon club"} utilise ces informations pour me proposer des combats.
+        </ConsentCheckbox>
+      )}
     </>
   );
 
   const profileFields = (
     <>
-      <TextField
-        className="col-span-2 min-[900px]:col-span-1"
-        label="Années de pratique de la boxe"
-        type="text"
-        inputMode="numeric"
-        value={form.boxingYears}
-        error={errors.boxingYears}
-        onChange={(e) => update({ boxingYears: e.target.value.replace(/\D/g, "").slice(0, 2) })}
-      />
       <ChipGroup
         className="col-span-2"
         label="Disciplines pratiquées"
@@ -196,15 +192,19 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
           />
         );
       })}
-      {isLink && (
-        <ConsentCheckbox className="col-span-2" checked={form.consent} error={errors.consent} onChange={(consent) => update({ consent })}>
-          J'accepte que {clubName ?? "mon club"} utilise ces informations pour me proposer des combats.
-        </ConsentCheckbox>
-      )}
+      <TextField
+        className="col-span-2 min-[900px]:col-span-1"
+        label="Années de pratique de la boxe"
+        type="text"
+        inputMode="numeric"
+        value={form.boxingYears}
+        error={errors.boxingYears}
+        onChange={(e) => update({ boxingYears: e.target.value.replace(/\D/g, "").slice(0, 2) })}
+      />
     </>
   );
 
-  const fields = step === 1 ? identityFields : profileFields;
+  const fields = step === 1 ? profileFields : identityFields;
 
   const actions = (
     <>

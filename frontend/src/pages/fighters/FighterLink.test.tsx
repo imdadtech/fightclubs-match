@@ -40,6 +40,13 @@ async function fillIdentity(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("Taille (cm)"), "178");
 }
 
+async function fillProfile(user: ReturnType<typeof userEvent.setup>) {
+  await screen.findByRole("heading", { name: "Ton profil sportif" });
+  await click(user, "Boxe anglaise");
+  await user.type(screen.getByLabelText("Années de pratique de la boxe"), "4");
+  await click(user, "Suivant");
+}
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("FighterLink : page publique du combattant", () => {
@@ -47,53 +54,52 @@ describe("FighterLink : page publique du combattant", () => {
     stubApi(club);
     setup();
     expect(await screen.findByText(/te demande de compléter ta fiche/)).toHaveTextContent("Boxing Club Belleville");
-    expect(screen.getByText("Qui es-tu ?")).toBeInTheDocument();
+    expect(screen.getByText("Ton profil sportif")).toBeInTheDocument();
     expect(screen.getByText("Étape 1 sur 2")).toBeInTheDocument();
   });
 
-  it("étape 1 : réclame prénom, nom, date de naissance et une catégorie, et reste sur l'étape", async () => {
+  it("étape 1 : réclame une discipline et les années de boxe, et reste sur l'étape", async () => {
     stubApi(club);
     const user = setup();
-    await screen.findByText("Qui es-tu ?");
+    await screen.findByText("Ton profil sportif");
     await click(user, "Suivant");
 
-    for (const message of ["Indique le prénom.", "Indique le nom.", "Indique la date de naissance.", "Choisis au moins une catégorie de poids."]) {
+    for (const message of ["Choisis au moins une discipline.", "Indique depuis combien d'années il boxe."]) {
       expect(await screen.findByText(message)).toBeInTheDocument();
     }
     expect(screen.getByText("Étape 1 sur 2")).toBeInTheDocument();
   });
 
-  it("étape 2 : un palmarès par discipline cochée, victoires ≤ combats, envoi bloqué sans consentement", async () => {
+  it("étape 1 : un palmarès par discipline cochée, victoires ≤ combats ; étape 2 : envoi bloqué sans consentement", async () => {
     const fetchMock = stubApi(club);
     const user = setup();
-    await fillIdentity(user);
-    await click(user, "Suivant");
-
-    expect(await screen.findByRole("heading", { name: "Ton profil sportif" })).toBeInTheDocument();
-    const send = screen.getByRole("button", { name: "Envoyer ma fiche" });
+    await screen.findByText("Ton profil sportif");
     await click(user, "Boxe anglaise");
     await click(user, "Muay-thaï");
-    const boxing = within(screen.getByRole("group", { name: "Palmarès Boxe anglaise" }));
+    const boxing = () => within(screen.getByRole("group", { name: "Palmarès Boxe anglaise" }));
     expect(screen.getByRole("group", { name: "Palmarès Muay-thaï" })).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Années de pratique de la boxe"), "4");
-    await user.type(boxing.getByLabelText("Victoires par KO"), "{backspace}1");
+    await user.type(boxing().getByLabelText("Victoires par KO"), "{backspace}1");
 
-    // Plus de victoires que de combats : message d'erreur, rien n'est envoyé.
-    await user.clear(boxing.getByLabelText("Combats amateurs"));
-    await user.type(boxing.getByLabelText("Combats amateurs"), "3");
-    await user.clear(boxing.getByLabelText("Victoires"));
-    await user.type(boxing.getByLabelText("Victoires"), "5");
-    expect(send).toBeDisabled(); // consentement pas encore donné
-    await user.click(screen.getByRole("checkbox", { name: /J'accepte que Boxing Club Belleville/ }));
-    expect(send).toBeEnabled();
-    await user.click(send);
+    // Plus de victoires que de combats : message d'erreur, on reste à l'étape 1.
+    await user.clear(boxing().getByLabelText("Combats amateurs"));
+    await user.type(boxing().getByLabelText("Combats amateurs"), "3");
+    await user.clear(boxing().getByLabelText("Victoires"));
+    await user.type(boxing().getByLabelText("Victoires"), "5");
+    await click(user, "Suivant");
     expect(await screen.findByText("Les victoires ne peuvent pas dépasser le nombre de combats.")).toBeInTheDocument();
-    expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0);
 
-    // Palmarès corrigé : la fiche part et l'écran de confirmation s'affiche.
-    await user.clear(boxing.getByLabelText("Victoires"));
-    await user.type(boxing.getByLabelText("Victoires"), "2");
+    await user.clear(boxing().getByLabelText("Victoires"));
+    await user.type(boxing().getByLabelText("Victoires"), "2");
+    await click(user, "Suivant");
+
+    expect(await screen.findByRole("heading", { name: "Qui es-tu ?" })).toBeInTheDocument();
+    const send = screen.getByRole("button", { name: "Envoyer ma fiche" });
+    await fillIdentity(user);
+    expect(send).toBeDisabled(); // consentement pas encore donné
+    expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0);
+    await user.click(screen.getByRole("checkbox", { name: /J'accepte que Boxing Club Belleville/ }));
     await user.click(send);
     expect(await screen.findByRole("heading", { name: "Merci Yanis, ta fiche est envoyée" })).toBeInTheDocument();
 
@@ -118,11 +124,10 @@ describe("FighterLink : page publique du combattant", () => {
   it("« Précédent » garde les valeurs saisies à l'étape 1", async () => {
     stubApi(club);
     const user = setup();
-    await fillIdentity(user);
-    await click(user, "Suivant");
+    await fillProfile(user);
     await click(user, "Précédent");
-    expect(await screen.findByLabelText("Prénom")).toHaveValue("Yanis");
-    expect(screen.getByRole("button", { name: "✓ −71 kg" })).toHaveAttribute("aria-pressed", "true");
+    expect(await screen.findByLabelText("Années de pratique de la boxe")).toHaveValue("4");
+    expect(screen.getByRole("button", { name: "✓ Boxe anglaise" })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("lien déjà utilisé ou expiré : message clair, pas de formulaire", async () => {
