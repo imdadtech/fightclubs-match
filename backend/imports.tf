@@ -13,3 +13,8 @@ import {
   id = "projects/fightclubs-match/secrets/STRIPE_SECRET_KEY"
 }
 
+
+import {
+  to = google_cloud_run_domain_mapping.api
+  id = "locations/europe-west1/namespaces/fightclubs-match/domainmappings/api.fightclubs.fr"
+}
