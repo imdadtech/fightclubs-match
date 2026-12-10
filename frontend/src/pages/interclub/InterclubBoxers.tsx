@@ -7,6 +7,7 @@ import ChoiceGroup from "../../components/molecules/interclub/ChoiceGroup";
 import ClubTabs from "../../components/molecules/interclub/ClubTabs";
 import ScreenTitle from "../../components/molecules/interclub/ScreenTitle";
 import Modal from "../../components/molecules/Modal";
+import RadialMenu from "../../components/molecules/RadialMenu";
 import TextField from "../../components/molecules/form/TextField";
 import StateMessage from "../../components/molecules/StateMessage";
 import { AGE_CATEGORIES, deleteBoxer, deleteInterclub, formatDate, fullName, updateBoxer } from "../../lib/interclub";
@@ -134,9 +135,16 @@ function InterclubBoxers() {
         </ButtonLink>
       </div>
 
-      <Button variant="subtle" className="self-start" onClick={() => setConfirming(true)}>
-        Supprimer l'interclub
-      </Button>
+      <div className="self-start">
+        <RadialMenu
+          text="Actions"
+          label="Actions sur l'interclub"
+          items={[
+            { label: "Modifier l'interclub", to: `/interclubs/${id}/modifier` },
+            { label: "Supprimer l'interclub", onSelect: () => setConfirming(true), danger: true },
+          ]}
+        />
+      </div>
 
       <Modal
         open={confirming}

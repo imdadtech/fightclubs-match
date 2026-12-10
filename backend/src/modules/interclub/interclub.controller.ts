@@ -10,6 +10,7 @@ import {
   createSparringSchema,
   searchClubsSchema,
   updateBoxerSchema,
+  updateInterclubSchema,
   updateSparringSchema,
 } from "./interclub.schemas.js";
 
@@ -60,7 +61,7 @@ const interclubDto = (i: Interclub, participants: (InterclubClub & { _count: { b
   maxWeightGapKg: i.maxWeightGapKg,
   clubs: [...participants]
     .sort((a, b) => a.position - b.position)
-    .map((p) => ({ id: p.id, name: p.name, boxerCount: p._count.boxers })),
+    .map((p) => ({ id: p.id, clubId: p.clubId, name: p.name, boxerCount: p._count.boxers })),
 });
 
 /** L'interclub du club connecté, ou null. */
@@ -100,6 +101,48 @@ async function loadSparrings(interclub: Interclub) {
   };
 }
 
+const fighterSource = { id: true, name: true, fighters: { where: { deletedAt: null }, include: { records: true } } } as const;
+
+/** Clé d'unicité d'un participant : son club FightClubs, sinon son nom. */
+const participantKey = (p: { id: string | null; name: string }) => p.id ?? `manual:${p.name.toLowerCase()}`;
+
+/** Clubs invités à partir de la saisie, dans l'ordre ; null si un club FightClubs n'existe pas. */
+async function guestSources(guests: ({ clubId: string } | { name: string })[]): Promise<ParticipantSource[] | null> {
+  const clubIds = [...new Set(guests.flatMap((g) => ("clubId" in g ? [g.clubId] : [])))];
+  const clubs = await prisma.club.findMany({ where: { id: { in: clubIds } }, select: fighterSource });
+  if (clubs.length !== clubIds.length) return null;
+  return guests.map((g) => ("name" in g ? { id: null, name: g.name, fighters: [] } : clubs.find((c) => c.id === g.clubId)!));
+}
+
+/** Un même club ne peut pas apparaître deux fois (`taken` : participants déjà présents). */
+function uniqueParticipants(participants: ParticipantSource[], taken: string[] = []) {
+  const seen = new Set(taken);
+  return participants.filter((p) => {
+    const key = participantKey(p);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** Ajoute un club à l'interclub et reprend ses combattants (poids = plus petite catégorie, combats = tous palmarès confondus). */
+async function addParticipant(tx: Tx, interclubId: string, p: ParticipantSource, position: number) {
+  const participant = await tx.interclubClub.create({ data: { interclubId, clubId: p.id, name: p.name, position } });
+  await tx.interclubBoxer.createMany({
+    data: p.fighters.map((f) => ({
+      interclubId,
+      participantId: participant.id,
+      fighterId: f.id,
+      firstName: f.firstName,
+      lastName: f.lastName,
+      sex: f.sex,
+      ageCategory: categoryFromBirthDate(f.birthDate),
+      weightKg: Math.min(...f.weightClassesKg),
+      fights: f.records.reduce((sum, r) => sum + r.fights, 0),
+    })),
+  });
+}
+
 /** Interclubs organisés par le club connecté. */
 export async function listInterclubs(req: Request, res: Response) {
   const interclubs = await prisma.interclub.findMany({
@@ -137,57 +180,17 @@ export async function createInterclub(req: Request, res: Response) {
   if (!parsed.success) return validation(res, parsed.error);
   const { guests, ...input } = parsed.data;
 
-  const clubIds = [...new Set(guests.flatMap((g) => ("clubId" in g ? [g.clubId] : [])))];
-  if (clubIds.includes(req.clubId!)) return res.status(400).json({ error: "own_club_as_guest" });
-  const clubs = await prisma.club.findMany({
-    where: { id: { in: clubIds } },
-    select: { id: true, name: true, fighters: { where: { deletedAt: null }, include: { records: true } } },
-  });
-  if (clubs.length !== clubIds.length) return res.status(404).json({ error: "club_not_found" });
-  const own = await prisma.club.findUniqueOrThrow({
-    where: { id: req.clubId },
-    select: { id: true, name: true, fighters: { where: { deletedAt: null }, include: { records: true } } },
-  });
-
-  const participants: ParticipantSource[] = [own];
-  for (const g of guests) {
-    if ("name" in g) participants.push({ id: null, name: g.name, fighters: [] });
-    else {
-      const club = clubs.find((c) => c.id === g.clubId);
-      if (club) participants.push(club);
-    }
-  }
-  // Un même club ne peut pas apparaître deux fois.
-  const seen = new Set<string>();
-  const unique = participants.filter((p) => {
-    const key = p.id ?? `manual:${p.name.toLowerCase()}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  if (guests.some((g) => "clubId" in g && g.clubId === req.clubId)) return res.status(400).json({ error: "own_club_as_guest" });
+  const sources = await guestSources(guests);
+  if (!sources) return res.status(404).json({ error: "club_not_found" });
+  const own = await prisma.club.findUniqueOrThrow({ where: { id: req.clubId }, select: fighterSource });
+  const participants = uniqueParticipants([own, ...sources]);
 
   const id = await prisma.$transaction(async (tx) => {
     const interclub = await tx.interclub.create({
       data: { ...input, date: new Date(`${input.date}T00:00:00.000Z`), clubId: req.clubId! },
     });
-    for (const [position, p] of unique.entries()) {
-      const participant = await tx.interclubClub.create({
-        data: { interclubId: interclub.id, clubId: p.id, name: p.name, position },
-      });
-      await tx.interclubBoxer.createMany({
-        data: p.fighters.map((f) => ({
-          interclubId: interclub.id,
-          participantId: participant.id,
-          fighterId: f.id,
-          firstName: f.firstName,
-          lastName: f.lastName,
-          sex: f.sex,
-          ageCategory: categoryFromBirthDate(f.birthDate),
-          weightKg: Math.min(...f.weightClassesKg),
-          fights: f.records.reduce((sum, r) => sum + r.fights, 0),
-        })),
-      });
-    }
+    for (const [position, p] of participants.entries()) await addParticipant(tx, interclub.id, p, position);
     return interclub.id;
   });
   res.status(201).json({ id });
@@ -206,6 +209,36 @@ export async function getInterclub(req: Request, res: Response) {
     }),
   ]);
   res.json({ ...interclubDto(interclub, participants), boxers: boxers.map(boxerDto) });
+}
+
+/**
+ * Modifie le nom, la date, l'écart de poids maximum et ajoute des clubs invités. Les sparrings existants sont gardés ;
+ * les propositions non validées sont recalculées à l'ouverture de l'écran des propositions.
+ */
+export async function updateInterclub(req: Request, res: Response) {
+  const interclub = await findOwn(req);
+  if (!interclub) return res.status(404).json({ error: "interclub_not_found" });
+  const parsed = updateInterclubSchema.safeParse(req.body);
+  if (!parsed.success) return validation(res, parsed.error);
+  const { addGuests, date, ...input } = parsed.data;
+  if (addGuests.some((g) => "clubId" in g && g.clubId === req.clubId)) return res.status(400).json({ error: "own_club_as_guest" });
+  const sources = await guestSources(addGuests);
+  if (!sources) return res.status(404).json({ error: "club_not_found" });
+
+  let tooMany = false;
+  await prisma.$transaction(async (tx) => {
+    // Même verrou que les sparrings : deux ajouts simultanés ne créent pas le même club deux fois.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${interclub.id}))`;
+    const existing = await tx.interclubClub.findMany({ where: { interclubId: interclub.id } });
+    const added = uniqueParticipants(sources, existing.map((p) => participantKey({ id: p.clubId, name: p.name })));
+    // Organisateur compris : 10 invités au plus, comme à la création.
+    if (existing.length + added.length > 11) return void (tooMany = true);
+    const next = Math.max(...existing.map((p) => p.position)) + 1;
+    for (const [i, p] of added.entries()) await addParticipant(tx, interclub.id, p, next + i);
+    await tx.interclub.update({ where: { id: interclub.id }, data: { ...input, date: new Date(`${date}T00:00:00.000Z`) } });
+  });
+  if (tooMany) return res.status(409).json({ error: "too_many_guests" });
+  res.status(204).end();
 }
 
 /** Supprime l'interclub et, en cascade, ses clubs, boxeurs et sparrings. Irréversible. */

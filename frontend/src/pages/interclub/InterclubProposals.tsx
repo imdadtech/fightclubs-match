@@ -88,8 +88,13 @@ function InterclubProposals() {
       {list && list.sparrings.length === 0 && (
         <StateMessage>
           Aucune proposition : il faut au moins deux boxeurs de clubs différents, de même sexe, de même catégorie d'âge et dans l'écart de poids maximum.
-          Ajoute des boxeurs pour obtenir des propositions.
+          Ajoute des boxeurs ou élargis le mariage pour obtenir des propositions.
         </StateMessage>
+      )}
+      {list && (
+        <ButtonLink to={`/interclubs/${id}/modifier`} variant="secondary" className="self-start">
+          Élargir le mariage
+        </ButtonLink>
       )}
       {list && list.sparrings.length > 0 && <ProposalList interclubId={id} sparrings={list.sparrings} busyId={busyId} onToggle={(s) => void toggle(s)} />}
 
