@@ -2,7 +2,6 @@ import pg from "pg";
 
 export interface ClubReminder {
   clubName: string;
-  fighterCount: number;
   emails: string[];
 }
 
@@ -11,16 +10,15 @@ export async function clubsToRemind(databaseUrl: string): Promise<ClubReminder[]
   const client = new pg.Client({ connectionString: databaseUrl });
   await client.connect();
   try {
-    const { rows } = await client.query<{ name: string; fighter_count: string; emails: string[] }>(`
+    const { rows } = await client.query<{ name: string; emails: string[] }>(`
       SELECT c.name,
-             (SELECT count(*) FROM "Fighter" f WHERE f."clubId" = c.id AND f."deletedAt" IS NULL) AS fighter_count,
              array_agg(u.email) AS emails
       FROM "Club" c
       JOIN "User" u ON u."clubId" = c.id
       GROUP BY c.id
       HAVING (SELECT count(*) FROM "Fighter" f WHERE f."clubId" = c.id AND f."deletedAt" IS NULL) > 0
     `);
-    return rows.map((r) => ({ clubName: r.name, fighterCount: Number(r.fighter_count), emails: r.emails }));
+    return rows.map((r) => ({ clubName: r.name, emails: r.emails }));
   } finally {
     await client.end();
   }
@@ -30,13 +28,12 @@ const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "
 
 /** Contenu du rappel : un lien vers la page des combattants du club. */
 export function renderReminder(club: ClubReminder, profileUrl: string) {
-  const one = club.fighterCount === 1;
   const subject = `${club.clubName} : mettez à jour vos combattants`;
-  const title = one ? "Votre combattant est-il à jour ?" : `Vos ${club.fighterCount} combattants sont-ils à jour ?`;
-  const intro = `Bonjour, prenez quelques minutes pour vérifier ${one ? "la fiche de votre combattant" : "les fiches de vos combattants"} du club ${club.clubName}.`;
+  const title = "Vos combattants sont-ils à jour ?";
+  const intro = `Bonjour, prenez quelques minutes pour vérifier les fiches de vos combattants du club ${club.clubName}.`;
   const checks = ["Poids", "Palmarès", "Disponibilités"];
   const why = "Des fiches à jour permettent aux autres clubs de vous proposer les bons adversaires.";
-  const action = one ? "Mettre à jour mon combattant" : "Mettre à jour mes combattants";
+  const action = "Mettre à jour mes combattants";
   const footer = "Vous recevez ce rappel tous les deux mois parce que votre club a des combattants inscrits sur FightClubs.";
 
   return {
