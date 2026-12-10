@@ -9,8 +9,9 @@ Lit la base directement (`pg`), sans passer par l'API. Envoi via [Resend](https:
 ### Déploiement
 
 ```sh
-# Secret à créer une fois (DATABASE_URL existe déjà côté backend, même projet)
-printf '%s' "$CLE_RESEND" | firebase functions:secrets:set RESEND_API_KEY
+# Le conteneur du secret est géré par Terraform (backend/backend.tf : `terraform apply`) ; on y ajoute la valeur une fois.
+# DATABASE_URL existe déjà côté backend, même projet.
+printf '%s' "$CLE_RESEND" | gcloud secrets versions add RESEND_API_KEY --data-file=- --project fightclubs-match
 cp functions/.env.example functions/.env.fightclubs-match   # puis renseigner FRONTEND_URL et MAIL_FROM
 firebase deploy --only functions
 ```

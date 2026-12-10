@@ -39,6 +39,29 @@ resource "google_secret_manager_secret_iam_member" "runtime" {
   member    = "serviceAccount:${data.google_project.this.number}-compute@developer.gserviceaccount.com"
 }
 
+# Clé API Resend de la fonction Firebase `fighterUpdateReminder` (rappels e-mail, voir functions/). Hors de `local.secrets` :
+# l'API Cloud Run n'en a pas besoin. Conteneur seul ; la valeur s'ajoute à la main (jamais dans le state) :
+#   printf '%s' "$CLE_RESEND" | gcloud secrets versions add RESEND_API_KEY --data-file=- --project fightclubs-match
+resource "google_secret_manager_secret" "resend_api_key" {
+  project   = var.project_id
+  secret_id = "RESEND_API_KEY"
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [google_project_service.apis]
+}
+
+# Les fonctions Firebase (2e génération) tournent avec le compte de service Compute par défaut.
+# `DATABASE_URL`, lui aussi lu par la fonction, est déjà couvert par `google_secret_manager_secret_iam_member.runtime`.
+resource "google_secret_manager_secret_iam_member" "resend_api_key_function" {
+  project   = var.project_id
+  secret_id = google_secret_manager_secret.resend_api_key.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${data.google_project.this.number}-compute@developer.gserviceaccount.com"
+}
+
 # Notifications push : le service utilise ses Application Default Credentials (pas de clé JSON en prod).
 resource "google_project_iam_member" "fcm" {
   project = var.project_id
