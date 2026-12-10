@@ -67,8 +67,8 @@ export function birthDateBounds(now = new Date()): { min: string; max: string } 
   return { min: iso(80), max: iso(10) };
 }
 
-/** Étape 1 : prénom, nom, date de naissance, au moins une catégorie de poids ; la taille est facultative. */
-export function validateIdentity(form: FighterForm): FighterFormErrors {
+/** Étape 2 : prénom, nom, date de naissance, au moins une catégorie de poids ; la taille est facultative ; consentement si demandé. */
+export function validateIdentity(form: FighterForm, requireConsent: boolean): FighterFormErrors {
   const errors: FighterFormErrors = {};
   if (!form.firstName.trim()) errors.firstName = "Indique le prénom.";
   if (!form.lastName.trim()) errors.lastName = "Indique le nom.";
@@ -79,14 +79,15 @@ export function validateIdentity(form: FighterForm): FighterFormErrors {
     const height = Number(form.height);
     if (!Number.isInteger(height) || height < 100 || height > 250) errors.height = "La taille doit être entre 100 et 250 cm.";
   }
+  if (requireConsent && !form.consent) errors.consent = "Coche cette case pour envoyer ta fiche.";
   return errors;
 }
 
 /**
- * Étape 2 : années de boxe, au moins une discipline, des victoires qui ne dépassent pas les combats, des KO + TKO
- * qui ne dépassent pas les victoires ; consentement si demandé.
+ * Étape 1 : années de boxe, au moins une discipline, des victoires qui ne dépassent pas les combats, des KO + TKO
+ * qui ne dépassent pas les victoires.
  */
-export function validateProfile(form: FighterForm, requireConsent: boolean): FighterFormErrors {
+export function validateProfile(form: FighterForm): FighterFormErrors {
   const errors: FighterFormErrors = {};
   if (form.boxingYears.trim() === "") errors.boxingYears = "Indique depuis combien d'années il boxe.";
   else if (Number(form.boxingYears) > 60) errors.boxingYears = "Le nombre d'années ne peut pas dépasser 60.";
@@ -99,7 +100,6 @@ export function validateProfile(form: FighterForm, requireConsent: boolean): Fig
       errors[`koWins:${discipline}`] = "Les victoires par KO et TKO ne peuvent pas dépasser le nombre de victoires.";
     }
   }
-  if (requireConsent && !form.consent) errors.consent = "Coche cette case pour envoyer ta fiche.";
   return errors;
 }
 

@@ -19,50 +19,50 @@ const valid: FighterForm = {
 
 describe("validateIdentity", () => {
   it("accepte une fiche complète", () => {
-    expect(validateIdentity(valid)).toEqual({});
+    expect(validateIdentity(valid, false)).toEqual({});
   });
 
   it("exige prénom, nom, date de naissance et une catégorie de poids", () => {
-    const errors = validateIdentity(initialFighterForm);
+    const errors = validateIdentity(initialFighterForm, false);
     expect(Object.keys(errors).sort()).toEqual(["birthDate", "firstName", "lastName", "weights"]);
   });
 
   it("la taille est facultative mais bornée", () => {
-    expect(validateIdentity({ ...valid, height: "" })).toEqual({});
-    expect(validateIdentity({ ...valid, height: "50" }).height).toBeDefined();
+    expect(validateIdentity({ ...valid, height: "" }, false)).toEqual({});
+    expect(validateIdentity({ ...valid, height: "50" }, false).height).toBeDefined();
   });
 
   it("refuse une date dans le futur", () => {
-    expect(validateIdentity({ ...valid, birthDate: "2999-01-01" }).birthDate).toBeDefined();
+    expect(validateIdentity({ ...valid, birthDate: "2999-01-01" }, false).birthDate).toBeDefined();
+  });
+
+  it("le consentement n'est exigé que dans le parcours par lien", () => {
+    expect(validateIdentity(valid, false)).toEqual({});
+    expect(validateIdentity(valid, true).consent).toBeDefined();
+    expect(validateIdentity({ ...valid, consent: true }, true)).toEqual({});
   });
 });
 
 describe("validateProfile", () => {
   it("exige au moins une discipline", () => {
-    expect(validateProfile({ ...valid, disciplines: [], records: {} }, false).disciplines).toBeDefined();
+    expect(validateProfile({ ...valid, disciplines: [], records: {} }).disciplines).toBeDefined();
   });
 
   it("les victoires ne dépassent pas les combats, discipline par discipline", () => {
-    const errors = validateProfile({ ...valid, records: { ...valid.records, MUAY_THAI: { fights: "3", wins: "4", koWins: "0", tkoWins: "0" } } }, false);
+    const errors = validateProfile({ ...valid, records: { ...valid.records, MUAY_THAI: { fights: "3", wins: "4", koWins: "0", tkoWins: "0" } } });
     expect(errors["wins:MUAY_THAI"]).toBeDefined();
     expect(errors["wins:BOXE_ANGLAISE"]).toBeUndefined();
   });
 
   it("les victoires par KO + TKO ne dépassent pas les victoires", () => {
-    const errors = validateProfile({ ...valid, records: { ...valid.records, BOXE_ANGLAISE: { fights: "7", wins: "5", koWins: "3", tkoWins: "3" } } }, false);
+    const errors = validateProfile({ ...valid, records: { ...valid.records, BOXE_ANGLAISE: { fights: "7", wins: "5", koWins: "3", tkoWins: "3" } } });
     expect(errors["koWins:BOXE_ANGLAISE"]).toBeDefined();
     expect(errors["koWins:MUAY_THAI"]).toBeUndefined();
   });
 
   it("exige le nombre d'années de boxe", () => {
-    expect(validateProfile({ ...valid, boxingYears: "" }, false).boxingYears).toBeDefined();
-    expect(validateProfile({ ...valid, boxingYears: "0" }, false).boxingYears).toBeUndefined();
-  });
-
-  it("le consentement n'est exigé que dans le parcours par lien", () => {
-    expect(validateProfile(valid, false)).toEqual({});
-    expect(validateProfile(valid, true).consent).toBeDefined();
-    expect(validateProfile({ ...valid, consent: true }, true)).toEqual({});
+    expect(validateProfile({ ...valid, boxingYears: "" }).boxingYears).toBeDefined();
+    expect(validateProfile({ ...valid, boxingYears: "0" }).boxingYears).toBeUndefined();
   });
 });
 
