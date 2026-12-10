@@ -22,6 +22,11 @@ interface RadialMenuProps {
   items: RadialMenuItem[];
   /** Libellé du bouton déclencheur pour les lecteurs d'écran. */
   label: string;
+  /**
+   * Texte du déclencheur (ex. « Actions »), suivi des trois points : le bouton « ⋯ » devient une pilule et les actions se déploient vers la
+   * droite, pour un menu placé en début de ligne.
+   */
+  text?: string;
 }
 
 const EXIT_MS = 280;
@@ -50,16 +55,18 @@ function DotsIcon({ open }: { open: boolean }) {
 }
 
 /**
- * Bouton rond qui déploie ses actions en demi-cercle vers la gauche (il est placé en bout de ligne).
+ * Bouton rond qui déploie ses actions en demi-cercle vers la gauche (il est placé en bout de ligne), ou pilule `text`
+ * qui les déploie vers la droite.
  * Les actions sortent du bouton une à une, sur un voile qui atténue la page ; Échap, un clic sur le voile,
  * un défilement ou un redimensionnement les referment.
  * Rendu dans un portail pour ne pas être rogné par un conteneur `overflow-hidden`.
  */
-function RadialMenu({ items, label }: RadialMenuProps) {
+function RadialMenu({ items, label, text }: RadialMenuProps) {
+  const triggerClass = text ? `${buttonClasses({ variant: "secondary" })} gap-2` : roundButton;
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
-  // x, y : centre du bouton ; arcY : centre du demi-cercle, recalé pour rester dans l'écran.
-  const [anchor, setAnchor] = useState({ x: 0, y: 0, arcY: 0, radius: 68 });
+  // x, y : centre du bouton ; width : sa largeur ; arcY : centre du demi-cercle, recalé pour rester dans l'écran.
+  const [anchor, setAnchor] = useState({ x: 0, y: 0, width: 0, arcY: 0, radius: 68 });
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -77,7 +84,7 @@ function RadialMenu({ items, label }: RadialMenuProps) {
     const radius = window.innerWidth < 900 ? 60 : 68;
     const y = rect.top + rect.height / 2;
     const reach = radius + HALF_ITEM + EDGE;
-    setAnchor({ x: rect.left + rect.width / 2, y, arcY: Math.min(Math.max(y, reach), window.innerHeight - reach), radius });
+    setAnchor({ x: rect.left + rect.width / 2, y, width: rect.width, arcY: Math.min(Math.max(y, reach), window.innerHeight - reach), radius });
     window.clearTimeout(timer.current);
     // Rouvert pendant qu'il se referme : il est encore monté, on le redéploie directement.
     if (mounted) setOpen(true);
@@ -123,13 +130,17 @@ function RadialMenu({ items, label }: RadialMenuProps) {
   // Avec deux actions, elles se placent en haut à gauche (135°) et en bas à gauche (225°).
   // Chaque action est accrochée par son bord droit sur l'arc, pour ne jamais dépasser à droite du bouton.
   const [from, to] = items.length <= 2 ? [0.75 * Math.PI, 1.25 * Math.PI] : [Math.PI / 2, 1.5 * Math.PI];
+  // Vers la droite, tout est en miroir : les actions s'accrochent par leur bord gauche.
+  const side = text ? 1 : -1;
+  // Départ du demi-cercle : le centre du bouton rond, ou le bout droit de la pilule (pour ne pas la recouvrir).
+  const originX = text ? anchor.x + anchor.width / 2 - HALF_ITEM : anchor.x;
   const position = (i: number): CSSProperties => {
     const angle = items.length === 1 ? Math.PI : from + ((to - from) * i) / (items.length - 1);
-    const dx = Math.cos(angle) * anchor.radius;
+    const dx = -side * Math.cos(angle) * anchor.radius;
     const dy = -Math.sin(angle) * anchor.radius;
     return {
       transform: open
-        ? `translate(calc(-100% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) scale(1)`
+        ? `translate(calc(${text ? "0%" : "-100%"} + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px)) scale(1)`
         : `translate(-50%, calc(-50% + ${(anchor.y - anchor.arcY).toFixed(1)}px)) scale(0.3)`,
       opacity: open ? 1 : 0,
       transitionDelay: `${(open ? i : items.length - 1 - i) * 45}ms`,
@@ -151,8 +162,9 @@ function RadialMenu({ items, label }: RadialMenuProps) {
         aria-expanded={open}
         aria-controls={mounted ? menuId : undefined}
         onClick={show}
-        className={roundButton}
+        className={triggerClass}
       >
+        {text}
         <DotsIcon open={false} />
       </button>
 
@@ -172,8 +184,9 @@ function RadialMenu({ items, label }: RadialMenuProps) {
                 type="button"
                 aria-label="Fermer les actions"
                 onClick={() => close(true)}
-                className={`${roundButton} !bg-ink !text-on-ink ${open ? "" : "pointer-events-none"}`}
+                className={`${triggerClass} !bg-ink !text-on-ink ${open ? "" : "pointer-events-none"}`}
               >
+                {text}
                 <DotsIcon open={open} />
               </button>
             </div>
@@ -183,7 +196,7 @@ function RadialMenu({ items, label }: RadialMenuProps) {
               aria-label={label}
               onKeyDown={onMenuKey}
               className="pointer-events-none fixed z-50"
-              style={{ left: anchor.x, top: anchor.arcY }}
+              style={{ left: originX, top: anchor.arcY }}
             >
               {items.map((item, i) => {
                 const common = {

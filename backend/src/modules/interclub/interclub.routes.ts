@@ -14,6 +14,7 @@ import {
   refreshSparrings,
   searchClubs,
   updateBoxer,
+  updateInterclub,
   updateSparring,
 } from "./interclub.controller.js";
 
@@ -24,6 +25,7 @@ interclubRouter.get("/", listInterclubs);
 interclubRouter.post("/", createInterclub);
 interclubRouter.get("/clubs", searchClubs);
 interclubRouter.get("/:id", getInterclub);
+interclubRouter.patch("/:id", updateInterclub);
 interclubRouter.delete("/:id", deleteInterclub);
 interclubRouter.post("/:id/boxers", addBoxer);
 interclubRouter.patch("/:id/boxers/:boxerId", updateBoxer);

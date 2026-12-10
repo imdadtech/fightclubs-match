@@ -19,6 +19,7 @@ import ClubOnboarding from "./pages/onboarding/club/ClubOnboarding";
 import InterclubAddBoxer from "./pages/interclub/InterclubAddBoxer";
 import InterclubBoxers from "./pages/interclub/InterclubBoxers";
 import InterclubCreate from "./pages/interclub/InterclubCreate";
+import InterclubEdit from "./pages/interclub/InterclubEdit";
 import InterclubList from "./pages/interclub/InterclubList";
 import InterclubModify from "./pages/interclub/InterclubModify";
 import InterclubProgramme from "./pages/interclub/InterclubProgramme";
@@ -66,6 +67,7 @@ function App() {
             <Route path="/credits/historique" element={<CreditsHistory />} />
             <Route path="/interclubs" element={<InterclubList />} />
             <Route path="/interclubs/nouveau" element={<InterclubCreate />} />
+            <Route path="/interclubs/:id/modifier" element={<InterclubEdit />} />
             <Route path="/interclubs/:id/boxeurs" element={<InterclubBoxers />} />
             <Route path="/interclubs/:id/boxeurs/nouveau" element={<InterclubAddBoxer />} />
             <Route path="/interclubs/:id/boxeurs/:boxerId/adversaire" element={<InterclubModify />} />
