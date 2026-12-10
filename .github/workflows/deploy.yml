@@ -1,0 +1,133 @@
+name: Déploiement production
+
+on:
+  push:
+    branches: [main]
+  # Lancement manuel : redéploie tout, functions comprises.
+  workflow_dispatch:
+
+# Un seul déploiement à la fois, jamais interrompu (migrations, state Terraform).
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # Workload Identity Federation : aucune clé JSON stockée dans GitHub.
+
+env:
+  PROJECT_ID: fightclubs-match
+  REGION: europe-west1
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Vérifier que le state Terraform est distant
+        run: |
+          grep -qs 'backend "gcs"' backend/*.tf || {
+            echo "::error::State Terraform local : configurer un backend \"gcs\" avant de déployer depuis la CI."
+            exit 1
+          }
+
+      - name: Détecter les changements des functions
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Sans commit de référence (lancement manuel, historique réécrit), on déploie.
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null &&
+             git diff --quiet "$BEFORE" HEAD -- functions/src functions/package.json functions/package-lock.json functions/tsconfig.json firebase.json; then
+            echo "functions=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "functions=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Tout vérifier avant de toucher à la production.
+      - name: Vérifier le backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm run typecheck
+
+      - name: Vérifier les functions
+        working-directory: functions
+        run: |
+          npm ci
+          npm run typecheck
+
+      # Le build utilise frontend/.env.production (versionné).
+      - name: Vérifier et construire le frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Construire et publier l'image du backend
+        run: |
+          IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/fightclubs/backend:$GITHUB_SHA"
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE" backend
+          docker push "$IMAGE"
+
+      - name: Appliquer les migrations Prisma
+        working-directory: backend
+        run: |
+          DIRECT_URL="$(gcloud secrets versions access latest --secret=DIRECT_URL --project="$PROJECT_ID")"
+          echo "::add-mask::$DIRECT_URL"
+          DIRECT_URL="$DIRECT_URL" npx prisma migrate deploy
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+
+      - name: Terraform apply
+        working-directory: backend
+        env:
+          TF_VAR_frontend_url: ${{ vars.FRONTEND_URL }}
+          TF_VAR_image_tag: ${{ github.sha }}
+        run: |
+          terraform init -input=false
+          # Un state vide ferait tout recréer.
+          [ -n "$(terraform state list)" ] || { echo "::error::State distant vide."; exit 1; }
+          terraform plan -input=false -out=tfplan
+          # Une suppression ou un remplacement de ressource se fait à la main, jamais en automatique.
+          if terraform show -json tfplan | jq -e '[.resource_changes[]? | select(.change.actions | index("delete"))] | length > 0' > /dev/null; then
+            echo "::error::Le plan supprime ou remplace des ressources : l'appliquer manuellement après relecture."
+            exit 1
+          fi
+          terraform apply -input=false tfplan
+
+      - name: Déployer les functions
+        if: steps.changes.outputs.functions == 'true'
+        env:
+          FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+        run: |
+          printf 'FRONTEND_URL=%s\nMAIL_FROM=%s\n' "$FRONTEND_URL" "$MAIL_FROM" > "functions/.env.$PROJECT_ID"
+          npx --yes firebase-tools@14 deploy --only functions --project "$PROJECT_ID" --non-interactive
+
+      # En dernier : l'API et la base sont déjà à jour.
+      - name: Déployer le frontend
+        working-directory: frontend
+        run: npx --yes firebase-tools@14 deploy --only hosting --project "$PROJECT_ID" --non-interactive
