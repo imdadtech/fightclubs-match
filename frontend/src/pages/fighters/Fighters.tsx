@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
+import ClubInfoCard from "../../components/molecules/ClubInfoCard";
 import EmptyState from "../../components/molecules/EmptyState";
 import FighterCard from "../../components/molecules/FighterCard";
 import Modal from "../../components/molecules/Modal";
@@ -89,6 +90,8 @@ function Fighters() {
           </ButtonLink>
         </div>
       </div>
+
+      <ClubInfoCard />
 
       {load.status === "loading" && <StateMessage>Chargement de tes combattants…</StateMessage>}
       {load.status === "error" && <StateMessage alert>Impossible de charger tes combattants. Recharge la page.</StateMessage>}
