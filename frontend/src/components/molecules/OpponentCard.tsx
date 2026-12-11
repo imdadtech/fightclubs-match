@@ -1,6 +1,7 @@
 import { ButtonLink } from "../atoms/Buttons";
 import { compatibilityLabel, fighterInitials, fighterName, formatWeight } from "../../lib/fighters";
 import type { OpponentResult } from "../../lib/fighters";
+import { regionOf } from "../../lib/regions";
 
 /** Carte d'un combattant dans les résultats. `featured` : bouton rouge (meilleur résultat). */
 function OpponentCard({ result, featured }: { result: OpponentResult; featured: boolean }) {
@@ -15,6 +16,7 @@ function OpponentCard({ result, featured }: { result: OpponentResult; featured: 
       </div>
     </>
   );
+  const region = regionOf(fighter.club.postalCode);
   const age = `${fighter.age} ans · ${fighter.fights} combat${fighter.fights > 1 ? "s" : ""}`;
   const button = (
     <ButtonLink
@@ -37,6 +39,7 @@ function OpponentCard({ result, featured }: { result: OpponentResult; featured: 
           <div className="font-display text-[18px] leading-5.5 font-extrabold min-[900px]:text-[20px] min-[900px]:leading-6">
             {fighterName(fighter)}
           </div>
+          {region && <div className="text-[13px] leading-4.5 text-ink-muted min-[900px]:text-[14px] min-[900px]:leading-5">{region}</div>}
           <div className="mt-1 hidden text-[13px] font-semibold whitespace-nowrap min-[900px]:block">{age}</div>
         </div>
         <div className="flex-none text-right min-[900px]:hidden">{verdict}</div>
