@@ -19,6 +19,7 @@ import {
   monthName,
 } from "../../lib/fighters";
 import type { Fighter, OpponentDetail } from "../../lib/fighters";
+import { regionOf } from "../../lib/regions";
 import ClubShell from "./ClubShell";
 import { useSearch } from "./useSearch";
 
@@ -49,7 +50,7 @@ function Side({
         {fighterName(fighter)}
       </span>
       <span className="text-[12px] leading-4 text-ink-muted min-[900px]:text-[13px] min-[900px]:leading-4.5">
-        {fighter.club.name}
+        {[fighter.club.name, regionOf(fighter.club.postalCode)].filter(Boolean).join(" · ")}
       </span>
     </div>
   );
