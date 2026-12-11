@@ -13,6 +13,11 @@ export const createInterclubSchema = z.object({
   guests: z.array(guest).min(1, "Invite au moins un club.").max(10),
 });
 
+/** Modification après création : les clubs déjà invités restent, on peut seulement en ajouter. */
+export const updateInterclubSchema = createInterclubSchema.omit({ guests: true }).extend({
+  addGuests: z.array(guest).max(10).default([]),
+});
+
 export const createBoxerSchema = z.object({
   participantId: z.uuid(),
   firstName: z.string().trim().min(1, "Champ obligatoire.").max(60),

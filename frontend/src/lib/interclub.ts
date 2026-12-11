@@ -28,6 +28,8 @@ export interface Gap {
 
 export interface InterclubClub {
   id: string;
+  /** Club FightClubs ; nul pour un club saisi à la main. */
+  clubId: string | null;
   name: string;
   boxerCount: number;
 }
@@ -107,6 +109,9 @@ export interface InterclubInput {
   guests: GuestInput[];
 }
 
+/** Modification : les clubs déjà invités restent, `addGuests` en ajoute. */
+export type InterclubChanges = Omit<InterclubInput, "guests"> & { addGuests: GuestInput[] };
+
 export interface BoxerInput {
   participantId: string;
   firstName: string;
@@ -122,6 +127,7 @@ export const listInterclubs = () => api<InterclubSummary[]>("/interclubs");
 export const searchClubs = (q = "") => api<GuestClub[]>(`/interclubs/clubs?q=${encodeURIComponent(q)}`);
 export const createInterclub = (input: InterclubInput) => api<{ id: string }>("/interclubs", { method: "POST", body: input });
 export const getInterclub = (id: string) => api<InterclubDetail>(`/interclubs/${id}`);
+export const updateInterclub = (id: string, changes: InterclubChanges) => api<void>(`/interclubs/${id}`, { method: "PATCH", body: changes });
 export const deleteInterclub = (id: string) => api<void>(`/interclubs/${id}`, { method: "DELETE" });
 export const addBoxer = (id: string, input: BoxerInput) => api<Boxer>(`/interclubs/${id}/boxers`, { method: "POST", body: input });
 export const updateBoxer = (id: string, boxerId: string, changes: { weightKg: number; ageCategory: AgeCategory; sex?: Sex }) =>
