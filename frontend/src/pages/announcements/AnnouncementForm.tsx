@@ -1,9 +1,8 @@
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
 import BackLink from "../../components/molecules/interclub/InterclubBack";
-import SegmentedToggle from "../../components/molecules/form/SegmentedToggle";
 import SelectField from "../../components/molecules/form/SelectField";
 import TextField from "../../components/molecules/form/TextField";
 import StateMessage from "../../components/molecules/StateMessage";
@@ -33,13 +32,11 @@ import ClubShell from "../search/ClubShell";
 import { useSearch } from "../search/useSearch";
 
 const FORM_ID = "announcement-form";
-const KINDS: { value: AnnouncementKind; label: string }[] = [
-  { value: "SEEK", label: "Je cherche un adversaire" },
-  { value: "OFFER", label: "Je propose un combat" },
-];
+/** Valeur de « Aucun combattant précis » : l'annonce cherche un combattant sans en représenter un du club. */
+const NO_FIGHTER = "";
 
 interface FormState {
-  kind: AnnouncementKind;
+  /** Vide : annonce sans combattant du club (type OFFER) ; sinon l'annonce cherche un adversaire pour lui (SEEK). */
   fighterId: string;
   discipline: Discipline;
   weightClassKg: number;
@@ -67,8 +64,7 @@ const defaultsFor = (f: Fighter) => ({ fighterId: f.id, discipline: f.discipline
 function initialState(fighters: Fighter[], existing?: Announcement): FormState {
   if (existing) {
     return {
-      kind: existing.kind,
-      fighterId: existing.fighter?.id ?? fighters[0]?.id ?? "",
+      fighterId: existing.kind === "SEEK" ? (existing.fighter?.id ?? fighters[0]?.id ?? NO_FIGHTER) : NO_FIGHTER,
       discipline: existing.discipline,
       weightClassKg: existing.weightClassKg,
       fightDate: existing.fightDate,
@@ -83,8 +79,7 @@ function initialState(fighters: Fighter[], existing?: Announcement): FormState {
   }
   const first = fighters[0];
   return {
-    kind: first ? "SEEK" : "OFFER",
-    ...(first ? defaultsFor(first) : { fighterId: "", discipline: "BOXE_ANGLAISE" as Discipline, weightClassKg: WEIGHT_CLASSES_KG[4] }),
+    ...(first ? defaultsFor(first) : { fighterId: NO_FIGHTER, discipline: "BOXE_ANGLAISE" as Discipline, weightClassKg: WEIGHT_CLASSES_KG[4] }),
     fightDate: "",
     place: first ? placeOf(first.club) : "",
     minFights: "",
@@ -152,15 +147,11 @@ function Form({ existing }: { existing?: Announcement }) {
   const [failed, setFailed] = useState<string>();
   const editing = Boolean(existing);
 
-  // Les combattants arrivent parfois après le premier rendu (nouvelle annonce).
-  useEffect(() => {
-    if (!existing && !form.fighterId && fighters[0]) setForm(initialState(fighters));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fighters]);
-
   const update = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
   const fighter = fighters.find((f) => f.id === form.fighterId);
-  const seek = form.kind === "SEEK";
+  // Le type se déduit du combattant choisi ; en modification, il ne change pas.
+  const seek = existing ? existing.kind === "SEEK" : form.fighterId !== NO_FIGHTER;
+  const kind: AnnouncementKind = seek ? "SEEK" : "OFFER";
 
   const disciplineOptions = seek && fighter ? DISCIPLINES.filter((d) => practicedDisciplines(fighter).includes(d.value)) : DISCIPLINES;
   const weightOptions = [...new Set([...(seek && fighter ? fighter.weightClassesKg : WEIGHT_CLASSES_KG), form.weightClassKg])].sort((a, b) => a - b);
@@ -180,7 +171,7 @@ function Form({ existing }: { existing?: Announcement }) {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const next: Record<string, string> = {};
-    if (seek && !fighter) next.fighterId = "Choisis ton combattant.";
+    if (seek && !fighter) next.fighterId = "Choisis ton combattant, ou « Aucun combattant précis ».";
     if (!form.fightDate) next.fightDate = "Choisis la date du combat.";
     else if (form.fightDate < tomorrow()) next.fightDate = "La date du combat doit être à venir.";
     if (!form.place.trim()) next.place = "Indique le lieu du combat.";
@@ -191,7 +182,7 @@ function Form({ existing }: { existing?: Announcement }) {
     if (Object.keys(next).length > 0) return;
 
     const input: AnnouncementInput = {
-      kind: form.kind,
+      kind,
       fighterId: seek ? form.fighterId : null,
       ...criteria,
       fightDate: form.fightDate,
@@ -267,12 +258,6 @@ function Form({ existing }: { existing?: Announcement }) {
     >
       <div className="flex flex-col min-[900px]:flex-row min-[900px]:items-end min-[900px]:justify-between min-[900px]:gap-6">
         <h1 className="m-0 hidden font-display text-[44px] leading-11 font-black tracking-[-0.02em] min-[900px]:block">{title}</h1>
-        <SegmentedToggle
-          label="Type d'annonce"
-          options={KINDS}
-          value={form.kind}
-          onChange={(kind) => update(kind === "SEEK" && fighter ? { kind, ...defaultsFor(fighter) } : { kind })}
-        />
       </div>
 
       <div className="flex flex-col gap-3 min-[900px]:flex-row min-[900px]:items-start min-[900px]:gap-7">
@@ -285,31 +270,38 @@ function Form({ existing }: { existing?: Announcement }) {
             "min-[900px]:border-2 min-[900px]:border-ink min-[900px]:bg-surface-raised min-[900px]:p-7 min-[900px]:shadow-[6px_6px_0_0_var(--color-ink)]"
           }
         >
-          {seek &&
-            (fighters.length > 0 ? (
-              <div className="flex flex-col gap-1.5">
-                <SelectField
-                  label="Ton combattant"
-                  value={form.fighterId}
-                  onChange={(e) => {
-                    const f = fighters.find((x) => x.id === e.target.value);
-                    if (f) update(defaultsFor(f));
-                  }}
-                >
-                  {fighters.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {`${fighterName(f)} · ${formatWeights(f.weightClassesKg)} · ${f.fights} combat${f.fights > 1 ? "s" : ""}`}
-                    </option>
-                  ))}
-                </SelectField>
-                {errors.fighterId && <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">{errors.fighterId}</p>}
-              </div>
-            ) : (
-              <p className="m-0 text-[15px] leading-5.5 text-ink-muted">
-                Ton club n'a pas encore de combattant. <Link to="/profil/combattants/nouveau">Ajoute un combattant</Link> ou choisis « Je propose un
-                combat ».
-              </p>
-            ))}
+          {/* Une annonce sans combattant ne peut pas devenir une annonce avec combattant (et inversement) en modification. */}
+          {(!existing || existing.kind === "SEEK") && (
+            <div className="flex flex-col gap-1.5">
+              <SelectField
+                label="Ton combattant"
+                value={form.fighterId}
+                onChange={(e) => {
+                  const f = fighters.find((x) => x.id === e.target.value);
+                  update(f ? defaultsFor(f) : { fighterId: NO_FIGHTER });
+                }}
+              >
+                {!existing && <option value={NO_FIGHTER}>Aucun combattant précis</option>}
+                {fighters.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {`${fighterName(f)} · ${formatWeights(f.weightClassesKg)} · ${f.fights} combat${f.fights > 1 ? "s" : ""}`}
+                  </option>
+                ))}
+              </SelectField>
+              <span className="text-[12px] leading-4 text-ink-muted">
+                {fighters.length === 0 ? (
+                  <>
+                    Ton club n'a pas encore de combattant : l'annonce cherche un combattant pour un combat. <Link to="/profil/combattants/nouveau">Ajoute un combattant</Link> pour chercher un adversaire à l'un d'eux.
+                  </>
+                ) : seek ? (
+                  "L'annonce cherche un adversaire pour ce combattant."
+                ) : (
+                  "Sans combattant précis, l'annonce cherche un combattant pour un combat (gala, tournoi…)."
+                )}
+              </span>
+              {errors.fighterId && <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">{errors.fighterId}</p>}
+            </div>
+          )}
 
           <div className={row}>
             <SelectField label="Discipline" className="flex-1" value={form.discipline} onChange={(e) => update({ discipline: e.target.value as Discipline })}>

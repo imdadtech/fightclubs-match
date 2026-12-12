@@ -8,7 +8,7 @@ import { announcementTitle, formatDay, getResponseContact, receivedTitle, record
 import { disciplineLabel, fighterName } from "../../lib/fighters";
 import AnnouncementScreen from "./AnnouncementScreen";
 
-/** Contact débloqué après acceptation d'une réponse à une annonce « Je propose un combat ». */
+/** Contact débloqué après acceptation d'une réponse à une annonce sans combattant précis. */
 function AnnouncementContact() {
   const { id = "", responseId = "" } = useParams();
   const info = useAsync(() => getResponseContact(id, responseId), `${id}|${responseId}`);
