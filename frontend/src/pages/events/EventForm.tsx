@@ -7,6 +7,7 @@ import FormCard from "../../components/molecules/interclub/FormCard";
 import BackLink from "../../components/molecules/interclub/InterclubBack";
 import ScreenTitle from "../../components/molecules/interclub/ScreenTitle";
 import ChipGroup from "../../components/molecules/form/ChipGroup";
+import PlaceField from "../../components/molecules/form/PlaceField";
 import TextField from "../../components/molecules/form/TextField";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
@@ -175,7 +176,7 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
           value={disciplines.map(disciplineLabel)}
           onChange={(labels) => setDisciplines(DISCIPLINES.filter((d) => labels.includes(d.label)).map((d) => d.value))}
         />
-        <TextField label="Lieu" value={place} onChange={(e) => setPlace(e.target.value)} error={errors.place} maxLength={120} autoComplete="off" />
+        <PlaceField label="Lieu" value={place} onChange={(e) => setPlace(e.target.value)} error={errors.place} maxLength={120} autoComplete="off" />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="event-description">
             Description <span className="font-medium text-ink-muted">(facultatif)</span>

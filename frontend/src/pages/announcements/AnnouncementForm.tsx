@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
 import BackLink from "../../components/molecules/interclub/InterclubBack";
 import SelectField from "../../components/molecules/form/SelectField";
+import PlaceField from "../../components/molecules/form/PlaceField";
 import TextField from "../../components/molecules/form/TextField";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
@@ -335,7 +336,7 @@ function Form({ existing }: { existing?: Announcement }) {
               error={errors.fightDate}
               onChange={(e) => update({ fightDate: e.target.value })}
             />
-            <TextField
+            <PlaceField
               className="flex-1"
               label="Lieu"
               value={form.place}
