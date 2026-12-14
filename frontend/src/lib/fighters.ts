@@ -24,6 +24,10 @@ export function parseWeight(input: string): number | null {
   return Math.round(kg * 10) / 10;
 }
 
+/** Écart de poids toléré pour apparier deux combattants (kg), comme côté API. */
+export const WEIGHT_TOLERANCE_KG = 2;
+export const isNearWeight = (a: number, b: number) => Math.abs(a - b) <= WEIGHT_TOLERANCE_KG + 1e-9;
+
 export const formatWeights = (kgs: number[]) => kgs.map(formatWeight).join(" / ");
 
 export interface ClubSummary {
