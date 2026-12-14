@@ -105,6 +105,7 @@ jobs:
         working-directory: backend
         env:
           TF_VAR_frontend_url: ${{ vars.FRONTEND_URL }}
+          TF_VAR_mail_from: ${{ vars.MAIL_FROM }}
           TF_VAR_image_tag: ${{ github.sha }}
         run: |
           terraform init -input=false

@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
 import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
+import { mailClub } from "../notification/mail.js";
 import { notifyClub } from "../notification/push.js";
 import {
   announcementInputSchema,
@@ -63,9 +64,30 @@ async function toData(req: Request, res: Response, input: AnnouncementInput) {
   };
 }
 
+/** E-mail « nouvelle annonce » envoyé aux comptes d'un club ciblé. */
+function mailAnnouncement(clubId: string, a: { id: string; weightClassKg: number; fightDate: Date; place: string }, clubName: string) {
+  const origin = process.env.FRONTEND_URL ?? "http://localhost:5173";
+  const title = pushTitle(a, clubName);
+  return mailClub(clubId, {
+    subject: `Nouvelle annonce : ${title}`,
+    title,
+    intro: "Une annonce correspond à vos combattants. Consultez-la et répondez si vous avez un combattant à proposer.",
+    details: [`Date du combat : ${a.fightDate.toLocaleDateString("fr-FR", { timeZone: "UTC" })}`, `Lieu : ${a.place}`],
+    action: "Voir l'annonce",
+    url: `${origin}/annonces/${a.id}`,
+    footer: "Vous recevez cet e-mail parce que votre club a des combattants qui correspondent à cette annonce sur FightClubs.",
+  });
+}
+
 /** Prévient chaque club ciblé (sans attendre : l'envoi ne doit pas retarder la réponse). */
-function notifyTargets(clubIds: string[], a: { id: string; kind: string; weightClassKg: number }, clubName: string, updated = false) {
+function notifyTargets(
+  clubIds: string[],
+  a: { id: string; kind: string; weightClassKg: number; fightDate: Date; place: string },
+  clubName: string,
+  updated = false,
+) {
   for (const clubId of clubIds) {
+    if (!updated) void mailAnnouncement(clubId, a, clubName);
     void notifyClub(
       clubId,
       { title: updated ? "Annonce mise à jour" : "Nouvelle annonce", body: pushTitle(a, clubName) },
