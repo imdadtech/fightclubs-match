@@ -67,14 +67,14 @@ export function birthDateBounds(now = new Date()): { min: string; max: string } 
   return { min: iso(80), max: iso(10) };
 }
 
-/** Étape 2 : prénom, nom, date de naissance, au moins une catégorie de poids ; la taille est facultative ; consentement si demandé. */
+/** Étape 2 : prénom, nom, date de naissance, au moins un poids ; la taille est facultative ; consentement si demandé. */
 export function validateIdentity(form: FighterForm, requireConsent: boolean): FighterFormErrors {
   const errors: FighterFormErrors = {};
   if (!form.firstName.trim()) errors.firstName = "Indique le prénom.";
   if (!form.lastName.trim()) errors.lastName = "Indique le nom.";
   if (!form.birthDate) errors.birthDate = "Indique la date de naissance.";
   else if (!validBirthDate(form.birthDate)) errors.birthDate = "Cette date de naissance n'est pas valide.";
-  if (form.weights.length === 0) errors.weights = "Choisis au moins une catégorie de poids.";
+  if (form.weights.length === 0) errors.weights = "Indique au moins un poids.";
   if (form.height.trim() !== "") {
     const height = Number(form.height);
     if (!Number.isInteger(height) || height < 100 || height > 250) errors.height = "La taille doit être entre 100 et 250 cm.";
