@@ -39,8 +39,8 @@ resource "google_secret_manager_secret_iam_member" "runtime" {
   member    = "serviceAccount:${data.google_project.this.number}-compute@developer.gserviceaccount.com"
 }
 
-# Clé API Resend de la fonction Firebase `fighterUpdateReminder` (rappels e-mail, voir functions/). Hors de `local.secrets` :
-# l'API Cloud Run n'en a pas besoin. Conteneur seul ; la valeur s'ajoute à la main (jamais dans le state) :
+# Clé API Resend de la fonction Firebase `fighterUpdateReminder` (rappels e-mail, voir functions/). Hors de `local.secrets`
+# (injectée à part dans l'API pour les e-mails d'annonce). Conteneur seul ; la valeur s'ajoute à la main (jamais dans le state) :
 #   printf '%s' "$CLE_RESEND" | gcloud secrets versions add RESEND_API_KEY --data-file=- --project fightclubs-match
 resource "google_secret_manager_secret" "resend_api_key" {
   project   = var.project_id
@@ -111,19 +111,32 @@ module "cloud_run" {
     { name = "LOG_LEVEL", value = "info" },
     { name = "FRONTEND_URL", value = var.frontend_url },
     { name = "POSTER_BUCKET", value = google_storage_bucket.posters.name },
+    { name = "MAIL_FROM", value = var.mail_from },
   ]
 
-  env_secret_vars = [
-    for name in local.secrets : {
-      name = name
+  env_secret_vars = concat(
+    [
+      for name in local.secrets : {
+        name = name
+        value_from = [{
+          secret_key_ref = {
+            key  = "latest"
+            name = google_secret_manager_secret.app[name].secret_id
+          }
+        }]
+      }
+    ],
+    # Clé Resend (e-mails d'annonce), partagée avec la fonction de rappel.
+    [{
+      name = "RESEND_API_KEY"
       value_from = [{
         secret_key_ref = {
           key  = "latest"
-          name = google_secret_manager_secret.app[name].secret_id
+          name = google_secret_manager_secret.resend_api_key.secret_id
         }
       }]
-    }
-  ]
+    }]
+  )
 
   # Une instance reste toujours active (minScale 1) : pas de démarrage à froid, facturée en continu.
   # Surcharger la variable remplace toute la map : on remet les annotations par défaut du module.

@@ -21,3 +21,9 @@ variable "region" {
   type        = string
   default     = "europe-west1"
 }
+
+variable "mail_from" {
+  description = "Expéditeur des e-mails d'annonce, ex. « FightClubs <annonces@exemple.fr> » (vide : e-mails désactivés)"
+  type        = string
+  default     = ""
+}
