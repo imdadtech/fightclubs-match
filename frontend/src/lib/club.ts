@@ -19,3 +19,8 @@ export interface MyClub {
 }
 
 export const getMyClub = () => api<MyClub>("/clubs/me");
+
+/** Informations modifiables du club (l'e-mail de connexion ne l'est pas). */
+export type ClubUpdate = Omit<MyClub, "email">;
+
+export const updateMyClub = (input: ClubUpdate) => api<MyClub>("/clubs/me", { method: "PUT", body: input });
