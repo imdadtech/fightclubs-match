@@ -5,7 +5,7 @@ import StateMessage from "../../components/molecules/StateMessage";
 import type { AsyncState } from "../../hooks/useAsync";
 import { criteriaLabel, formatDay, purseShort, receivedTitle, respondToAnnouncement } from "../../lib/announcements";
 import type { MyResponse, ReceivedAnnouncement } from "../../lib/announcements";
-import { disciplineLabel, fighterName, formatWeights, relativeTime } from "../../lib/fighters";
+import { disciplineLabel, fighterName, formatWeights, isNearWeight, relativeTime } from "../../lib/fighters";
 import type { Fighter } from "../../lib/fighters";
 import { useSearch } from "./useSearch";
 
@@ -19,7 +19,7 @@ function candidates(a: ReceivedAnnouncement, fighters: Fighter[]) {
   const taken = new Set(a.myResponses.map((r) => r.fighterId));
   return fighters
     .filter((f) => !taken.has(f.id) && f.records.some((r) => r.discipline === a.discipline))
-    .sort((x, y) => Number(y.weightClassesKg.includes(a.weightClassKg)) - Number(x.weightClassesKg.includes(a.weightClassKg)));
+    .sort((x, y) => Number(y.weightClassesKg.some((w) => isNearWeight(w, a.weightClassKg))) - Number(x.weightClassesKg.some((w) => isNearWeight(w, a.weightClassKg))));
 }
 
 function RespondForm({ announcement: a, fighters, primary, onResponded }: { announcement: ReceivedAnnouncement; fighters: Fighter[]; primary: boolean; onResponded: (r: MyResponse) => void }) {

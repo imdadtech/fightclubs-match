@@ -4,7 +4,7 @@ import type { Discipline } from "../../generated/prisma/enums.js";
 import { prisma } from "../../db/prisma.js";
 import { InsufficientCreditsError, isOpponentUnlocked, unlockOpponent } from "../credit/credit.service.js";
 import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
-import { compare, sharedDiscipline } from "./compatibility.js";
+import { compare, sharedDiscipline, weightsNear } from "./compatibility.js";
 import { detailQuerySchema, searchQuerySchema } from "./opponent.schemas.js";
 
 const invalid = (res: Response, error: z.ZodError) =>
@@ -34,7 +34,7 @@ export async function searchOpponents(req: Request, res: Response) {
     where: {
       clubId: { not: req.clubId },
       deletedAt: null,
-      weightClassesKg: { hasSome: q.weights },
+      weightClassesKg: { hasSome: weightsNear(q.weights) },
       records: {
         some: {
           discipline: { in: q.disciplines },
