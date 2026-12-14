@@ -11,7 +11,7 @@ describe("announcementTitle", () => {
     expect(announcementTitle({ kind: "SEEK", fighter: yanis, weightClassKg: 71, status: "CLOSED" })).toBe("Yanis M. cherchait un −71 kg");
   });
   it("décrit une proposition de combat sans combattant", () => {
-    expect(announcementTitle({ kind: "OFFER", fighter: null, weightClassKg: 63.5, status: "ACTIVE" })).toBe("Propose un combat · −63,5 kg");
+    expect(announcementTitle({ kind: "OFFER", fighter: null, weightClassKg: 63.5, status: "ACTIVE" })).toBe("Recherche d'un −63,5 kg");
   });
 });
 

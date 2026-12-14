@@ -130,9 +130,6 @@ export async function clubContact(clubId: string) {
 }
 
 /** Titre d'une annonce dans les notifications push : « Lyon Fight Academy cherche un −71 kg ». */
-export const pushTitle = (a: { kind: string; weightClassKg: number }, clubName: string) =>
-  a.kind === "SEEK"
-    ? `${clubName} cherche un −${String(a.weightClassKg).replace(".", ",")} kg`
-    : `${clubName} propose un combat · −${String(a.weightClassKg).replace(".", ",")} kg`;
+export const pushTitle = (a: { weightClassKg: number }, clubName: string) => `${clubName} cherche un −${String(a.weightClassKg).replace(".", ",")} kg`;
 
 export type { FighterWithRelations };

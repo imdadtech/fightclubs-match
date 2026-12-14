@@ -129,17 +129,15 @@ const dateFormat = (withYear: boolean) =>
 /** « 12 décembre » ou « 12 décembre 2026 » */
 export const formatDay = (iso: string, withYear = false) => dateFormat(withYear).format(new Date(iso.slice(0, 10)));
 
-/** « Yanis M. cherche un −71 kg », « Yanis M. cherchait un −71 kg » (clôturée), « Propose un combat · −75 kg ». */
+/** « Yanis M. cherche un −71 kg », « Yanis M. cherchait un −71 kg » (clôturée), « Recherche d'un −75 kg » (sans combattant). */
 export function announcementTitle(a: Pick<Announcement, "kind" | "fighter" | "weightClassKg" | "status">) {
   const weight = formatWeight(a.weightClassKg);
-  if (a.kind === "OFFER") return `Propose un combat · ${weight}`;
   const verb = a.status === "CLOSED" ? "cherchait" : "cherche";
   return a.fighter ? `${fighterName(a.fighter)} ${verb} un ${weight}` : `Recherche d'un ${weight}`;
 }
 
 /** Titre vu par les clubs qui reçoivent l'annonce : « Lyon Fight Academy cherche un −71 kg ». */
-export const receivedTitle = (a: Pick<Announcement, "kind" | "club" | "weightClassKg">) =>
-  a.kind === "OFFER" ? `${a.club.name} propose un combat · ${formatWeight(a.weightClassKg)}` : `${a.club.name} cherche un ${formatWeight(a.weightClassKg)}`;
+export const receivedTitle = (a: Pick<Announcement, "club" | "weightClassKg">) => `${a.club.name} cherche un ${formatWeight(a.weightClassKg)}`;
 
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
