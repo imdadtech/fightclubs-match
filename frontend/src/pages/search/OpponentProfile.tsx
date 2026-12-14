@@ -17,6 +17,7 @@ import {
   formatWeights,
   getOpponent,
   monthName,
+  isNearWeight,
 } from "../../lib/fighters";
 import type { Fighter, OpponentDetail } from "../../lib/fighters";
 import { regionOf } from "../../lib/regions";
@@ -62,8 +63,8 @@ const finishes = (f: Fighter) => `${f.koWins} / ${f.tkoWins}`;
 /** Phrase de synthèse construite avec les vraies données des deux combattants. */
 function summary(d: OpponentDetail, month: string): string {
   const parts: string[] = [];
-  if (d.fighter.weightClassesKg.includes(d.commonWeightKg))
-    parts.push("Même catégorie de poids possible");
+  if (d.fighter.weightClassesKg.some((w) => isNearWeight(w, d.commonWeightKg)))
+    parts.push("Poids compatible (à ±2 kg)");
   if (d.fighter.discipline === d.opponent.discipline)
     parts.push("même discipline");
   if (Math.abs(d.fighter.fights - d.opponent.fights) <= 4)

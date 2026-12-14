@@ -35,8 +35,8 @@ async function fillIdentity(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("Nom"), "Mansouri");
   const birth = screen.getByLabelText("Date de naissance");
   await user.type(birth, "2002-03-14");
-  await click(user, "−71 kg");
-  await click(user, "−75 kg");
+  await user.type(screen.getByLabelText(/Poids \(kg\)/), "71{Enter}");
+  await user.type(screen.getByLabelText(/Poids \(kg\)/), "75{Enter}");
   await user.type(screen.getByLabelText("Taille (cm)"), "178");
 }
 

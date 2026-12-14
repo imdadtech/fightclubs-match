@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import AppLogo from "../../components/atoms/AppLogo";
 import Button from "../../components/atoms/Buttons";
+import WeightsField from "../../components/molecules/form/WeightsField";
 import { ChevronLeftIcon } from "../../components/atoms/NavIcons";
 import BackLink from "../../components/molecules/BackLink";
 import ChipGroup from "../../components/molecules/form/ChipGroup";
@@ -11,7 +12,7 @@ import SelectField from "../../components/molecules/form/SelectField";
 import TextField from "../../components/molecules/form/TextField";
 import StepIndicator from "../../components/molecules/StepIndicator";
 import { ApiError } from "../../lib/api";
-import { DISCIPLINES, SEXES, WEIGHT_CLASSES_KG, disciplineLabel, formatWeight } from "../../lib/fighters";
+import { DISCIPLINES, SEXES, disciplineLabel } from "../../lib/fighters";
 import type { Discipline, FighterInput, Sex } from "../../lib/fighters";
 import ClubShell from "../search/ClubShell";
 import { EMPTY_RECORD, birthDateBounds, initialFighterForm, toFighterInput, validateIdentity, validateProfile } from "./fighterForm";
@@ -50,7 +51,6 @@ const COPY = {
   },
 } as const;
 
-const WEIGHT_OPTIONS = WEIGHT_CLASSES_KG.map(formatWeight);
 const DISCIPLINE_OPTIONS = DISCIPLINES.map((d) => d.label);
 
 function submitErrorMessage(error: unknown): string {
@@ -135,18 +135,14 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
           </option>
         ))}
       </SelectField>
-      <ChipGroup
+      <WeightsField
         className="col-span-2"
-        label="Catégories de poids possibles"
-        hint="(plusieurs choix)"
-        options={WEIGHT_OPTIONS}
-        value={form.weights.map(formatWeight)}
+        label="Poids (kg)"
+        hint="(un ou plusieurs)"
+        value={form.weights}
         error={errors.weights}
-        onChange={(labels) => update({ weights: WEIGHT_CLASSES_KG.filter((w) => labels.includes(formatWeight(w))) })}
+        onChange={(weights) => update({ weights })}
       />
-      <span className="col-span-2 -mt-1.5 text-[12px] leading-4 text-ink-muted min-[900px]:order-last min-[900px]:mt-0">
-        La grille officielle sera définie plus tard avec les organisateurs.
-      </span>
       <TextField
         className="col-span-2 min-[900px]:col-span-1"
         label="Taille (cm)"

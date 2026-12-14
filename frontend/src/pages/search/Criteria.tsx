@@ -164,7 +164,7 @@ function Criteria() {
             {disabledReason && <p className="m-0 text-[13px] leading-4.5 font-bold text-red-deep">{disabledReason}</p>}
           </div>
           <p className="m-0 text-[13px] leading-4.5 text-ink-muted">
-            Les catégories de poids sont indicatives : la grille officielle sera définie plus tard avec les organisateurs.
+            Les adversaires sont proposés à ±2 kg des poids choisis.
           </p>
         </aside>
       </div>

@@ -14,6 +14,20 @@ export const disciplineLabel = (d: Discipline) => DISCIPLINES.find((x) => x.valu
 export const WEIGHT_CLASSES_KG = [57, 60, 63.5, 67, 71, 75, 81, 86, 91];
 
 export const formatWeight = (kg: number) => `−${String(kg).replace(".", ",")} kg`;
+export const MIN_WEIGHT_KG = 30;
+export const MAX_WEIGHT_KG = 200;
+
+/** « 71 », « 63,5 » ou « 63.5 » → nombre ; `null` si la saisie n'est pas un poids valide. */
+export function parseWeight(input: string): number | null {
+  const kg = Number(input.trim().replace(",", "."));
+  if (!input.trim() || !Number.isFinite(kg) || kg < MIN_WEIGHT_KG || kg > MAX_WEIGHT_KG) return null;
+  return Math.round(kg * 10) / 10;
+}
+
+/** Écart de poids toléré pour apparier deux combattants (kg), comme côté API. */
+export const WEIGHT_TOLERANCE_KG = 2;
+export const isNearWeight = (a: number, b: number) => Math.abs(a - b) <= WEIGHT_TOLERANCE_KG + 1e-9;
+
 export const formatWeights = (kgs: number[]) => kgs.map(formatWeight).join(" / ");
 
 export interface ClubSummary {

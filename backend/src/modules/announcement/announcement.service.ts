@@ -3,7 +3,7 @@ import type { Prisma } from "../../generated/prisma/client.js";
 import type { Discipline } from "../../generated/prisma/enums.js";
 import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
 import type { FighterWithRelations } from "../fighter/fighter.dto.js";
-import { compare } from "../opponent/compatibility.js";
+import { compare, isNearWeight, weightsNear } from "../opponent/compatibility.js";
 
 /** Une annonce est urgente quand le combat a lieu dans moins de 3 semaines. */
 const URGENT_DAYS = 21;
@@ -42,7 +42,7 @@ export async function compatibleClubIds(ownClubId: string, c: Criteria) {
   const clubs = await prisma.club.findMany({
     where: {
       id: { not: ownClubId },
-      fighters: { some: { deletedAt: null, weightClassesKg: { has: c.weightClassKg }, records: { some: recordWhere(c) } } },
+      fighters: { some: { deletedAt: null, weightClassesKg: { hasSome: weightsNear([c.weightClassKg]) }, records: { some: recordWhere(c) } } },
     },
     select: { id: true },
   });
@@ -107,7 +107,7 @@ export function toAnnouncementDto(a: AnnouncementRow) {
  */
 export function responseCompatibility(a: Criteria & { fighter: FighterWithRelations | null }, proposed: FighterWithRelations) {
   const record = proposed.records.find((r) => r.discipline === a.discipline);
-  const fits = Boolean(record && meetsCriteria(record, a)) && proposed.weightClassesKg.includes(a.weightClassKg);
+  const fits = Boolean(record && meetsCriteria(record, a)) && proposed.weightClassesKg.some((w) => isNearWeight(w, a.weightClassKg));
   const close = !a.fighter || compare(a.fighter, proposed, a.discipline, [a.weightClassKg]).compatibility === "very";
   return fits && close ? ("very" as const) : ("ok" as const);
 }
