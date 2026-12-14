@@ -102,8 +102,8 @@ function AppShell({
           {mobileLogo && <AppLogo className="flex-none text-[22px] min-[900px]:hidden" />}
           {children}
           {onLogout && mobileLogout && (
-            <div className="mt-auto flex-none min-[900px]:hidden">
-              <Button variant="secondary" size="lg" flat onClick={onLogout} className="w-full">
+            <div className="mt-auto flex flex-none justify-center min-[900px]:hidden">
+              <Button variant="ghost" size="sm" onClick={onLogout}>
                 Se déconnecter
               </Button>
             </div>
