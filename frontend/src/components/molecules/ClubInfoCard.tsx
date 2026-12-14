@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { useAsync } from "../../hooks/useAsync";
 import { getMyClub } from "../../lib/club";
 import { disciplineLabel } from "../../lib/fighters";
@@ -26,9 +27,17 @@ function ClubInfoCard() {
   const c = club.data;
   return (
     <section aria-labelledby="club-info-title" className="rounded-lg bg-surface-raised px-4 py-3.5 shadow-soft min-[900px]:px-6 min-[900px]:py-5">
-      <h2 id="club-info-title" className="m-0 mb-3 font-display text-[20px] leading-6 font-extrabold">
-        {c.name}
-      </h2>
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <h2 id="club-info-title" className="m-0 font-display text-[20px] leading-6 font-extrabold">
+          {c.name}
+        </h2>
+        <Link
+          to="/profil/club/modifier"
+          className="inline-flex min-h-11 flex-none items-center text-[15px] font-bold text-red-deep underline underline-offset-2 hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
+        >
+          Modifier
+        </Link>
+      </div>
       <dl className="m-0 grid gap-3 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3 min-[900px]:gap-x-6">
         <Info label="Ville">
           {c.postalCode} {c.city}
