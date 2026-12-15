@@ -7,11 +7,16 @@ const DISCIPLINE_VALUES: Record<string, string> = {
   "Muay-thaï": "MUAY_THAI",
   "Kick-boxing": "KICK_BOXING",
   "K-1": "K1",
+  "Savate boxe française": "SAVATE_BOXE_FRANCAISE",
+  "Art martial": "ART_MARTIAL",
+  MMA: "MMA",
 };
 
 const FEDERATION_VALUES: Record<string, string> = {
   FFB: "FFB",
   FFKMDA: "FFKMDA",
+  FFSBFDA: "FFSBFDA",
+  FMMAF: "FMMAF",
 };
 
 /** Corps attendu par `POST /auth/signup/club`. */
