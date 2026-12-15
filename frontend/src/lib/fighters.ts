@@ -1,12 +1,15 @@
 import { api } from "./api";
 
-export type Discipline = "BOXE_ANGLAISE" | "MUAY_THAI" | "KICK_BOXING" | "K1";
+export type Discipline = "BOXE_ANGLAISE" | "MUAY_THAI" | "KICK_BOXING" | "K1" | "SAVATE_BOXE_FRANCAISE" | "ART_MARTIAL" | "MMA";
 
 export const DISCIPLINES: { value: Discipline; label: string }[] = [
   { value: "BOXE_ANGLAISE", label: "Boxe anglaise" },
   { value: "MUAY_THAI", label: "Muay-thaï" },
   { value: "KICK_BOXING", label: "Kick-boxing" },
   { value: "K1", label: "K-1" },
+  { value: "SAVATE_BOXE_FRANCAISE", label: "Savate boxe française" },
+  { value: "ART_MARTIAL", label: "Art martial" },
+  { value: "MMA", label: "MMA" },
 ];
 export const disciplineLabel = (d: Discipline) => DISCIPLINES.find((x) => x.value === d)?.label ?? d;
 

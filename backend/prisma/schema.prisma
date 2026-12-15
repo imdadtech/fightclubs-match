@@ -12,11 +12,16 @@ enum Discipline {
   MUAY_THAI
   KICK_BOXING
   K1
+  SAVATE_BOXE_FRANCAISE
+  ART_MARTIAL
+  MMA
 }
 
 enum Federation {
   FFB
   FFKMDA
+  FFSBFDA
+  FMMAF
   AUTRE
   NON_AFFILIE
 }

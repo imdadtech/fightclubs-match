@@ -15,12 +15,14 @@ export interface ClubForm {
   sharingConsent: boolean;
 }
 
-export const DISCIPLINES = ["Boxe anglaise", "Muay-thaï", "Kick-boxing", "K-1"];
+export const DISCIPLINES = ["Boxe anglaise", "Muay-thaï", "Kick-boxing", "K-1", "Savate boxe française", "Art martial", "MMA"];
 
 /** Disciplines de chaque fédération : le club choisit sa fédération, puis parmi les disciplines qu'elle regroupe. */
 export const FEDERATION_DISCIPLINES: Record<string, string[]> = {
   FFB: ["Boxe anglaise"],
-  FFKMDA: ["Muay-thaï", "Kick-boxing", "K-1"],
+  FFKMDA: ["Muay-thaï", "Kick-boxing", "K-1", "Art martial"],
+  FFSBFDA: ["Savate boxe française"],
+  FMMAF: ["MMA"],
 };
 export const FEDERATIONS = Object.keys(FEDERATION_DISCIPLINES);
 
