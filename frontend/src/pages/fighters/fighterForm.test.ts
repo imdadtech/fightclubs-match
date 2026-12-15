@@ -10,6 +10,7 @@ const valid: FighterForm = {
   weights: [81, 71],
   height: "183",
   boxingYears: "6",
+  federations: ["FFB", "FFKMDA"],
   disciplines: ["BOXE_ANGLAISE", "MUAY_THAI"],
   records: {
     BOXE_ANGLAISE: { fights: "7", wins: "5", koWins: "2", tkoWins: "1" },
@@ -44,6 +45,10 @@ describe("validateIdentity", () => {
 });
 
 describe("validateProfile", () => {
+  it("exige au moins une fédération", () => {
+    expect(validateProfile({ ...valid, federations: [], disciplines: [], records: {} }).federations).toBeDefined();
+  });
+
   it("exige au moins une discipline", () => {
     expect(validateProfile({ ...valid, disciplines: [], records: {} }).disciplines).toBeDefined();
   });
