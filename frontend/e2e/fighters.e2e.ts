@@ -34,6 +34,8 @@ async function fillIdentity(page: Page, first: string, last: string, weight: str
 }
 
 async function fillProfile(page: Page) {
+  await page.getByRole("button", { name: "FFB" }).click();
+  await page.getByRole("button", { name: "FFKMDA" }).click();
   await page.getByRole("button", { name: "Boxe anglaise" }).click();
   await page.getByRole("button", { name: "Muay-thaï" }).click();
   await page.getByLabel("Années de pratique de la boxe").fill("6");

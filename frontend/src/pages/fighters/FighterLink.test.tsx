@@ -42,6 +42,8 @@ async function fillIdentity(user: ReturnType<typeof userEvent.setup>) {
 
 async function fillProfile(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByRole("heading", { name: "Ton profil sportif" });
+  await click(user, "FFB");
+  await click(user, "FFKMDA");
   await click(user, "Boxe anglaise");
   await user.type(screen.getByLabelText("Années de pratique de la boxe"), "4");
   await click(user, "Suivant");
@@ -64,7 +66,7 @@ describe("FighterLink : page publique du combattant", () => {
     await screen.findByText("Ton profil sportif");
     await click(user, "Suivant");
 
-    for (const message of ["Choisis au moins une discipline.", "Indique depuis combien d'années il boxe."]) {
+    for (const message of ["Choisis au moins une fédération.", "Indique depuis combien d'années il boxe."]) {
       expect(await screen.findByText(message)).toBeInTheDocument();
     }
     expect(screen.getByText("Étape 1 sur 2")).toBeInTheDocument();
@@ -74,6 +76,8 @@ describe("FighterLink : page publique du combattant", () => {
     const fetchMock = stubApi(club);
     const user = setup();
     await screen.findByText("Ton profil sportif");
+    await click(user, "FFB");
+    await click(user, "FFKMDA");
     await click(user, "Boxe anglaise");
     await click(user, "Muay-thaï");
     const boxing = () => within(screen.getByRole("group", { name: "Palmarès Boxe anglaise" }));

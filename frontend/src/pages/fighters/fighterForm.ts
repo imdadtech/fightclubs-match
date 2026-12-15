@@ -1,3 +1,5 @@
+import { FEDERATION_DISCIPLINES } from "../onboarding/club/clubForm";
+import { disciplineLabel } from "../../lib/fighters";
 import type { Discipline, FighterDetails, FighterInput, Sex } from "../../lib/fighters";
 
 export interface RecordFields {
@@ -19,6 +21,8 @@ export interface FighterForm {
   height: string;
   /** Nombre total d'années de boxe. */
   boxingYears: string;
+  /** Fédérations du combattant (interface seulement) : elles déterminent les disciplines proposées. */
+  federations: string[];
   disciplines: Discipline[];
   /** Un palmarès par discipline cochée. */
   records: Partial<Record<Discipline, RecordFields>>;
@@ -34,13 +38,14 @@ export const initialFighterForm: FighterForm = {
   weights: [],
   height: "",
   boxingYears: "",
+  federations: [],
   disciplines: [],
   records: {},
   consent: false,
 };
 
 export type FighterFormErrors = Partial<
-  Record<"firstName" | "lastName" | "birthDate" | "weights" | "height" | "boxingYears" | "disciplines" | "consent", string>
+  Record<"firstName" | "lastName" | "birthDate" | "weights" | "height" | "boxingYears" | "federations" | "disciplines" | "consent", string>
 > &
   Partial<Record<`fights:${Discipline}` | `wins:${Discipline}` | `koWins:${Discipline}`, string>>;
 
@@ -91,7 +96,8 @@ export function validateProfile(form: FighterForm): FighterFormErrors {
   const errors: FighterFormErrors = {};
   if (form.boxingYears.trim() === "") errors.boxingYears = "Indique depuis combien d'années il boxe.";
   else if (Number(form.boxingYears) > 60) errors.boxingYears = "Le nombre d'années ne peut pas dépasser 60.";
-  if (form.disciplines.length === 0) errors.disciplines = "Choisis au moins une discipline.";
+  if (form.federations.length === 0) errors.federations = "Choisis au moins une fédération.";
+  else if (form.disciplines.length === 0) errors.disciplines = "Choisis au moins une discipline.";
   for (const discipline of form.disciplines) {
     const record = form.records[discipline] ?? EMPTY_RECORD;
     if (toInt(record.wins) > toInt(record.fights)) {
@@ -126,6 +132,10 @@ export function toFighterInput(form: FighterForm): FighterInput {
   };
 }
 
+/** Fédérations qui regroupent les disciplines données (la fédération n'est pas stockée : elle se déduit des disciplines). */
+export const federationsOf = (disciplines: Discipline[]) =>
+  Object.keys(FEDERATION_DISCIPLINES).filter((f) => disciplines.some((d) => FEDERATION_DISCIPLINES[f].includes(disciplineLabel(d))));
+
 /** Pré-remplit le formulaire avec la fiche existante d'un combattant (modification). */
 export function formFromFighter(f: FighterDetails): FighterForm {
   return {
@@ -137,6 +147,7 @@ export function formFromFighter(f: FighterDetails): FighterForm {
     weights: [...f.weightClassesKg],
     height: f.heightCm === null ? "" : String(f.heightCm),
     boxingYears: f.boxingYears === null ? "" : String(f.boxingYears),
+    federations: federationsOf(f.records.map((r) => r.discipline)),
     disciplines: f.records.map((r) => r.discipline),
     records: Object.fromEntries(
       f.records.map((r) => [

@@ -12,6 +12,7 @@ import SelectField from "../../components/molecules/form/SelectField";
 import TextField from "../../components/molecules/form/TextField";
 import StepIndicator from "../../components/molecules/StepIndicator";
 import { ApiError } from "../../lib/api";
+import { FEDERATION_DISCIPLINES, FEDERATIONS, disciplinesOf } from "../onboarding/club/clubForm";
 import { DISCIPLINES, SEXES, disciplineLabel } from "../../lib/fighters";
 import type { Discipline, FighterInput, Sex } from "../../lib/fighters";
 import ClubShell from "../search/ClubShell";
@@ -51,7 +52,6 @@ const COPY = {
   },
 } as const;
 
-const DISCIPLINE_OPTIONS = DISCIPLINES.map((d) => d.label);
 
 function submitErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -117,6 +117,13 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
     }
   };
 
+  const toggleFederations = (federations: string[]) => {
+    // Une discipline disparaît quand plus aucune fédération choisie ne la regroupe.
+    const allowed = disciplinesOf(federations);
+    const disciplines = form.disciplines.filter((d) => allowed.includes(disciplineLabel(d)));
+    update({ federations, disciplines, records: Object.fromEntries(disciplines.map((d) => [d, form.records[d] ?? EMPTY_RECORD])) });
+  };
+
   const toggleDisciplines = (labels: string[]) => {
     const disciplines = DISCIPLINES.filter((d) => labels.includes(d.label)).map((d) => d.value);
     const records = Object.fromEntries(disciplines.map((d) => [d, form.records[d] ?? EMPTY_RECORD]));
@@ -164,13 +171,24 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
     <>
       <ChipGroup
         className="col-span-2"
-        label="Disciplines pratiquées"
-        hint="(plusieurs choix)"
-        options={DISCIPLINE_OPTIONS}
-        value={form.disciplines.map(disciplineLabel)}
-        error={errors.disciplines}
-        onChange={toggleDisciplines}
+        label="Fédération"
+        hint="(plusieurs choix possibles)"
+        options={FEDERATIONS}
+        value={form.federations}
+        error={errors.federations}
+        onChange={toggleFederations}
       />
+      {form.federations.length > 0 && (
+        <ChipGroup
+          className="col-span-2"
+          label="Disciplines pratiquées"
+          hint={`(${form.federations.map((f) => `${f} : ${FEDERATION_DISCIPLINES[f].join(", ")}`).join(" · ")})`}
+          options={disciplinesOf(form.federations)}
+          value={form.disciplines.map(disciplineLabel)}
+          error={errors.disciplines}
+          onChange={toggleDisciplines}
+        />
+      )}
       {form.disciplines.map((discipline: Discipline) => {
         const record = form.records[discipline] ?? EMPTY_RECORD;
         return (
