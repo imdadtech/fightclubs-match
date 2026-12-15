@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import RadialMenu from "../RadialMenu";
 import Pill from "../../atoms/Pill";
 import {
-  categoryLabel,
-  categoryTone,
   formatFights,
   formatKg,
   fullName,
@@ -16,7 +14,7 @@ const headers = [
   "N°",
   "Nom",
   "Prénom",
-  "Catégorie",
+  "Sexe",
   "Poids",
   "Combats",
   "Origine",
@@ -108,9 +106,6 @@ function BoxerList({ boxers, opposeTo, onEdit, onRemove }: BoxerListProps) {
               <strong>{b.lastName}</strong>
               <span>{b.firstName}</span>
               <span className="flex flex-col items-start gap-1">
-                <Pill tone={categoryTone(b.ageCategory)}>
-                  {categoryLabel(b.ageCategory)}
-                </Pill>
                 {sex(b)}
               </span>
               <span className="font-semibold">{formatKg(b.weightKg)}</span>
@@ -144,9 +139,6 @@ function BoxerList({ boxers, opposeTo, onEdit, onRemove }: BoxerListProps) {
                 {fullName(b)}
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <Pill tone={categoryTone(b.ageCategory)}>
-                  {categoryLabel(b.ageCategory)}
-                </Pill>
                 {sex(b)}
               </div>
             </div>

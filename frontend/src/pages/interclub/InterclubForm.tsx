@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import Button from "../../components/atoms/Buttons";
 import Chip from "../../components/atoms/Chip";
 import BackLink from "../../components/molecules/interclub/InterclubBack";
+import ChoiceGroup from "../../components/molecules/interclub/ChoiceGroup";
 import TextField from "../../components/molecules/form/TextField";
 import FormCard from "../../components/molecules/interclub/FormCard";
 import ScreenTitle from "../../components/molecules/interclub/ScreenTitle";
@@ -44,6 +45,7 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
   const [date, setDate] = useState(interclub?.date ?? "");
   const [guests, setGuests] = useState<Guest[]>([]);
   const [weightGap, setWeightGap] = useState(interclub ? String(interclub.maxWeightGapKg).replace(".", ",") : "3");
+  const [ageGap, setAgeGap] = useState(String(interclub?.maxAgeCategoryGap ?? 0));
   const [clubs, setClubs] = useState<GuestClub[]>([]);
   const [manual, setManual] = useState(false);
   const [manualName, setManualName] = useState("");
@@ -99,6 +101,7 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
         name: name.trim(),
         date,
         maxWeightGapKg,
+        maxAgeCategoryGap: Number(ageGap),
         guests: guests.map((g) =>
           g.clubId ? { clubId: g.clubId } : { name: g.name },
         ),
@@ -269,6 +272,18 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
               error={errors.weight}
             />
           </div>
+
+          <ChoiceGroup
+            label="Écart d'âge toléré"
+            hint="entre deux boxeurs d'un mariage"
+            options={[
+              { value: "0", label: "Même tranche d'âge" },
+              { value: "1", label: "± 1 tranche" },
+              { value: "2", label: "± 2 tranches" },
+            ]}
+            value={ageGap}
+            onChange={setAgeGap}
+          />
 
           {failed && (
             <StateMessage alert>

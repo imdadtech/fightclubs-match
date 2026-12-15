@@ -1,7 +1,7 @@
 import Pill from "../../atoms/Pill";
 import ExperienceAlert from "./ExperienceAlert";
 import Verdict from "./Verdict";
-import { formatFights, formatGap, formatKg, fullName, shortClubName, categoryLabel, sexLabel } from "../../../lib/interclub";
+import { formatFights, formatGap, formatKg, fullName, shortClubName, sexLabel } from "../../../lib/interclub";
 import type { Candidate, CandidateStatus } from "../../../lib/interclub";
 
 const columns = "grid-cols-[40px_1.4fr_80px_90px_190px_190px]";
@@ -70,7 +70,7 @@ function CandidateList({ candidates, selectedId, onSelect }: CandidateListProps)
               <strong>{c.boxer.firstName}</strong> {c.boxer.lastName}
               <br />
               <span className="text-[12px] text-ink-muted">
-                {sexLabel(c.boxer.sex)} · {categoryLabel(c.boxer.ageCategory)} · {shortClubName(c.boxer.clubName)}
+                {sexLabel(c.boxer.sex)} · {shortClubName(c.boxer.clubName)}
               </span>
             </span>
             <span className="font-semibold">{formatKg(c.boxer.weightKg)}</span>

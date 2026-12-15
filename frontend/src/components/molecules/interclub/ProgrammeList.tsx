@@ -1,6 +1,6 @@
 import Pill from "../../atoms/Pill";
 import ExperienceAlert from "./ExperienceAlert";
-import { categoryLabel, categoryTone, formatFights, formatGap, formatKg, fullName, shortClubName } from "../../../lib/interclub";
+import { formatFights, formatGap, formatKg, fullName, shortClubName } from "../../../lib/interclub";
 import type { Boxer, Sparring } from "../../../lib/interclub";
 
 function Side({ boxer, right }: { boxer: Boxer; right?: boolean }) {
@@ -31,9 +31,6 @@ function ProgrammeList({ sparrings }: { sparrings: Sparring[] }) {
               VS
             </span>
             <Side boxer={s.boxerB} right />
-            <div className="hidden w-30 flex-none text-right min-[900px]:block">
-              <Pill tone={categoryTone(s.boxerA.ageCategory)}>{categoryLabel(s.boxerA.ageCategory)}</Pill>
-            </div>
           </div>
           {(s.compatibility.level === "out" || s.compatibility.level === "sex" || s.compatibility.experienceAlert || s.coachChoice) && (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-11.5 min-[900px]:pl-15.5">
