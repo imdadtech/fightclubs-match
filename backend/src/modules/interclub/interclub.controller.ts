@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
 import type { Fighter, FighterRecord, Interclub, InterclubBoxer, InterclubClub, Sparring } from "../../generated/prisma/client.js";
-import { categoryFromBirthDate, compare, proposePairs } from "./interclub.matching.js";
+import { ageCategoriesWithin, ageCompatible, categoryFromAge, categoryFromBirthDate, compare, proposePairs } from "./interclub.matching.js";
 import type { MatchBoxer, Thresholds } from "./interclub.matching.js";
 import {
   createBoxerSchema,
@@ -26,8 +26,9 @@ interface ParticipantSource {
 const withParticipant = { participant: true } as const;
 const validation = (res: Response, error: z.ZodError) => res.status(400).json({ error: "validation", issues: z.flattenError(error) });
 
-const thresholds = (i: Pick<Interclub, "maxWeightGapKg">): Thresholds => ({
+const thresholds = (i: Pick<Interclub, "maxWeightGapKg" | "maxAgeCategoryGap">): Thresholds => ({
   maxWeightGapKg: i.maxWeightGapKg,
+  maxAgeCategoryGap: i.maxAgeCategoryGap,
 });
 
 const toMatch = (b: Boxer): MatchBoxer => ({
@@ -59,6 +60,7 @@ const interclubDto = (i: Interclub, participants: (InterclubClub & { _count: { b
   name: i.name,
   date: i.date.toISOString().slice(0, 10),
   maxWeightGapKg: i.maxWeightGapKg,
+  maxAgeCategoryGap: i.maxAgeCategoryGap,
   clubs: [...participants]
     .sort((a, b) => a.position - b.position)
     .map((p) => ({ id: p.id, clubId: p.clubId, name: p.name, boxerCount: p._count.boxers })),
@@ -255,11 +257,11 @@ export async function addBoxer(req: Request, res: Response) {
   if (!interclub) return res.status(404).json({ error: "interclub_not_found" });
   const parsed = createBoxerSchema.safeParse(req.body);
   if (!parsed.success) return validation(res, parsed.error);
-  const { participantId, note, ...data } = parsed.data;
+  const { participantId, note, age, ...data } = parsed.data;
   const participant = await prisma.interclubClub.findFirst({ where: { id: participantId, interclubId: interclub.id } });
   if (!participant) return res.status(404).json({ error: "club_not_found" });
   const boxer = await prisma.interclubBoxer.create({
-    data: { ...data, note: note || null, interclubId: interclub.id, participantId },
+    data: { ...data, ageCategory: categoryFromAge(age), note: note || null, interclubId: interclub.id, participantId },
     include: withParticipant,
   });
   res.status(201).json(boxerDto(boxer));
@@ -339,10 +341,11 @@ const findDuel = (tx: Tx, x: string, y: string, exceptId?: string) =>
   });
 
 /**
- * Un adversaire doit venir d'un autre club et être de la même catégorie d'âge. Le sexe n'est pas bloquant ici :
+ * Un adversaire doit venir d'un autre club et d'une catégorie d'âge compatible (écart toléré de l'interclub). Le sexe n'est pas bloquant ici :
  * seules les propositions automatiques l'imposent, l'entraîneur peut choisir un mariage mixte (signalé).
  */
-const canFace = (subject: Boxer, opponent: Boxer) => opponent.participantId !== subject.participantId && opponent.ageCategory === subject.ageCategory;
+const canFace = (interclub: Interclub, subject: Boxer, opponent: Boxer) =>
+  opponent.participantId !== subject.participantId && ageCompatible(subject.ageCategory, opponent.ageCategory, interclub.maxAgeCategoryGap);
 
 /**
  * Crée un sparring choisi par l'entraîneur (même hors seuils). Un boxeur peut avoir plusieurs adversaires ;
@@ -362,7 +365,7 @@ export async function createSparring(req: Request, res: Response) {
     const subject = boxers.find((b) => b.id === boxerAId);
     const opponent = boxers.find((b) => b.id === boxerBId);
     if (!subject || !opponent) return void (error = "boxer_not_found");
-    if (!canFace(subject, opponent)) return void (error = "opponent_not_allowed");
+    if (!canFace(interclub, subject, opponent)) return void (error = "opponent_not_allowed");
     if (await findDuel(tx, subject.id, opponent.id)) return void (error = "sparring_exists");
     await tx.sparring.create({ data: { interclubId: interclub.id, boxerAId: subject.id, boxerBId: opponent.id, coachChoice: true } });
   });
@@ -388,7 +391,7 @@ export async function updateSparring(req: Request, res: Response) {
         include: withParticipant,
       });
       if (!opponent || opponent.id === sparring.boxerAId) return void (error = "opponent_not_found");
-      if (!canFace(sparring.boxerA, opponent)) return void (error = "opponent_not_allowed");
+      if (!canFace(interclub, sparring.boxerA, opponent)) return void (error = "opponent_not_allowed");
       // L'adversaire garde ses autres sparrings ; on refuse seulement un duel qui existe déjà.
       if (await findDuel(tx, sparring.boxerAId, opponent.id, sparring.id)) return void (error = "sparring_exists");
       await tx.sparring.update({ where: { id: sparring.id }, data: { boxerBId: opponent.id, coachChoice: true } });
@@ -402,7 +405,7 @@ export async function updateSparring(req: Request, res: Response) {
 }
 
 /**
- * Adversaires possibles pour `subject` : autres clubs, même catégorie d'âge (ceux du même sexe d'abord). `CURRENT` : l'adversaire du sparring
+ * Adversaires possibles pour `subject` : autres clubs, catégorie d'âge compatible (ceux du même sexe d'abord). `CURRENT` : l'adversaire du sparring
  * modifié ; `PAIRED` : déjà opposé à `subject` dans un autre sparring (non sélectionnable) ; `BUSY` : déjà dans
  * d'autres sparrings, il peut quand même en faire un de plus.
  */
@@ -410,7 +413,7 @@ async function candidatesFor(interclub: Interclub, subject: Boxer, current?: Spa
   const [sparrings, boxers] = await Promise.all([
     prisma.sparring.findMany({ where: { interclubId: interclub.id }, select: { id: true, boxerAId: true, boxerBId: true } }),
     prisma.interclubBoxer.findMany({
-      where: { interclubId: interclub.id, id: { not: subject.id }, participantId: { not: subject.participantId }, ageCategory: subject.ageCategory },
+      where: { interclubId: interclub.id, id: { not: subject.id }, participantId: { not: subject.participantId }, ageCategory: { in: ageCategoriesWithin(subject.ageCategory, interclub.maxAgeCategoryGap) } },
       include: withParticipant,
     }),
   ]);

@@ -2,6 +2,8 @@ import type { AgeCategory, Sex } from "../../generated/prisma/enums.js";
 
 export interface Thresholds {
   maxWeightGapKg: number;
+  /** Écart toléré entre catégories d'âge voisines (0 = même catégorie). */
+  maxAgeCategoryGap: number;
 }
 
 export interface MatchBoxer {
@@ -32,6 +34,17 @@ const EXPERIENCED_MIN_FIGHTS = 15;
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
+const AGE_ORDER: AgeCategory[] = ["POUSSIN", "BENJAMIN", "MINIME", "CADET", "JUNIOR", "SENIOR"];
+
+/** Catégories d'âge dont l'écart avec `category` ne dépasse pas `gap` (elle-même comprise). */
+export function ageCategoriesWithin(category: AgeCategory, gap: number): AgeCategory[] {
+  const i = AGE_ORDER.indexOf(category);
+  return AGE_ORDER.filter((_, j) => Math.abs(i - j) <= gap);
+}
+
+/** Les deux catégories d'âge sont-elles assez proches pour un mariage ? */
+export const ageCompatible = (a: AgeCategory, b: AgeCategory, gap: number) => ageCategoriesWithin(a, gap).includes(b);
+
 /** Même sexe, exigé pour une proposition automatique ; un sexe non renseigné ne permet pas de le garantir. */
 const sameSex = (a: { sex: Sex | null }, b: { sex: Sex | null }) => a.sex !== null && a.sex === b.sex;
 
@@ -53,8 +66,8 @@ export function compare(a: MatchBoxer, b: MatchBoxer, t: Thresholds): Gap {
 
 /**
  * Catégorie d'âge d'un combattant FightClubs : Poussin(e) < 11 ans, Benjamin(e) 11-12, Minime 13-14, Cadet(te) 15-16,
- * Junior 17, Senior 18 et plus. Tranches provisoires (à confirmer avec la fédération) : l'entraîneur peut corriger
- * la catégorie d'un boxeur dans l'interclub.
+ * Junior 17, Senior 18 et plus. Tranches provisoires (à confirmer avec la fédération) : la catégorie n'est jamais affichée : elle sert
+ * uniquement au mariage.
  */
 export function categoryFromBirthDate(birthDate: Date, now = new Date()): AgeCategory {
   let age = now.getUTCFullYear() - birthDate.getUTCFullYear();
@@ -62,6 +75,11 @@ export function categoryFromBirthDate(birthDate: Date, now = new Date()): AgeCat
     now.getUTCMonth() < birthDate.getUTCMonth() ||
     (now.getUTCMonth() === birthDate.getUTCMonth() && now.getUTCDate() < birthDate.getUTCDate());
   if (before) age -= 1;
+  return categoryFromAge(age);
+}
+
+/** Catégorie d'âge pour un âge en années (boxeur saisi à la main). */
+export function categoryFromAge(age: number): AgeCategory {
   if (age >= 18) return "SENIOR";
   if (age >= 17) return "JUNIOR";
   if (age >= 15) return "CADET";
@@ -71,7 +89,7 @@ export function categoryFromBirthDate(birthDate: Date, now = new Date()): AgeCat
 }
 
 /**
- * Propose des paires entre clubs différents, de même sexe, de même catégorie d'âge et dans l'écart de poids maximum. Glouton : les paires aux
+ * Propose des paires entre clubs différents, de même sexe, de catégories d'âge compatibles (même catégorie, ou voisines selon l'écart toléré) et dans l'écart de poids maximum. Glouton : les paires aux
  * écarts (poids et combats) les plus faibles d'abord ; un boxeur n'est dans qu'une paire proposée (l'entraîneur peut ensuite
  * lui ajouter d'autres adversaires). Retourne `[sujet, adversaire]`, le sujet
  * étant le boxeur du club le plus en amont.
@@ -82,7 +100,7 @@ export function proposePairs(boxers: MatchBoxer[], t: Thresholds): [MatchBoxer, 
     for (let j = i + 1; j < boxers.length; j++) {
       const x = boxers[i];
       const y = boxers[j];
-      if (x.participantId === y.participantId || x.ageCategory !== y.ageCategory) continue;
+      if (x.participantId === y.participantId || !ageCompatible(x.ageCategory, y.ageCategory, t.maxAgeCategoryGap)) continue;
       const gap = compare(x, y, t);
       if (gap.level === "out" || gap.level === "sex") continue;
       const [a, b] = x.clubPosition <= y.clubPosition ? [x, y] : [y, x];

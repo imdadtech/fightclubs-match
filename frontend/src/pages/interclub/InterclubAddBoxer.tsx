@@ -8,8 +8,7 @@ import ChoiceGroup from "../../components/molecules/interclub/ChoiceGroup";
 import FormCard from "../../components/molecules/interclub/FormCard";
 import ScreenTitle from "../../components/molecules/interclub/ScreenTitle";
 import StateMessage from "../../components/molecules/StateMessage";
-import { AGE_CATEGORIES, addBoxer, shortClubName } from "../../lib/interclub";
-import type { AgeCategory } from "../../lib/interclub";
+import { addBoxer, shortClubName } from "../../lib/interclub";
 import { SEXES } from "../../lib/fighters";
 import type { Sex } from "../../lib/fighters";
 import InterclubScreen from "./InterclubScreen";
@@ -29,7 +28,7 @@ function InterclubAddBoxer() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [sex, setSex] = useState<Sex | null>(null);
-  const [category, setCategory] = useState<AgeCategory | null>(null);
+  const [age, setAge] = useState("");
   const [weight, setWeight] = useState("");
   const [fights, setFights] = useState("");
   const [note, setNote] = useState("");
@@ -45,16 +44,17 @@ function InterclubAddBoxer() {
     event.preventDefault();
     const weightKg = Number(weight.trim().replace(",", "."));
     const fightCount = Number(fights.trim());
+    const ageYears = Number(age.trim());
     const next: Record<string, string> = {};
     if (!firstName.trim()) next.firstName = "Indique le prénom.";
     if (!lastName.trim()) next.lastName = "Indique le nom.";
     if (!sex) next.sex = "Choisis le sexe du boxeur.";
-    if (!category) next.category = "Choisis une catégorie d'âge.";
+    if (!age.trim() || !Number.isInteger(ageYears) || ageYears < 4 || ageYears > 60) next.age = "Indique un âge en années (ex. 16).";
     if (!weight.trim() || !Number.isFinite(weightKg) || weightKg <= 0 || weightKg > 200) next.weight = "Indique un poids en kg (ex. 71 ou 63,5).";
     if (!fights.trim() || !Number.isInteger(fightCount) || fightCount < 0) next.fights = "Indique un nombre de confrontations (0 ou plus).";
     setErrors(next);
     setFailed(false);
-    if (Object.keys(next).length > 0 || !sex || !category) return;
+    if (Object.keys(next).length > 0 || !sex) return;
 
     setSubmitting(true);
     try {
@@ -63,7 +63,7 @@ function InterclubAddBoxer() {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
         sex,
-        ageCategory: category,
+        age: ageYears,
         weightKg,
         fights: fightCount,
         note: note.trim() || undefined,
@@ -116,8 +116,8 @@ function InterclubAddBoxer() {
           <TextField className="flex-1" label="Nom" value={lastName} onChange={(e) => setLastName(e.target.value)} error={errors.lastName} autoComplete="off" />
         </div>
         <ChoiceGroup label="Sexe" options={SEXES} value={sex} onChange={setSex} error={errors.sex} />
-        <ChoiceGroup label="Catégorie d'âge" options={AGE_CATEGORIES} value={category} onChange={setCategory} error={errors.category} />
-        <div className="flex gap-2.5 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
+        <div className="flex gap-2.5 min-[900px]:grid min-[900px]:grid-cols-3 min-[900px]:gap-4">
+          <TextField className="flex-1" label="Âge (ans)" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value)} error={errors.age} />
           <TextField className="flex-1" label="Poids (kg)" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} error={errors.weight} />
           <TextField className="flex-1" label="Nombre de confrontations" inputMode="numeric" value={fights} onChange={(e) => setFights(e.target.value)} error={errors.fights} />
         </div>

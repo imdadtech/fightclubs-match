@@ -7,9 +7,9 @@ La plateforme propose, **l'entraîneur décide** : le niveau technique n'est pas
 ## 1. Qui peut être marié
 
 - Deux boxeurs de **clubs différents**.
-- De la **même catégorie d'âge**.
+- De la **même catégorie d'âge**, ou d'une catégorie voisine si l'écart d'âge toléré de l'interclub le permet (0 par défaut ; 1 = Cadet peut affronter Junior ou Minime ; 2 = deux catégories d'écart). Il se règle à la création et à la modification de l'interclub, sans afficher les catégories.
 
-Ces deux conditions sont obligatoires, y compris pour un mariage choisi à la main.
+Ces deux conditions sont obligatoires, y compris pour un mariage choisi à la main (hors écart toléré).
 
 Une **proposition automatique** exige en plus que les deux boxeurs soient de **même sexe**. L'entraîneur peut choisir à la main un mariage mixte : il est signalé « Sexe à vérifier ».
 
@@ -22,7 +22,7 @@ Une **proposition automatique** exige en plus que les deux boxeurs soient de **m
 | Junior | 17 ans |
 | Senior | 18 ans et plus |
 
-Ces tranches sont provisoires (à confirmer avec la fédération). L'entraîneur peut corriger la catégorie d'un boxeur dans l'interclub.
+Ces tranches sont provisoires (à confirmer avec la fédération). La catégorie n'est **jamais affichée** : elle est déduite de la date de naissance (combattant FightClubs) ou de l'âge saisi à l'ajout (boxeur saisi à la main), et sert uniquement au mariage.
 
 Le sexe est choisi à l'ajout d'un boxeur ; il vient de la fiche pour un combattant FightClubs. Un boxeur saisi avant l'ajout de ce champ ne reçoit **aucune proposition automatique** tant que son sexe n'est pas renseigné. Tout mariage entre sexes différents ou inconnus est signalé « Sexe à vérifier », dans les propositions comme dans le programme.
 

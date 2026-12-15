@@ -2,20 +2,6 @@ import { api } from "./api";
 import { SEXES } from "./fighters";
 import type { Sex } from "./fighters";
 
-export type AgeCategory = "POUSSIN" | "BENJAMIN" | "MINIME" | "CADET" | "JUNIOR" | "SENIOR";
-export const AGE_CATEGORIES: { value: AgeCategory; label: string }[] = [
-  { value: "POUSSIN", label: "Poussin(e)" },
-  { value: "BENJAMIN", label: "Benjamin(e)" },
-  { value: "MINIME", label: "Minime" },
-  { value: "CADET", label: "Cadet(te)" },
-  { value: "JUNIOR", label: "Junior" },
-  { value: "SENIOR", label: "Senior" },
-];
-export const categoryLabel = (c: AgeCategory) => AGE_CATEGORIES.find((x) => x.value === c)?.label ?? c;
-
-/** Teinte de la pastille de catégorie : Poussin(e), Benjamin(e), Minime et Cadet(te) en ruban jaune, Junior en bleu, Senior en rouge. */
-export const categoryTone = (c: AgeCategory) => (c === "JUNIOR" ? ("blue" as const) : c === "SENIOR" ? ("red" as const) : ("tape" as const));
-
 export type Compatibility = "very" | "check" | "out" | "sex";
 
 export interface Gap {
@@ -39,6 +25,8 @@ export interface InterclubSummary {
   name: string;
   date: string;
   maxWeightGapKg: number;
+  /** Écart toléré entre catégories d'âge voisines (0 = même tranche d'âge), jamais nommées à l'écran. */
+  maxAgeCategoryGap: number;
   clubs: InterclubClub[];
   sparringCount: number;
 }
@@ -49,7 +37,6 @@ export interface Boxer {
   lastName: string;
   /** Nul pour un boxeur saisi avant ce champ : à renseigner pour qu'il soit proposé. */
   sex: Sex | null;
-  ageCategory: AgeCategory;
   weightKg: number;
   fights: number;
   note: string | null;
@@ -106,6 +93,7 @@ export interface InterclubInput {
   name: string;
   date: string;
   maxWeightGapKg: number;
+  maxAgeCategoryGap: number;
   guests: GuestInput[];
 }
 
@@ -117,7 +105,8 @@ export interface BoxerInput {
   firstName: string;
   lastName: string;
   sex: Sex;
-  ageCategory: AgeCategory;
+  /** Âge en années : sert au mariage (même catégorie d'âge), jamais affiché. */
+  age: number;
   weightKg: number;
   fights: number;
   note?: string;
@@ -130,7 +119,7 @@ export const getInterclub = (id: string) => api<InterclubDetail>(`/interclubs/${
 export const updateInterclub = (id: string, changes: InterclubChanges) => api<void>(`/interclubs/${id}`, { method: "PATCH", body: changes });
 export const deleteInterclub = (id: string) => api<void>(`/interclubs/${id}`, { method: "DELETE" });
 export const addBoxer = (id: string, input: BoxerInput) => api<Boxer>(`/interclubs/${id}/boxers`, { method: "POST", body: input });
-export const updateBoxer = (id: string, boxerId: string, changes: { weightKg: number; ageCategory: AgeCategory; sex?: Sex }) =>
+export const updateBoxer = (id: string, boxerId: string, changes: { weightKg: number; sex?: Sex }) =>
   api<Boxer>(`/interclubs/${id}/boxers/${boxerId}`, { method: "PATCH", body: changes });
 export const deleteBoxer = (id: string, boxerId: string) => api<void>(`/interclubs/${id}/boxers/${boxerId}`, { method: "DELETE" });
 export const getSparrings = (id: string) => api<SparringList>(`/interclubs/${id}/sparrings`);

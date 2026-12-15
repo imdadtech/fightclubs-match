@@ -8,7 +8,6 @@ import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
 import { ApiError } from "../../lib/api";
 import {
-  categoryLabel,
   createSparring,
   formatFights,
   formatKg,
@@ -107,7 +106,7 @@ function InterclubModify() {
         <div>
           <div className="font-display text-[20px] font-extrabold">{fullName(subject)}</div>
           <div className="text-[14px] text-ink-muted">
-            {shortClubName(subject.clubName)} · {sexLabel(subject.sex)} · {categoryLabel(subject.ageCategory)} · {formatKg(subject.weightKg)} · {formatFights(subject.fights)}
+            {shortClubName(subject.clubName)} · {sexLabel(subject.sex)} · {formatKg(subject.weightKg)} · {formatFights(subject.fights)}
           </div>
         </div>
       </div>

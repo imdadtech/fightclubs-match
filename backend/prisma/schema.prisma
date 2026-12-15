@@ -281,6 +281,8 @@ model Interclub {
   date           DateTime         @db.Date
   // Écart de poids maximum : au-delà, l'appariement est « hors seuils » (autorisé, avec avertissement).
   maxWeightGapKg Float
+  // Écart toléré entre catégories d'âge voisines (1 = Cadet peut affronter Junior) ; 0 = même catégorie.
+  maxAgeCategoryGap Int @default(0)
   participants   InterclubClub[]
   boxers         InterclubBoxer[]
   sparrings      Sparring[]
