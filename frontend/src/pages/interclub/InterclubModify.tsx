@@ -112,7 +112,7 @@ function InterclubModify() {
       </div>
 
       {candidates.length === 0 ? (
-        <StateMessage>Aucun adversaire possible : il faut un boxeur d'un autre club, de la même catégorie d'âge.</StateMessage>
+        <StateMessage>Aucun adversaire possible : il faut un boxeur d'un autre club, d'un âge proche.</StateMessage>
       ) : (
         <CandidateList candidates={candidates} selectedId={selected} onSelect={setPicked} />
       )}

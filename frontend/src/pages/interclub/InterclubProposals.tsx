@@ -72,7 +72,7 @@ function InterclubProposals() {
           title="Propositions"
           desktopTitle="Propositions de sparring"
           subtitle="Même sexe, même âge, poids proches."
-          desktopSubtitle="Entre les clubs de l'interclub · même sexe, même catégorie d'âge et poids proches."
+          desktopSubtitle="Entre les clubs de l'interclub · même sexe, âge et poids proches."
         />
         <div className="hidden flex-none min-[900px]:block">
           <ButtonLink to={programmeTo} size="lg" className="px-8 whitespace-nowrap">
@@ -87,7 +87,7 @@ function InterclubProposals() {
 
       {list && list.sparrings.length === 0 && (
         <StateMessage>
-          Aucune proposition : il faut au moins deux boxeurs de clubs différents, de même sexe, de même catégorie d'âge et dans l'écart de poids maximum.
+          Aucune proposition : il faut au moins deux boxeurs de clubs différents, de même sexe, d'âge proche et dans l'écart de poids maximum.
           Ajoute des boxeurs ou élargis le mariage pour obtenir des propositions.
         </StateMessage>
       )}
