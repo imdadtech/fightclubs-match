@@ -77,6 +77,7 @@ function TextField({ label, className = "", type, onChange, error, ...props }: T
               : onChange
           }
           {...a11y}
+          {...(type === "date" && { "data-empty": !props.value })}
           {...(type === "tel" && { pattern: "\\+?[\\d\\s.\\-()]{6,20}", maxLength: 20 })}
           {...props}
         />

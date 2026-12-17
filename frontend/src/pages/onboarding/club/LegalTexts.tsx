@@ -107,8 +107,9 @@ export function PrivacyText() {
       </Section>
       <Section title="7. Hébergement et sécurité">
         <p className="m-0">
-          Données hébergées chez [hébergeur, pays]. Dernière mise à jour :
-          11/2026.
+          Données hébergées chez Amazon Web Services (AWS), dans la région
+          Europe (Francfort, Allemagne), c'est-à-dire au sein de l'Union
+          européenne. Dernière mise à jour : 11/2026.
         </p>
       </Section>
     </>

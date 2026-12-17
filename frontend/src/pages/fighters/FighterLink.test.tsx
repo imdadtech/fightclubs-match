@@ -33,8 +33,9 @@ const click = (user: ReturnType<typeof userEvent.setup>, name: string) => user.c
 async function fillIdentity(user: ReturnType<typeof userEvent.setup>) {
   await user.type(await screen.findByLabelText("Prénom"), "Yanis");
   await user.type(screen.getByLabelText("Nom"), "Mansouri");
-  const birth = screen.getByLabelText("Date de naissance");
-  await user.type(birth, "2002-03-14");
+  await user.selectOptions(screen.getByLabelText("Date de naissance : jour"), "14");
+  await user.selectOptions(screen.getByLabelText("Date de naissance : mois"), "mars");
+  await user.selectOptions(screen.getByLabelText("Date de naissance : année"), "2002");
   await user.type(screen.getByLabelText(/Poids \(kg\)/), "71{Enter}");
   await user.type(screen.getByLabelText(/Poids \(kg\)/), "75{Enter}");
   await user.type(screen.getByLabelText("Taille (cm)"), "178");

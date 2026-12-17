@@ -1,5 +1,6 @@
 import { useFormik } from "formik";
 import { useCallback, useState } from "react";
+import type { CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppLogo from "../../../components/atoms/AppLogo";
 import Button from "../../../components/atoms/Buttons";
@@ -15,6 +16,7 @@ import { initialClubForm } from "./clubForm";
 import type { ClubForm } from "./clubForm";
 import { STEP_FIELDS, STEP_SCHEMAS } from "./clubSchemas";
 import { signupClub } from "./signupClub";
+import { useKeyboardInset } from "../../../hooks/useKeyboardInset";
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
@@ -157,6 +159,7 @@ function ClubOnboarding() {
     else goToStep(step + 1);
   };
   const isFirst = step === 1;
+  const keyboardInset = useKeyboardInset();
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-ink min-[900px]:grid min-[900px]:grid-cols-[480px_1fr]">
@@ -195,7 +198,10 @@ function ClubOnboarding() {
 
       <div className="flex flex-1 flex-col min-[900px]:justify-center min-[900px]:py-12 min-[900px]:pr-16">
         <div className="flex flex-1 flex-col min-[900px]:flex-none min-[900px]:gap-6 min-[900px]:rounded-3xl min-[900px]:border-2 min-[900px]:border-ink min-[900px]:bg-surface-raised min-[900px]:p-8 min-[900px]:shadow-[6px_6px_0_0_var(--color-ink)]">
-          <div className="flex-1 px-4 pt-3.5 min-[900px]:flex-none min-[900px]:p-0">
+          <div
+            className="flex-1 px-4 pt-3.5 pb-[calc(2rem+var(--keyboard-inset,0px))] min-[900px]:flex-none min-[900px]:p-0"
+            style={{ "--keyboard-inset": `${keyboardInset}px` } as CSSProperties}
+          >
             <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] content-start gap-x-2.5 gap-y-3.5 min-[900px]:gap-4">
               <Component
                 form={form}
