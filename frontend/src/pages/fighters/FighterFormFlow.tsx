@@ -8,6 +8,7 @@ import BackLink from "../../components/molecules/BackLink";
 import ChipGroup from "../../components/molecules/form/ChipGroup";
 import ConsentCheckbox from "../../components/molecules/form/ConsentCheckbox";
 import RecordCard from "../../components/molecules/form/RecordCard";
+import BirthDateField from "../../components/molecules/form/BirthDateField";
 import SelectField from "../../components/molecules/form/SelectField";
 import TextField from "../../components/molecules/form/TextField";
 import StepIndicator from "../../components/molecules/StepIndicator";
@@ -134,7 +135,7 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
     <>
       <TextField label="Prénom" type="text" autoComplete="off" value={form.firstName} error={errors.firstName} onChange={(e) => update({ firstName: e.target.value })} />
       <TextField label="Nom" type="text" autoComplete="off" value={form.lastName} error={errors.lastName} onChange={(e) => update({ lastName: e.target.value })} />
-      <TextField label="Date de naissance" type="date" {...birthDateBounds()} value={form.birthDate} error={errors.birthDate} onChange={(e) => update({ birthDate: e.target.value })} />
+      <BirthDateField className="col-span-2 min-[900px]:col-span-1" label="Date de naissance" {...birthDateBounds()} value={form.birthDate} error={errors.birthDate} onChange={(birthDate) => update({ birthDate })} />
       <SelectField label="Sexe" value={form.sex} onChange={(e) => update({ sex: e.target.value as Sex })}>
         {SEXES.map((s) => (
           <option key={s.value} value={s.value}>
