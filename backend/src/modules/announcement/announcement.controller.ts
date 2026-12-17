@@ -79,6 +79,30 @@ function mailAnnouncement(clubId: string, a: { id: string; weightClassKg: number
   });
 }
 
+/** E-mail « nouvelle réponse » envoyé aux comptes du club qui a publié l'annonce. */
+function mailResponse(
+  a: { id: string; clubId: string; fightDate: Date; place: string },
+  fighter: { firstName: string; lastName: string; weightClassesKg: number[] },
+  responderClub: string,
+) {
+  const origin = process.env.FRONTEND_URL ?? "http://localhost:5173";
+  const name = `${fighter.firstName} ${fighter.lastName.charAt(0)}.`;
+  return mailClub(a.clubId, {
+    subject: `Nouvelle réponse à votre annonce : ${name}`,
+    title: "Un club vous propose un combat",
+    intro: `${responderClub} répond à votre annonce en vous proposant un combattant. Consultez sa fiche, puis acceptez ou déclinez.`,
+    details: [
+      `Combattant proposé : ${name} (${fighter.weightClassesKg.map((kg) => `−${String(kg).replace(".", ",")} kg`).join(" / ")})`,
+      `Club : ${responderClub}`,
+      `Date du combat : ${a.fightDate.toLocaleDateString("fr-FR", { timeZone: "UTC" })}`,
+      `Lieu : ${a.place}`,
+    ],
+    action: "Voir la réponse",
+    url: `${origin}/annonces/${a.id}`,
+    footer: "Vous recevez cet e-mail parce qu'un club a répondu à votre annonce sur FightClubs.",
+  });
+}
+
 /** Prévient chaque club ciblé (sans attendre : l'envoi ne doit pas retarder la réponse). */
 function notifyTargets(
   clubIds: string[],
@@ -333,6 +357,8 @@ export async function respond(req: Request, res: Response) {
     await tx.opponentUnlock.createMany({ data: [{ clubId: a.clubId, fighterId: fighter.id }], skipDuplicates: true });
     return response;
   });
+  void prisma.club.findUnique({ where: { id: req.clubId }, select: { name: true } }).then((c) => mailResponse(a, fighter, c?.name ?? "Un club"))
+    .catch(() => undefined); // l'envoi ne doit jamais casser la réponse
   void notifyClub(
     a.clubId,
     { title: "Nouvelle réponse à ton annonce", body: `${fighter.firstName} ${fighter.lastName.charAt(0)}. · ${pushTitle(a, a.club.name)}` },
