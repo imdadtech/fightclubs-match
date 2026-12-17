@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ButtonLink } from "../../components/atoms/Buttons";
 import AnnouncementPills from "../../components/molecules/announcement/AnnouncementPills";
 import ResponseList from "../../components/molecules/announcement/ResponseList";
@@ -89,9 +89,6 @@ function AnnouncementDetail() {
       mobileActions={
         active ? (
           <div className="flex gap-2.5">
-            <ButtonLink to={`/annonces/${a.id}/modifier`} variant="secondary" size="lg" flat className="flex-none px-5">
-              Modifier
-            </ButtonLink>
             <ButtonLink to={`/annonces/${a.id}/cloturer`} size="lg" className="flex-1 px-8">
               Clôturer
             </ButtonLink>
@@ -100,6 +97,14 @@ function AnnouncementDetail() {
       }
     >
       <BackLink to="/annonces">Mes annonces</BackLink>
+      {active && (
+        <p className="m-0 rounded-md bg-red-tint px-4 py-3 text-[14px] leading-5 min-[900px]:text-[15px]">
+          Une annonce publiée ne se modifie pas. Pour changer la date, le lieu ou les critères, clôture-la puis publie-en une nouvelle.{" "}
+          <Link to="/guide#annonces" className="font-bold text-red-deep underline">
+            Voir le guide
+          </Link>
+        </p>
+      )}
       <div className="flex items-end justify-between gap-6">
         <div className="min-w-0">
           <AnnouncementPills announcement={a} className="mb-2 min-[900px]:mb-2.5" />
@@ -113,9 +118,6 @@ function AnnouncementDetail() {
         </div>
         {active && (
           <div className="hidden flex-none gap-3 min-[900px]:flex">
-            <ButtonLink to={`/annonces/${a.id}/modifier`} variant="secondary" size="lg" flat className="px-6 whitespace-nowrap">
-              Modifier
-            </ButtonLink>
             <ButtonLink to={`/annonces/${a.id}/cloturer`} size="lg" className="px-6 whitespace-nowrap">
               Clôturer l’annonce
             </ButtonLink>

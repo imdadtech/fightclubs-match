@@ -82,6 +82,9 @@ function AppShell({
           ))}
         </nav>
         <div className="mt-auto flex flex-col items-start gap-1">
+          <NavLink to="/guide" className={`flex min-h-11 items-center px-3.5 text-[15px] font-semibold text-ink underline hover:text-ink ${focus}`}>
+            Guide d'utilisation
+          </NavLink>
           {clubName && <div className="px-3.5 text-[13px] leading-4.5 text-ink-muted">{clubName}</div>}
           {onLogout && (
             <Button variant="ghost" size="sm" onClick={onLogout} className="px-3.5">

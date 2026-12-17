@@ -94,8 +94,6 @@ export const listAnnouncements = (status: "active" | "closed") =>
   api<{ counts: { active: number; closed: number }; items: Announcement[] }>(`/announcements?status=${status}`);
 export const getAnnouncement = (id: string) => api<AnnouncementDetail>(`/announcements/${id}`);
 export const createAnnouncement = (input: AnnouncementInput) => api<Announcement>("/announcements", { method: "POST", body: input });
-export const updateAnnouncement = (id: string, input: AnnouncementInput) =>
-  api<Announcement>(`/announcements/${id}`, { method: "PUT", body: input });
 export const closeAnnouncement = (id: string, reason: Exclude<CloseReason, "EXPIRED">) =>
   api<{ ok: true }>(`/announcements/${id}/close`, { method: "POST", body: { reason } });
 export const acceptResponse = (id: string, responseId: string) =>

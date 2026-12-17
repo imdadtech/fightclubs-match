@@ -1,8 +1,7 @@
 import { useId, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
-import BackLink from "../../components/molecules/interclub/InterclubBack";
 import SelectField from "../../components/molecules/form/SelectField";
 import PlaceField from "../../components/molecules/form/PlaceField";
 import TextField from "../../components/molecules/form/TextField";
@@ -11,13 +10,11 @@ import { useAsync } from "../../hooks/useAsync";
 import { ApiError } from "../../lib/api";
 import {
   createAnnouncement,
-  getAnnouncement,
   getReach,
   isUrgentDate,
   reachQuery,
-  updateAnnouncement,
 } from "../../lib/announcements";
-import type { Announcement, AnnouncementInput, AnnouncementKind } from "../../lib/announcements";
+import type { AnnouncementInput, AnnouncementKind } from "../../lib/announcements";
 import {
   DISCIPLINES,
   WEIGHT_CLASSES_KG,
@@ -57,27 +54,11 @@ const tomorrow = () => {
   return d.toISOString().slice(0, 10);
 };
 const toNumber = (v: string) => (v.trim() === "" ? null : Number(v));
-const toText = (n: number | null) => (n === null ? "" : String(n));
 
 /** Discipline et catégorie par défaut pour un combattant (sa discipline principale, sa première catégorie). */
 const defaultsFor = (f: Fighter) => ({ fighterId: f.id, discipline: f.discipline, weightClassKg: f.weightClassesKg[0] ?? WEIGHT_CLASSES_KG[4] });
 
-function initialState(fighters: Fighter[], existing?: Announcement): FormState {
-  if (existing) {
-    return {
-      fighterId: existing.kind === "SEEK" ? (existing.fighter?.id ?? fighters[0]?.id ?? NO_FIGHTER) : NO_FIGHTER,
-      discipline: existing.discipline,
-      weightClassKg: existing.weightClassKg,
-      fightDate: existing.fightDate,
-      place: existing.place,
-      minFights: toText(existing.minFights),
-      maxFights: toText(existing.maxFights),
-      minWins: toText(existing.minWins),
-      maxLosses: toText(existing.maxLosses),
-      purse: existing.purse ?? "",
-      message: existing.message,
-    };
-  }
+function initialState(fighters: Fighter[]): FormState {
   const first = fighters[0];
   return {
     ...(first ? defaultsFor(first) : { fighterId: NO_FIGHTER, discipline: "BOXE_ANGLAISE" as Discipline, weightClassKg: WEIGHT_CLASSES_KG[4] }),
@@ -139,19 +120,18 @@ function ReachBox({ count, desktop }: { count: number | undefined; desktop?: boo
   );
 }
 
-function Form({ existing }: { existing?: Announcement }) {
+function Form() {
   const navigate = useNavigate();
   const { fighters } = useSearch();
-  const [form, setForm] = useState<FormState>(() => initialState(fighters, existing));
+  const [form, setForm] = useState<FormState>(() => initialState(fighters));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [failed, setFailed] = useState<string>();
-  const editing = Boolean(existing);
 
   const update = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
   const fighter = fighters.find((f) => f.id === form.fighterId);
-  // Le type se déduit du combattant choisi ; en modification, il ne change pas.
-  const seek = existing ? existing.kind === "SEEK" : form.fighterId !== NO_FIGHTER;
+  // Le type se déduit du combattant choisi.
+  const seek = form.fighterId !== NO_FIGHTER;
   const kind: AnnouncementKind = seek ? "SEEK" : "OFFER";
 
   const disciplineOptions = seek && fighter ? DISCIPLINES.filter((d) => practicedDisciplines(fighter).includes(d.value)) : DISCIPLINES;
@@ -193,13 +173,8 @@ function Form({ existing }: { existing?: Announcement }) {
     };
     setSubmitting(true);
     try {
-      if (existing) {
-        await updateAnnouncement(existing.id, input);
-        navigate(`/annonces/${existing.id}`);
-      } else {
-        const created = await createAnnouncement(input);
-        navigate(`/annonces/${created.id}/publiee`, { state: { announcement: created } });
-      }
+      const created = await createAnnouncement(input);
+      navigate(`/annonces/${created.id}/publiee`, { state: { announcement: created } });
     } catch (err) {
       setFailed(
         err instanceof ApiError && err.code === "date_passed"
@@ -210,9 +185,9 @@ function Form({ existing }: { existing?: Announcement }) {
     }
   };
 
-  const title = editing ? "Modifier l'annonce" : "Nouvelle annonce";
-  const submitLabel = submitting ? "Envoi…" : editing ? "Enregistrer" : "Publier l'annonce";
-  const cancelTo = existing ? `/annonces/${existing.id}` : "/annonces";
+  const title = "Nouvelle annonce";
+  const submitLabel = submitting ? "Envoi…" : "Publier l'annonce";
+  const cancelTo = "/annonces";
   const errorText = failed && (
     <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">
       {failed}
@@ -271,8 +246,6 @@ function Form({ existing }: { existing?: Announcement }) {
             "min-[900px]:border-2 min-[900px]:border-ink min-[900px]:bg-surface-raised min-[900px]:p-7 min-[900px]:shadow-[6px_6px_0_0_var(--color-ink)]"
           }
         >
-          {/* Une annonce sans combattant ne peut pas devenir une annonce avec combattant (et inversement) en modification. */}
-          {(!existing || existing.kind === "SEEK") && (
             <div className="flex flex-col gap-1.5">
               <SelectField
                 label="Ton combattant"
@@ -282,7 +255,7 @@ function Form({ existing }: { existing?: Announcement }) {
                   update(f ? defaultsFor(f) : { fighterId: NO_FIGHTER });
                 }}
               >
-                {!existing && <option value={NO_FIGHTER}>Aucun combattant précis</option>}
+                <option value={NO_FIGHTER}>Aucun combattant précis</option>
                 {fighters.map((f) => (
                   <option key={f.id} value={f.id}>
                     {`${fighterName(f)} · ${formatWeights(f.weightClassesKg)} · ${f.fights} combat${f.fights > 1 ? "s" : ""}`}
@@ -302,7 +275,6 @@ function Form({ existing }: { existing?: Announcement }) {
               </span>
               {errors.fighterId && <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">{errors.fighterId}</p>}
             </div>
-          )}
 
           <div className={row}>
             <SelectField label="Discipline" className="flex-1" value={form.discipline} onChange={(e) => update({ discipline: e.target.value as Discipline })}>
@@ -397,36 +369,17 @@ function Form({ existing }: { existing?: Announcement }) {
   );
 }
 
-/** Nouvelle annonce (`/annonces/nouvelle`) ou modification préremplie (`/annonces/:id/modifier`). */
+/** Nouvelle annonce (`/annonces/nouvelle`). Une annonce publiée ne se modifie pas : on la clôture et on en publie une nouvelle. */
 function AnnouncementForm() {
-  const { id } = useParams();
   const { load } = useSearch();
-  const existing = useAsync(() => (id ? getAnnouncement(id) : Promise.resolve(undefined)), id ?? "new");
-
-  if (load.status === "loading" || existing.status === "loading") {
+  if (load.status === "loading") {
     return (
       <ClubShell hideTabs>
         <StateMessage>Chargement…</StateMessage>
       </ClubShell>
     );
   }
-  if (existing.status === "error") {
-    return (
-      <ClubShell>
-        <BackLink to="/annonces">Mes annonces</BackLink>
-        <StateMessage alert>Impossible de charger l'annonce. Réessaie dans un instant.</StateMessage>
-      </ClubShell>
-    );
-  }
-  if (existing.data && existing.data.status !== "ACTIVE") {
-    return (
-      <ClubShell>
-        <BackLink to={`/annonces/${existing.data.id}`}>Mon annonce</BackLink>
-        <StateMessage>Cette annonce est clôturée : elle ne peut plus être modifiée.</StateMessage>
-      </ClubShell>
-    );
-  }
-  return <Form key={id ?? "new"} existing={existing.data} />;
+  return <Form />;
 }
 
 export default AnnouncementForm;

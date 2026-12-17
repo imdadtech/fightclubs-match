@@ -84,14 +84,13 @@ function notifyTargets(
   clubIds: string[],
   a: { id: string; kind: string; weightClassKg: number; fightDate: Date; place: string },
   clubName: string,
-  updated = false,
 ) {
   for (const clubId of clubIds) {
-    if (!updated) void mailAnnouncement(clubId, a, clubName);
+    void mailAnnouncement(clubId, a, clubName);
     void notifyClub(
       clubId,
-      { title: updated ? "Annonce mise à jour" : "Nouvelle annonce", body: pushTitle(a, clubName) },
-      { type: updated ? "announcement_updated" : "announcement_received", announcementId: a.id },
+      { title: "Nouvelle annonce", body: pushTitle(a, clubName) },
+      { type: "announcement_received", announcementId: a.id },
     );
   }
 }
@@ -134,29 +133,6 @@ export async function createAnnouncement(req: Request, res: Response) {
   });
   notifyTargets(targets, created, created.club.name);
   res.status(201).json(toAnnouncementDto(created));
-}
-
-/** Modifier une annonce active : les clubs déjà notifiés reçoivent la mise à jour, les nouveaux clubs compatibles l'annonce. */
-export async function updateAnnouncement(req: Request, res: Response) {
-  const parsed = announcementInputSchema.safeParse(req.body);
-  if (!parsed.success) return invalid(res, parsed.error);
-  const existing = await loadOwn(req, res);
-  if (!existing) return;
-  if (existing.status !== "ACTIVE") return res.status(409).json({ error: "closed" });
-  const data = await toData(req, res, parsed.data);
-  if (!data) return;
-
-  const compatible = await compatibleClubIds(req.clubId!, data);
-  const known = await prisma.announcementTarget.findMany({ where: { announcementId: existing.id }, select: { clubId: true } });
-  const added = compatible.filter((id) => !known.some((t) => t.clubId === id));
-  const updated = await prisma.announcement.update({
-    where: { id: existing.id },
-    data: { ...data, targets: { create: added.map((clubId) => ({ clubId })) } },
-    include: announcementInclude,
-  });
-  notifyTargets(known.map((t) => t.clubId), updated, updated.club.name, true);
-  notifyTargets(added, updated, updated.club.name);
-  res.json(toAnnouncementDto(updated));
 }
 
 /** Mon annonce et les réponses reçues. Les réponses deviennent « vues » (plus « Nouvelle ») après cette lecture. */

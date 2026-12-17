@@ -9,6 +9,7 @@ import EditClub from "./pages/club/EditClub";
 import Credits from "./pages/credits/Credits";
 import EventForm from "./pages/events/EventForm";
 import EventList from "./pages/events/EventList";
+import Guide from "./pages/guide/Guide";
 import Home from "./pages/home/Home";
 import CreditsHistory from "./pages/credits/History";
 import CreditsPricing from "./pages/credits/Pricing";
@@ -50,6 +51,7 @@ function App() {
     <AuthProvider>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/guide" element={<Guide />} />
         <Route element={<RedirectIfSignedIn />}>
           <Route path="/onboarding" element={<ProfilePicker />} />
           <Route path="/onboarding/club" element={<ClubOnboarding />} />
@@ -79,7 +81,6 @@ function App() {
             <Route path="/annonces/nouvelle" element={<AnnouncementForm />} />
             <Route path="/annonces/:id" element={<AnnouncementDetail />} />
             <Route path="/annonces/:id/publiee" element={<AnnouncementPublished />} />
-            <Route path="/annonces/:id/modifier" element={<AnnouncementForm />} />
             <Route path="/annonces/:id/cloturer" element={<AnnouncementClose />} />
             <Route path="/annonces/:id/reponses/:responseId/contact" element={<AnnouncementContact />} />
             <Route path="/evenements" element={<EventList />} />

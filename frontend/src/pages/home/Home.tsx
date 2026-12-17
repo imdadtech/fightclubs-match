@@ -26,6 +26,9 @@ function Home() {
         <AppLogo className="text-[22px] sm:text-[26px]" />
         {auth.status !== "loading" && (
           <div className="flex items-center gap-1.5 sm:gap-3">
+            <ButtonLink to="/guide" variant="subtle" size="sm" className="px-2 whitespace-nowrap">
+              Guide
+            </ButtonLink>
             {signedIn ? (
               <ButtonLink to="/profil" size="sm">
                 Mon espace
