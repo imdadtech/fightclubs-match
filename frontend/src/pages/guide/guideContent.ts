@@ -1,10 +1,21 @@
+export interface GuideImage {
+  /** Fichier de `public/guide/`, généré par `npm run guide:shots`. */
+  src: string;
+  alt: string;
+}
+
+export interface GuideStep {
+  text: string;
+  image?: GuideImage;
+}
+
 export interface GuideSection {
   /** Ancre de la section : `/guide#annonces`. */
   id: string;
   title: string;
   /** Une phrase qui dit à quoi sert la fonction. */
   summary: string;
-  steps: string[];
+  steps: GuideStep[];
   /** À retenir : règles et limites à connaître avant de se lancer. */
   tips?: string[];
 }
@@ -16,9 +27,9 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     title: "Démarrer",
     summary: "Créer le compte de ton club et préparer tes combattants.",
     steps: [
-      "Inscris ton club : nom, ville, fédération et disciplines enseignées. Chaque fédération regroupe ses propres disciplines.",
-      "Ajoute tes combattants depuis « Profil », un par un.",
-      "Active les notifications pour être prévenu des propositions, des réponses et des nouvelles annonces.",
+      { text: "Inscris ton club : nom, ville, fédération et disciplines enseignées. Chaque fédération regroupe ses propres disciplines." },
+      { text: "Ajoute tes combattants depuis « Profil », un par un.", image: { src: "/guide/profil.png", alt: "Liste des combattants du club dans l'onglet Profil" } },
+      { text: "Active les notifications pour être prévenu des propositions, des réponses et des nouvelles annonces." },
     ],
   },
   {
@@ -26,10 +37,10 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     title: "Ajouter un combattant",
     summary: "Une fiche complète te permet de trouver des adversaires compatibles.",
     steps: [
-      "Étape 1 : choisis la fédération, puis les disciplines pratiquées. Seules les disciplines de la fédération choisie sont proposées.",
-      "Renseigne le palmarès de chaque discipline : combats, victoires (dont KO et TKO) et défaites.",
-      "Étape 2 : identité, date de naissance, sexe, poids et taille.",
-      "Tu préfères que le combattant remplisse lui-même sa fiche ? Envoie-lui le lien à usage unique : il est valable 14 jours et ne demande aucun compte.",
+      { text: "Étape 1 : choisis la fédération, puis les disciplines pratiquées. Seules les disciplines de la fédération choisie sont proposées.", image: { src: "/guide/combattant-federation.png", alt: "Formulaire Nouveau combattant : les fédérations FFB et FFKMDA sont cochées et leurs disciplines apparaissent dessous" } },
+      { text: "Renseigne le palmarès de chaque discipline : combats, victoires (dont KO et TKO) et défaites." },
+      { text: "Étape 2 : identité, date de naissance, sexe, poids et taille." },
+      { text: "Tu préfères que le combattant remplisse lui-même sa fiche ? Envoie-lui le lien à usage unique : il est valable 14 jours et ne demande aucun compte." },
     ],
     tips: ["Un combattant peut avoir plusieurs catégories de poids : il apparaît dans les recherches de chacune."],
   },
@@ -38,11 +49,11 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     title: "Trouver un adversaire",
     summary: "Cherche parmi les combattants des autres clubs et propose un combat.",
     steps: [
-      "Dans « Adversaires », choisis ton combattant : ses critères sont préremplis (discipline, poids, expérience). Ajuste-les si besoin.",
-      "Parcours les résultats, puis ouvre une fiche pour voir le détail.",
-      "La fiche détaillée se débloque avec 1 crédit, une seule fois : elle reste ensuite accessible.",
-      "Clique sur « Proposer ce combat ». Le club adverse est prévenu.",
-      "Suis la réponse dans « Notifications ». Quand le club accepte, ses coordonnées s'affichent pour organiser le combat.",
+      { text: "Dans « Adversaires », choisis ton combattant : ses critères sont préremplis (discipline, poids, expérience). Ajuste-les si besoin.", image: { src: "/guide/adversaires-criteres.png", alt: "Écran Trouver un adversaire avec les critères préremplis pour le combattant choisi" } },
+      { text: "Parcours les résultats, puis ouvre une fiche pour voir le détail.", image: { src: "/guide/adversaires-resultats.png", alt: "Liste des combattants compatibles, avec leur catégorie de poids et leur niveau de compatibilité" } },
+      { text: "La fiche détaillée se débloque avec 1 crédit, une seule fois : elle reste ensuite accessible." },
+      { text: "Clique sur « Proposer ce combat ». Le club adverse est prévenu." },
+      { text: "Suis la réponse dans « Notifications ». Quand le club accepte, ses coordonnées s'affichent pour organiser le combat." },
     ],
   },
   {
@@ -50,11 +61,11 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     title: "Publier une annonce",
     summary: "Fais connaître un combat à tous les clubs concernés, sans chercher un par un.",
     steps: [
-      "Dans « Annonces », crée une nouvelle annonce. Choisis un combattant pour lui chercher un adversaire, ou « Aucun combattant précis » pour chercher un combattant (gala, tournoi…).",
-      "Indique la discipline, la catégorie de poids, la date, le lieu et, si tu veux, l'expérience demandée et la bourse. Le formulaire annonce combien de clubs seront prévenus.",
-      "À la publication, chaque club compatible reçoit un e-mail et une notification.",
-      "Les clubs répondent en proposant un combattant. Accepte ou décline chaque réponse : en cas d'acceptation, les coordonnées sont échangées.",
-      "Quand l'affaire est réglée, clôture l'annonce : adversaire trouvé, combat annulé ou autre raison.",
+      { text: "Dans « Annonces », crée une nouvelle annonce. Choisis un combattant pour lui chercher un adversaire, ou « Aucun combattant précis » pour chercher un combattant (gala, tournoi…).", image: { src: "/guide/annonce-formulaire.png", alt: "Formulaire Nouvelle annonce avec le nombre de clubs qui la recevront" } },
+      { text: "Indique la discipline, la catégorie de poids, la date, le lieu et, si tu veux, l'expérience demandée et la bourse. Le formulaire annonce combien de clubs seront prévenus." },
+      { text: "À la publication, chaque club compatible reçoit un e-mail et une notification." },
+      { text: "Les clubs répondent en proposant un combattant. Accepte ou décline chaque réponse : en cas d'acceptation, les coordonnées sont échangées." },
+      { text: "Quand l'affaire est réglée, clôture l'annonce : adversaire trouvé, combat annulé ou autre raison.", image: { src: "/guide/annonce-detail.png", alt: "Détail d'une annonce active avec le bouton Clôturer l'annonce et le rappel qu'elle ne se modifie pas" } },
     ],
     tips: [
       "Une annonce publiée ne se modifie pas. Pour changer la date, le lieu ou les critères, clôture l'ancienne annonce puis publie-en une nouvelle : les clubs concernés sont prévenus de la nouvelle.",
@@ -66,11 +77,11 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     title: "Organiser un interclub",
     summary: "Réunis les boxeurs de plusieurs clubs et valide des sparrings équilibrés.",
     steps: [
-      "Crée l'interclub : nom, date et clubs invités. Un club hors FightClubs se saisit à la main.",
-      "Règle l'écart de poids maximum (3 kg par défaut) et l'écart d'âge toléré entre tranches d'âge voisines (aucun par défaut).",
-      "Ajoute les boxeurs de chaque club. Un combattant FightClubs se reprend de sa fiche ; sinon, saisis son âge, son poids et son nombre de combats.",
-      "Consulte les propositions de sparring, valide celles qui te conviennent, ou change l'adversaire d'un boxeur.",
-      "Le programme regroupe les sparrings validés : tu peux le partager.",
+      { text: "Crée l'interclub : nom, date et clubs invités. Un club hors FightClubs se saisit à la main." },
+      { text: "Règle l'écart de poids maximum (3 kg par défaut) et l'écart d'âge toléré entre tranches d'âge voisines (aucun par défaut)." },
+      { text: "Ajoute les boxeurs de chaque club. Un combattant FightClubs se reprend de sa fiche ; sinon, saisis son âge, son poids et son nombre de combats." },
+      { text: "Consulte les propositions de sparring, valide celles qui te conviennent, ou change l'adversaire d'un boxeur.", image: { src: "/guide/interclub-propositions.png", alt: "Propositions de sparring entre deux clubs, avec le verdict de compatibilité" } },
+      { text: "Le programme regroupe les sparrings validés : tu peux le partager." },
     ],
     tips: [
       "La plateforme propose, l'entraîneur décide : tu peux choisir un adversaire hors seuils, avec un avertissement.",
@@ -83,9 +94,9 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     title: "Publier un événement",
     summary: "Mets en avant un gala, un tournoi ou un stage sur la page d'accueil du site.",
     steps: [
-      "Dans « Événements », crée l'événement : type, date, lieu, disciplines et affiche.",
-      "Un gala ou un tournoi est mis en avant les 7 jours qui précèdent sa date. Un stage l'est dès sa publication.",
-      "Après sa date, l'événement n'est plus affiché.",
+      { text: "Dans « Événements », crée l'événement : type, date, lieu, disciplines et affiche.", image: { src: "/guide/evenement-formulaire.png", alt: "Formulaire Publier un événement" } },
+      { text: "Un gala ou un tournoi est mis en avant les 7 jours qui précèdent sa date. Un stage l'est dès sa publication." },
+      { text: "Après sa date, l'événement n'est plus affiché." },
     ],
   },
   {
@@ -93,8 +104,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     title: "Les crédits",
     summary: "Les crédits servent à débloquer la fiche détaillée d'un adversaire.",
     steps: [
-      "Chaque fiche détaillée coûte 1 crédit, une seule fois.",
-      "Dans « Crédits », consulte ton solde et ton historique, et achète un lot de crédits par carte bancaire.",
+      { text: "Chaque fiche détaillée coûte 1 crédit, une seule fois." },
+      { text: "Dans « Crédits », consulte ton solde et ton historique, et achète un lot de crédits par carte bancaire.", image: { src: "/guide/credits.png", alt: "Écran Crédits avec le solde, l'achat et l'historique" } },
     ],
     tips: ["Publier une annonce, répondre à une annonce et organiser un interclub ne coûtent aucun crédit."],
   },
