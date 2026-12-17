@@ -65,9 +65,31 @@ function Guide() {
               {s.title}
             </h2>
             <p className="m-0 text-[16px] leading-6 text-ink-muted">{s.summary}</p>
-            <ol className="m-0 flex flex-col gap-2 pl-5 text-[16px] leading-6">
-              {s.steps.map((step) => (
-                <li key={step}>{step}</li>
+            <ol className="m-0 flex list-none flex-col gap-5 p-0 text-[16px] leading-6">
+              {s.steps.map((step, i) => (
+                <li key={step.text} className="flex flex-col gap-3">
+                  <div className="flex gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 flex size-7 flex-none items-center justify-center rounded-pill bg-ink text-[14px] font-extrabold text-canvas"
+                    >
+                      {i + 1}
+                    </span>
+                    <span>{step.text}</span>
+                  </div>
+                  {step.image && (
+                    <figure className="m-0 min-[900px]:pl-10">
+                      <img
+                        src={step.image.src}
+                        alt={step.image.alt}
+                        width={840}
+                        height={720}
+                        loading="lazy"
+                        className="block h-auto w-full max-w-[840px] rounded-lg border-2 border-ink shadow-soft"
+                      />
+                    </figure>
+                  )}
+                </li>
               ))}
             </ol>
             {s.tips && (
