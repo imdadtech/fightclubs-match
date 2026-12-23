@@ -27,7 +27,12 @@ function messaging() {
 const STALE_CODES = new Set(["messaging/registration-token-not-registered", "messaging/invalid-registration-token"]);
 
 /** Envoie une notification push à tous les comptes d'un club. Ne lève jamais : un échec d'envoi ne doit pas casser l'action. */
-export async function notifyClub(clubId: string, notification: { title: string; body: string }, data: Record<string, string> = {}) {
+export async function notifyClub(
+  clubId: string,
+  notification: { title: string; body: string },
+  /** `url` : chemin de l'écran ouvert au clic sur la notification (ex. « /annonces/abc »). */
+  data: { url: string } & Record<string, string>,
+) {
   try {
     const fcm = messaging();
     if (!fcm) {

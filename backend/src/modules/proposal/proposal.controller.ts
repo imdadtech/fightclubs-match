@@ -74,7 +74,7 @@ export async function createProposal(req: Request, res: Response) {
       title: "Nouvelle proposition de combat",
       body: `${from.firstName} ${from.lastName} contre ${to.firstName} ${to.lastName}`,
     },
-    { type: "proposal_received", proposalId: created.id },
+    { type: "proposal_received", proposalId: created.id, url: "/notifications" },
   );
   res.status(201).json(toProposalDto(created, req.clubId!));
 }
