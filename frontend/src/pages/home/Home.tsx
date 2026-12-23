@@ -1,21 +1,25 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ButtonLink } from "../../components/atoms/Buttons";
 import AppLogo from "../../components/atoms/AppLogo";
 import EventCard from "../../components/molecules/event/EventCard";
+import EventFilters from "../../components/molecules/event/EventFilters";
 import EmptyState from "../../components/molecules/EmptyState";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
-import { countNewImpressions, listFeaturedEvents } from "../../lib/events";
+import { NO_EVENT_FILTER, countNewImpressions, filterEvents, listFeaturedEvents } from "../../lib/events";
+import type { EventFilter } from "../../lib/events";
 import { useAuth } from "../auth/useAuth";
 
 /** Page d'accueil publique : les événements des clubs mis en avant, du plus proche au plus lointain. */
 function Home() {
   const { auth } = useAuth();
   const events = useAsync(listFeaturedEvents, "featured");
+  const [filter, setFilter] = useState<EventFilter>(NO_EVENT_FILTER);
   const signedIn = auth.status === "signed-in";
-  const shown = events.status === "done" ? events.data.map((e) => e.id).join(",") : "";
+  const visible = events.status === "done" ? filterEvents(events.data, filter) : [];
+  const shown = visible.map((e) => e.id).join(",");
 
-  // Chaque événement affiché compte une impression (une fois par session).
+  // Chaque événement affiché (après filtres) compte une impression, une fois par session.
   useEffect(() => {
     if (shown) countNewImpressions(shown.split(","));
   }, [shown]);
@@ -74,15 +78,23 @@ function Home() {
             Impossible de charger les événements. Recharge la page.
           </StateMessage>
         )}
+        {events.status === "done" && events.data.length > 0 && (
+          <EventFilters value={filter} onChange={setFilter} />
+        )}
         {events.status === "done" &&
           (events.data.length === 0 ? (
             <EmptyState
               children="Rien à l'affiche cette semaine"
               illustration="calendar"
             />
+          ) : visible.length === 0 ? (
+            <EmptyState
+              children="Aucun événement ne correspond à ces filtres"
+              illustration="calendar"
+            />
           ) : (
             <div className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[900px]:gap-6 min-[1100px]:grid-cols-3">
-              {events.data.map((e) => (
+              {visible.map((e) => (
                 <EventCard key={e.id} event={e} />
               ))}
             </div>
