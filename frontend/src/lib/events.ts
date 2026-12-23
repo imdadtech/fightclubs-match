@@ -112,3 +112,21 @@ export function countNewImpressions(ids: string[]) {
   }
   void recordImpressions(fresh.slice(0, 50));
 }
+
+export interface EventFilter {
+  /** Vide : toutes les disciplines. Un événement correspond s'il en pratique au moins une. */
+  disciplines: Discipline[];
+  /** Vide : tous les types. */
+  types: EventType[];
+}
+
+export const NO_EVENT_FILTER: EventFilter = { disciplines: [], types: [] };
+export const isFiltering = (f: EventFilter) => f.disciplines.length > 0 || f.types.length > 0;
+
+/** Garde les événements du ou des types choisis ET d'au moins une des disciplines choisies (un événement sans discipline n'en fait partie d'aucune). */
+export const filterEvents = <E extends Pick<ClubEvent, "type" | "disciplines">>(events: E[], f: EventFilter): E[] =>
+  events.filter(
+    (e) =>
+      (f.types.length === 0 || f.types.includes(e.type)) &&
+      (f.disciplines.length === 0 || e.disciplines.some((d) => f.disciplines.includes(d))),
+  );

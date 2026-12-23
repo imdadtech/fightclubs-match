@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdown, daysUntil, eventTypeLabel, impressionsLabel, isWindowed, phaseLabel, visibleFromDate } from "./events";
+import { NO_EVENT_FILTER, countdown, daysUntil, eventTypeLabel, filterEvents, impressionsLabel, isWindowed, phaseLabel, visibleFromDate } from "./events";
 import { scaledSize } from "./image";
 
 const now = new Date(2026, 11, 7, 15, 30); // 7 décembre 2026, en journée
@@ -55,6 +55,23 @@ describe("isWindowed", () => {
     expect(isWindowed("TOURNAMENT")).toBe(true);
     expect(isWindowed("STAGE")).toBe(false);
   });
+});
+
+describe("filterEvents", () => {
+  const events = [
+    { id: "a", type: "GALA" as const, disciplines: ["BOXE_ANGLAISE" as const, "MMA" as const] },
+    { id: "b", type: "STAGE" as const, disciplines: ["MUAY_THAI" as const] },
+    { id: "c", type: "GALA" as const, disciplines: [] },
+  ];
+  const ids = (f: Partial<typeof NO_EVENT_FILTER>) => filterEvents(events, { ...NO_EVENT_FILTER, ...f }).map((e) => e.id);
+
+  it("sans filtre, garde tout", () => expect(ids({})).toEqual(["a", "b", "c"]));
+  it("filtre par type", () => expect(ids({ types: ["GALA"] })).toEqual(["a", "c"]));
+  it("filtre par discipline : au moins une en commun, sans discipline exclu", () => {
+    expect(ids({ disciplines: ["MMA"] })).toEqual(["a"]);
+    expect(ids({ disciplines: ["MMA", "MUAY_THAI"] })).toEqual(["a", "b"]);
+  });
+  it("combine type et discipline", () => expect(ids({ types: ["STAGE"], disciplines: ["BOXE_ANGLAISE"] })).toEqual([]));
 });
 
 describe("impressionsLabel", () => {

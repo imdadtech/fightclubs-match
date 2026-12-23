@@ -2,16 +2,18 @@ import { useState } from "react";
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
 import EmptyState from "../../components/molecules/EmptyState";
 import EventCard from "../../components/molecules/event/EventCard";
+import EventFilters from "../../components/molecules/event/EventFilters";
 import Modal from "../../components/molecules/Modal";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
-import { HIGHLIGHT_DAYS, deleteEvent, listMyEvents } from "../../lib/events";
-import type { ClubEvent } from "../../lib/events";
+import { HIGHLIGHT_DAYS, NO_EVENT_FILTER, deleteEvent, filterEvents, listMyEvents } from "../../lib/events";
+import type { ClubEvent, EventFilter } from "../../lib/events";
 import EventScreen from "./EventScreen";
 
 /** Mes événements : programmés, mis en avant, puis terminés. Le club publie, modifie ou supprime les siens. */
 function EventList() {
   const list = useAsync(listMyEvents, "mine");
+  const [filter, setFilter] = useState<EventFilter>(NO_EVENT_FILTER);
   const [removing, setRemoving] = useState<ClubEvent | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -64,15 +66,20 @@ function EventList() {
           Impossible de charger tes événements. Recharge la page.
         </StateMessage>
       )}
+      {list.status === "done" && list.data.length > 0 && <EventFilters value={filter} onChange={setFilter} />}
       {list.status === "done" &&
         (list.data.length === 0 ? (
           <EmptyState title="Aucun événement publié" illustration="calendar">
             Publie un gala, un tournoi ou un stage pour le faire connaître sur
             la page d'accueil.
           </EmptyState>
+        ) : filterEvents(list.data, filter).length === 0 ? (
+          <EmptyState title="Aucun événement ne correspond" illustration="calendar">
+            Change ou réinitialise les filtres pour revoir tous tes événements.
+          </EmptyState>
         ) : (
           <div className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[900px]:gap-6 min-[1200px]:grid-cols-3">
-            {list.data.map((e) => (
+            {filterEvents(list.data, filter).map((e) => (
               <EventCard
                 key={e.id}
                 event={e}

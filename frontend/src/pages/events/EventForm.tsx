@@ -98,6 +98,7 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
     const next: Record<string, string> = {};
     if (!title.trim()) next.title = "Donne un titre à l'événement.";
     if (!eventDate) next.eventDate = "Choisis la date de l'événement.";
+    if (disciplines.length === 0) next.disciplines = "Choisis au moins une discipline.";
     else if (eventDate < today()) next.eventDate = "La date est déjà passée.";
     if (!place.trim()) next.place = "Indique le lieu de l'événement.";
     if (link.trim() && !/^https?:\/\/\S+$/i.test(link.trim())) next.link = "Le lien doit commencer par http:// ou https://.";
@@ -171,7 +172,8 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
         )}
         <ChipGroup
           label="Disciplines"
-          hint="(facultatif, plusieurs choix possibles)"
+          hint="(plusieurs choix possibles)"
+          error={errors.disciplines}
           options={DISCIPLINES.map((d) => d.label)}
           value={disciplines.map(disciplineLabel)}
           onChange={(labels) => setDisciplines(DISCIPLINES.filter((d) => labels.includes(d.label)).map((d) => d.value))}

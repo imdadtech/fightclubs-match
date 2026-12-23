@@ -12,7 +12,7 @@ const isHttpUrl = (value: string) => {
 export const eventInputSchema = z.object({
   title: z.string().trim().min(1, "Donne un titre à l'événement.").max(100),
   type: z.enum(EventType),
-  disciplines: z.array(z.enum(Discipline)).max(Object.values(Discipline).length).default([]),
+  disciplines: z.array(z.enum(Discipline)).min(1, "Choisis au moins une discipline.").max(Object.values(Discipline).length),
   eventDate: z.iso.date("Date invalide."),
   place: z.string().trim().min(1, "Indique le lieu de l'événement.").max(120),
   description: z.string().trim().max(2000).default(""),
