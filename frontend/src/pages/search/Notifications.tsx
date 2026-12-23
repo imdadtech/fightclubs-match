@@ -27,6 +27,7 @@ import ClubShell from "./ClubShell";
 import ReceivedAnnouncements from "./ReceivedAnnouncements";
 
 type Box = "received" | "sent" | "announcements";
+const BOX_FROM_QUERY: Record<string, Box> = { recues: "received", envoyees: "sent", annonces: "announcements" };
 
 const eyebrow = "flex justify-between gap-2 text-[12px] font-bold tracking-[0.08em] uppercase";
 const title = "font-display font-extrabold";
@@ -73,7 +74,10 @@ function ReceiverContact({ proposal }: { proposal: Proposal }) {
 function Notifications() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [box, setBox] = useState<Box>((location.state as { box?: Box } | null)?.box ?? "received");
+  // Onglet de départ : `state.box` (navigation interne) ou `?boite=annonces|envoyees` (clic sur une notification push).
+  const [box, setBox] = useState<Box>(
+    (location.state as { box?: Box } | null)?.box ?? BOX_FROM_QUERY[new URLSearchParams(location.search).get("boite") ?? ""] ?? "received",
+  );
   const received = useAsync(() => listProposals("received"), "received");
   const sent = useAsync(() => listProposals("sent"), "sent");
   const announcements = useAsync(listReceivedAnnouncements, "announcements");

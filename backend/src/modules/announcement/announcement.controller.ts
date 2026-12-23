@@ -114,7 +114,7 @@ function notifyTargets(
     void notifyClub(
       clubId,
       { title: "Nouvelle annonce", body: pushTitle(a, clubName) },
-      { type: "announcement_received", announcementId: a.id },
+      { type: "announcement_received", announcementId: a.id, url: "/notifications?boite=annonces" },
     );
   }
 }
@@ -201,7 +201,7 @@ export async function closeAnnouncement(req: Request, res: Response) {
     prisma.announcement.update({ where: { id: a.id }, data: { status: "CLOSED", closeReason: parsed.data.reason, closedAt: now } }),
   ]);
   for (const clubId of new Set(a.responses.map((r) => r.clubId))) {
-    void notifyClub(clubId, { title: "Annonce clôturée", body: pushTitle(a, a.club.name) }, { type: "announcement_closed", announcementId: a.id });
+    void notifyClub(clubId, { title: "Annonce clôturée", body: pushTitle(a, a.club.name) }, { type: "announcement_closed", announcementId: a.id, url: "/notifications?boite=annonces" });
   }
   res.json({ ok: true });
 }
@@ -262,10 +262,10 @@ export async function acceptResponse(req: Request, res: Response) {
   void notifyClub(
     r.clubId,
     { title: "Réponse acceptée", body: `${a.club.name} a accepté ${r.fighter.firstName} ${r.fighter.lastName.charAt(0)}. : le contact est débloqué.` },
-    { type: "announcement_accepted", announcementId: a.id },
+    { type: "announcement_accepted", announcementId: a.id, url: proposalId ? `/notifications/${proposalId}` : "/notifications?boite=annonces" },
   );
   for (const clubId of new Set(a.responses.filter((x) => x.clubId !== r.clubId).map((x) => x.clubId))) {
-    void notifyClub(clubId, { title: "Annonce clôturée", body: pushTitle(a, a.club.name) }, { type: "announcement_closed", announcementId: a.id });
+    void notifyClub(clubId, { title: "Annonce clôturée", body: pushTitle(a, a.club.name) }, { type: "announcement_closed", announcementId: a.id, url: "/notifications?boite=annonces" });
   }
   res.json({ responseId: r.id, proposalId });
 }
@@ -275,7 +275,7 @@ export async function declineResponse(req: Request, res: Response) {
   if (!loaded) return;
   const { a, r } = loaded;
   await prisma.announcementResponse.update({ where: { id: r.id }, data: { status: "DECLINED", respondedAt: new Date() } });
-  void notifyClub(r.clubId, { title: "Réponse déclinée", body: pushTitle(a, a.club.name) }, { type: "announcement_declined", announcementId: a.id });
+  void notifyClub(r.clubId, { title: "Réponse déclinée", body: pushTitle(a, a.club.name) }, { type: "announcement_declined", announcementId: a.id, url: "/notifications?boite=annonces" });
   res.json({ ok: true });
 }
 
@@ -362,7 +362,7 @@ export async function respond(req: Request, res: Response) {
   void notifyClub(
     a.clubId,
     { title: "Nouvelle réponse à ton annonce", body: `${fighter.firstName} ${fighter.lastName.charAt(0)}. · ${pushTitle(a, a.club.name)}` },
-    { type: "announcement_response", announcementId: a.id },
+    { type: "announcement_response", announcementId: a.id, url: `/annonces/${a.id}` },
   );
   res.status(201).json({ id: created.id, status: created.status, fighterId: created.fighterId, proposalId: null, createdAt: created.createdAt, respondedAt: null });
 }
