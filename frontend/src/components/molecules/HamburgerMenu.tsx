@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import AppLogo from "../atoms/AppLogo";
 import Button, { ButtonLink } from "../atoms/Buttons";
 import { CloseIcon, MenuIcon } from "../atoms/NavIcons";
 
@@ -10,7 +11,12 @@ export interface MenuItem {
   primary?: boolean;
 }
 
-/** Bouton « hamburger » qui ouvre un menu de liens. Se ferme au clic sur un lien ou à l'extérieur, et avec Échap. */
+const FOCUSABLE = "a[href], button:not([disabled])";
+
+/**
+ * Bouton « hamburger » qui ouvre un menu plein écran, liens centrés. Se ferme au clic sur un lien, avec le bouton
+ * de fermeture ou avec Échap ; le défilement de la page est bloqué et le focus reste dans le menu tant qu'il est ouvert.
+ */
 function HamburgerMenu({
   items,
   className = "",
@@ -19,72 +25,111 @@ function HamburgerMenu({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
-  const menuId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  const close = () => {
+    setOpen(false);
+    toggle.current?.focus();
+  };
 
   useEffect(() => {
     if (!open) return;
-    const onPointer = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panel.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      toggle.current?.focus();
+      if (e.key === "Escape") return close();
+      if (e.key !== "Tab") return;
+      // Le focus ne sort pas du menu : Tab sur le dernier élément revient au premier, et inversement.
+      const focusable = [
+        ...(panel.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []),
+      ];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
-    document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("pointerdown", onPointer);
+      document.body.style.overflow = overflow;
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
   return (
-    <div ref={root} className={`relative ${className}`}>
+    <div className={className}>
       <Button
         ref={toggle}
         variant="secondary"
         size="sm"
         flat
-        aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+        aria-label="Ouvrir le menu"
+        aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls={menuId}
         className="px-3"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen(true)}
       >
-        {open ? <CloseIcon /> : <MenuIcon />}
+        <MenuIcon />
       </Button>
       {open && (
-        <nav
-          id={menuId}
-          aria-label="Menu"
-          className="absolute top-full right-0 z-30 mt-2 flex w-60 flex-col gap-1 rounded-lg border-2 border-ink bg-surface-raised p-2 shadow-poster"
+        <div
+          ref={panel}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          className="fixed inset-0 z-50 flex flex-col bg-canvas text-ink"
         >
-          {items.map((item) =>
-            item.primary ? (
-              <ButtonLink
-                key={item.to}
-                to={item.to}
-                size="sm"
-                className="mt-1 w-full"
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-              </ButtonLink>
-            ) : (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setOpen(false)}
-                className="flex min-h-11 items-center rounded-md px-3 text-[16px] font-semibold text-ink no-underline hover:bg-surface-sunken hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
-              >
-                {item.label}
-              </Link>
-            ),
-          )}
-        </nav>
+          <div className="flex items-center justify-between gap-3 px-4 py-4">
+            <AppLogo className="text-[22px]" />
+            <Button
+              variant="secondary"
+              size="sm"
+              flat
+              aria-label="Fermer le menu"
+              className="px-3"
+              onClick={close}
+            >
+              <CloseIcon />
+            </Button>
+          </div>
+          <nav
+            aria-labelledby={titleId}
+            className="flex flex-1 flex-col items-center justify-center gap-4 px-8 pb-16"
+          >
+            <h2 id={titleId} className="sr-only">
+              Menu
+            </h2>
+            {items.map((item) =>
+              item.primary ? (
+                <ButtonLink
+                  key={item.to}
+                  to={item.to}
+                  size="lg"
+                  className="mt-4 w-full max-w-72"
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </ButtonLink>
+              ) : (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center text-[20px] leading-7 font-semibold text-ink no-underline underline-offset-4 hover:text-ink hover:underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
+                >
+                  {item.label}
+                </Link>
+              ),
+            )}
+          </nav>
+        </div>
       )}
     </div>
   );
