@@ -125,4 +125,13 @@ test("captures du guide", async ({ browser }) => {
   await page.goto("/credits");
   await expect(page.getByText(/crédit/i).first()).toBeVisible();
   await shot(page, "credits");
+
+  // 6. Menu de la page d'accueil sur téléphone (visiteur non connecté, écran entier).
+  const phone = await (await browser.newContext({ viewport: { width: 390, height: 640 } })).newPage();
+  await phone.goto("/");
+  await expect(phone.getByRole("button", { name: "Ouvrir le menu" })).toBeVisible();
+  await phone.screenshot({ path: `${OUT}/menu-ferme.png`, clip: { x: 0, y: 0, width: 390, height: 360 } });
+  await phone.getByRole("button", { name: "Ouvrir le menu" }).click();
+  await expect(phone.getByRole("dialog")).toBeVisible();
+  await phone.screenshot({ path: `${OUT}/menu-ouvert.png` });
 });
