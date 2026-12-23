@@ -13,7 +13,10 @@ function Guide() {
 
   // React Router ne défile pas vers l'ancre d'un lien venu d'une autre page.
   useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+    if (hash)
+      document
+        .getElementById(hash.slice(1))
+        ?.scrollIntoView({ block: "start" });
   }, [hash]);
 
   return (
@@ -23,7 +26,11 @@ function Guide() {
           <AppLogo className="text-[22px] sm:text-[26px]" />
         </Link>
         {auth.status !== "loading" && (
-          <ButtonLink to={signedIn ? "/profil" : "/onboarding"} size="sm" className="px-3.5 whitespace-nowrap">
+          <ButtonLink
+            to={signedIn ? "/profil" : "/onboarding"}
+            size="sm"
+            className="px-3.5 whitespace-nowrap"
+          >
             {signedIn ? "Mon espace" : "S'inscrire"}
           </ButtonLink>
         )}
@@ -35,11 +42,15 @@ function Guide() {
             Guide d'utilisation
           </h1>
           <p className="mt-2 mb-0 max-w-150 text-[16px] leading-6 text-ink-muted min-[900px]:text-[18px] min-[900px]:leading-7">
-            Tout ce qu'il faut savoir pour trouver des adversaires, publier une annonce et organiser tes combats.
+            Tout ce qu'il faut savoir pour trouver des adversaires, publier une
+            annonce et organiser tes combats.
           </p>
         </div>
 
-        <nav aria-label="Sommaire" className="rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:p-5">
+        <nav
+          aria-label="Sommaire"
+          className="rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:p-5"
+        >
           <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
             {GUIDE_SECTIONS.map((s) => (
               <li key={s.id}>
@@ -61,10 +72,15 @@ function Guide() {
             aria-labelledby={`${s.id}-titre`}
             className="flex scroll-mt-6 flex-col gap-3 rounded-lg bg-surface-raised p-5 shadow-soft min-[900px]:p-7"
           >
-            <h2 id={`${s.id}-titre`} className="m-0 font-display text-[24px] leading-7 font-black min-[900px]:text-[30px] min-[900px]:leading-8.5">
+            <h2
+              id={`${s.id}-titre`}
+              className="m-0 font-display text-[24px] leading-7 font-black min-[900px]:text-[30px] min-[900px]:leading-8.5"
+            >
               {s.title}
             </h2>
-            <p className="m-0 text-[16px] leading-6 text-ink-muted">{s.summary}</p>
+            <p className="m-0 text-[16px] leading-6 text-ink-muted">
+              {s.summary}
+            </p>
             <ol className="m-0 flex list-none flex-col gap-5 p-0 text-[16px] leading-6">
               {s.steps.map((step, i) => (
                 <li key={step.text} className="flex flex-col gap-3">
@@ -82,10 +98,11 @@ function Guide() {
                       <img
                         src={step.image.src}
                         alt={step.image.alt}
-                        width={840}
-                        height={720}
+                        width={step.image.width ?? 840}
+                        height={step.image.height ?? 720}
                         loading="lazy"
-                        className="block h-auto w-full max-w-[840px] rounded-lg border-2 border-ink shadow-soft"
+                        style={{ maxWidth: step.image.width ?? 840 }}
+                        className="block h-auto w-full rounded-lg border-2 border-ink shadow-soft"
                       />
                     </figure>
                   )}

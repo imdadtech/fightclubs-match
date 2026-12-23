@@ -2,6 +2,9 @@ export interface GuideImage {
   /** Fichier de `public/guide/`, généré par `npm run guide:shots`. */
   src: string;
   alt: string;
+  /** Dimensions de l'image (840 × 720 par défaut, pour une capture de l'écran d'un ordinateur). */
+  width?: number;
+  height?: number;
 }
 
 export interface GuideStep {
@@ -27,6 +30,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     title: "Démarrer",
     summary: "Créer le compte de ton club et préparer tes combattants.",
     steps: [
+      { text: "Sur téléphone, ouvre le menu de la page d'accueil avec le bouton ☰ en haut à droite.", image: { src: "/guide/menu-ferme.png", alt: "Page d'accueil sur téléphone avec le bouton menu en haut à droite", width: 390, height: 360 } },
+      { text: "Le menu s'affiche en plein écran : Guide, Se connecter et S'inscrire. Une fois connecté, tu y trouves « Mon espace ».", image: { src: "/guide/menu-ouvert.png", alt: "Menu plein écran avec les liens Guide, Se connecter et S'inscrire", width: 390, height: 640 } },
       { text: "Inscris ton club : nom, ville, fédération et disciplines enseignées. Chaque fédération regroupe ses propres disciplines." },
       { text: "Ajoute tes combattants depuis « Profil », un par un.", image: { src: "/guide/profil.png", alt: "Liste des combattants du club dans l'onglet Profil" } },
       { text: "Active les notifications pour être prévenu des propositions, des réponses et des nouvelles annonces." },
