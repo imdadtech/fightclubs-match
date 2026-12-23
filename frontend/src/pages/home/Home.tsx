@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import { ButtonLink } from "../../components/atoms/Buttons";
 import AppLogo from "../../components/atoms/AppLogo";
+import HamburgerMenu from "../../components/molecules/HamburgerMenu";
+import type { MenuItem } from "../../components/molecules/HamburgerMenu";
 import EventCard from "../../components/molecules/event/EventCard";
 import EventFilters from "../../components/molecules/event/EventFilters";
 import EmptyState from "../../components/molecules/EmptyState";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
-import { NO_EVENT_FILTER, countNewImpressions, filterEvents, listFeaturedEvents } from "../../lib/events";
+import {
+  NO_EVENT_FILTER,
+  countNewImpressions,
+  filterEvents,
+  listFeaturedEvents,
+} from "../../lib/events";
 import type { EventFilter } from "../../lib/events";
 import { useAuth } from "../auth/useAuth";
 
@@ -16,7 +23,18 @@ function Home() {
   const events = useAsync(listFeaturedEvents, "featured");
   const [filter, setFilter] = useState<EventFilter>(NO_EVENT_FILTER);
   const signedIn = auth.status === "signed-in";
-  const visible = events.status === "done" ? filterEvents(events.data, filter) : [];
+  // Mêmes liens que l'en-tête desktop ; sur petit écran, ils tiennent dans le menu hamburger.
+  const menuItems: MenuItem[] = [
+    { to: "/guide", label: "Guide" },
+    ...(signedIn
+      ? [{ to: "/profil", label: "Mon espace", primary: true }]
+      : [
+          { to: "/login", label: "Se connecter" },
+          { to: "/onboarding", label: "S'inscrire", primary: true },
+        ]),
+  ];
+  const visible =
+    events.status === "done" ? filterEvents(events.data, filter) : [];
   const shown = visible.map((e) => e.id).join(",");
 
   // Chaque événement affiché (après filtres) compte une impression, une fois par session.
@@ -29,34 +47,42 @@ function Home() {
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
         <AppLogo className="text-[22px] sm:text-[26px]" />
         {auth.status !== "loading" && (
-          <div className="flex items-center gap-1.5 sm:gap-3">
-            <ButtonLink to="/guide" variant="subtle" size="sm" className="px-2 whitespace-nowrap">
-              Guide
-            </ButtonLink>
-            {signedIn ? (
-              <ButtonLink to="/profil" size="sm">
-                Mon espace
+          <>
+            <div className="hidden items-center gap-3 sm:flex">
+              <ButtonLink
+                to="/guide"
+                variant="subtle"
+                size="sm"
+                className="px-2 whitespace-nowrap"
+              >
+                Guide
               </ButtonLink>
-            ) : (
-              <>
-                <ButtonLink
-                  to="/login"
-                  variant="subtle"
-                  size="sm"
-                  className="px-2 whitespace-nowrap"
-                >
-                  Se connecter
+              {signedIn ? (
+                <ButtonLink to="/profil" size="sm">
+                  Mon espace
                 </ButtonLink>
-                <ButtonLink
-                  to="/onboarding"
-                  size="sm"
-                  className="px-3.5 whitespace-nowrap"
-                >
-                  S'inscrire
-                </ButtonLink>
-              </>
-            )}
-          </div>
+              ) : (
+                <>
+                  <ButtonLink
+                    to="/login"
+                    variant="subtle"
+                    size="sm"
+                    className="px-2 whitespace-nowrap"
+                  >
+                    Se connecter
+                  </ButtonLink>
+                  <ButtonLink
+                    to="/onboarding"
+                    size="sm"
+                    className="px-3.5 whitespace-nowrap"
+                  >
+                    S'inscrire
+                  </ButtonLink>
+                </>
+              )}
+            </div>
+            <HamburgerMenu className="sm:hidden" items={menuItems} />
+          </>
         )}
       </header>
 

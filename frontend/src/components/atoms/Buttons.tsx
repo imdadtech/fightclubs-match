@@ -1,11 +1,11 @@
-import type { ButtonHTMLAttributes, ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { Link } from "react-router-dom";
 import { buttonClasses } from "./buttonClasses";
 import type { StyleOptions } from "./buttonClasses";
 
 export type { ButtonSize, ButtonVariant } from "./buttonClasses";
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Omit<StyleOptions, "disabled"> {}
+export interface ButtonProps extends ComponentProps<"button">, Omit<StyleOptions, "disabled"> {}
 
 function Button({
   variant,
