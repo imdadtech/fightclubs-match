@@ -21,7 +21,9 @@ function AnnouncementContact() {
           <StateMessage>Chargement…</StateMessage>
         ) : (
           <StateMessage alert>
-            {info.error instanceof ApiError && info.error.status === 403
+            {info.error instanceof ApiError && info.error.code === "locked"
+              ? "Ce club est masqué : débloque-le depuis ton annonce (1 crédit) pour voir ses coordonnées."
+              : info.error instanceof ApiError && info.error.status === 403
               ? "Les coordonnées sont débloquées quand la réponse est acceptée."
               : "Impossible de charger les coordonnées. Réessaie dans un instant."}
           </StateMessage>

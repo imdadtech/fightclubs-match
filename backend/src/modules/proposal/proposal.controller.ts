@@ -4,7 +4,8 @@ import { prisma } from "../../db/prisma.js";
 import type { Discipline } from "../../generated/prisma/enums.js";
 import { notifyClub } from "../notification/push.js";
 import { notifyAnswered, notifyConfirmed, notifyResult } from "./proposal.notifications.js";
-import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
+import { isOpponentUnlocked, unlockedFighterIds } from "../credit/credit.service.js";
+import { toFighterDto, withLockedClub, withRelations } from "../fighter/fighter.dto.js";
 import { createProposalSchema, listProposalsQuerySchema, proposalResultSchema, resultClaimSchema } from "./proposal.schemas.js";
 
 const fighterInclude = { include: withRelations } as const;
@@ -12,12 +13,23 @@ const proposalInclude = {
   fromFighter: fighterInclude,
   toFighter: fighterInclude,
   claims: { select: { clubId: true, status: true } },
+  announcementResponse: { select: { announcementId: true } },
 } as const;
 
 type ProposalRow = NonNullable<Awaited<ReturnType<typeof findProposal>>>;
 const findProposal = (id: string) => prisma.proposal.findUnique({ where: { id }, include: proposalInclude });
 
-const toProposalDto = (p: ProposalRow, clubId: string) => ({
+/**
+ * Proposition née d'une réponse à une annonce, vue par le club qui l'a publiée : le club du combattant proposé
+ * reste masqué (et ses coordonnées aussi) tant que ce combattant n'est pas débloqué avec des crédits.
+ */
+const hiddenFor = async (clubId: string, proposals: ProposalRow[]): Promise<Set<string>> => {
+  const candidates = proposals.filter((p) => p.announcementResponse && p.toFighter.clubId === clubId);
+  const unlocked = await unlockedFighterIds(clubId, candidates.map((p) => p.fromFighterId));
+  return new Set(candidates.filter((p) => !unlocked.has(p.fromFighterId)).map((p) => p.id));
+};
+
+const toProposalDto = (p: ProposalRow, clubId: string, hidden = false) => ({
   id: p.id,
   status: p.status,
   weightClassKg: p.weightClassKg,
@@ -34,9 +46,15 @@ const toProposalDto = (p: ProposalRow, clubId: string) => ({
     return { mine: open.some((c) => c.clubId === clubId), theirs: open.some((c) => c.clubId !== clubId) };
   })(),
   direction: p.toFighter.clubId === clubId ? ("received" as const) : ("sent" as const),
-  from: toFighterDto(p.fromFighter),
+  // `clubLocked` : le club du combattant proposé est masqué ; `announcementId` mène à l'annonce, où l'on débloque.
+  clubLocked: hidden,
+  announcementId: hidden ? (p.announcementResponse?.announcementId ?? null) : null,
+  from: hidden ? withLockedClub(toFighterDto(p.fromFighter)) : toFighterDto(p.fromFighter),
   to: toFighterDto(p.toFighter),
 });
+
+const isLocked = async (clubId: string, p: ProposalRow) => (await hiddenFor(clubId, [p])).has(p.id);
+const dtoFor = async (clubId: string, p: ProposalRow) => toProposalDto(p, clubId, (await hiddenFor(clubId, [p])).has(p.id));
 
 /** Charge une proposition à laquelle le club connecté participe (sinon 404, sans révéler son existence). */
 async function loadFor(req: Request, res: Response) {
@@ -91,7 +109,8 @@ export async function listProposals(req: Request, res: Response) {
     include: proposalInclude,
     orderBy: { createdAt: "desc" },
   });
-  res.json(proposals.map((p) => toProposalDto(p, req.clubId!)));
+  const hidden = await hiddenFor(req.clubId!, proposals);
+  res.json(proposals.map((p) => toProposalDto(p, req.clubId!, hidden.has(p.id))));
 }
 
 async function respond(req: Request, res: Response, status: "ACCEPTED" | "DECLINED") {
@@ -106,7 +125,7 @@ async function respond(req: Request, res: Response, status: "ACCEPTED" | "DECLIN
     include: proposalInclude,
   });
   notifyAnswered(updated, status === "ACCEPTED");
-  res.json(toProposalDto(updated, req.clubId!));
+  res.json(toProposalDto(updated, req.clubId!, (await hiddenFor(req.clubId!, [updated])).has(updated.id)));
 }
 
 export const acceptProposal = (req: Request, res: Response) => respond(req, res, "ACCEPTED");
@@ -122,6 +141,7 @@ export async function getContact(req: Request, res: Response) {
   if (!p) return;
   const isSender = p.fromFighter.clubId === req.clubId;
   if (!isSender && p.status !== "ACCEPTED") return res.status(403).json({ error: "not_accepted" });
+  if (await isLocked(req.clubId!, p)) return res.status(403).json({ error: "locked", announcementId: p.announcementResponse?.announcementId });
 
   const mine = p.fromFighter.clubId === req.clubId ? "from" : "to";
   const other = mine === "from" ? p.toFighter : p.fromFighter;
@@ -151,11 +171,12 @@ export async function confirmProposal(req: Request, res: Response) {
   const p = await loadFor(req, res);
   if (!p) return;
   if (p.status !== "ACCEPTED") return res.status(403).json({ error: "not_accepted" });
+  if (await isLocked(req.clubId!, p)) return res.status(403).json({ error: "locked", announcementId: p.announcementResponse?.announcementId });
   const field = p.fromFighter.clubId === req.clubId ? "fromConfirmedAt" : "toConfirmedAt";
   const other = field === "fromConfirmedAt" ? p.toConfirmedAt : p.fromConfirmedAt;
   await prisma.proposal.update({ where: { id: p.id }, data: { [field]: p[field] ?? new Date() } });
   // Seulement à la première confirmation de ce club : une confirmation répétée ne renvoie rien.
-  if (!p[field]) notifyConfirmed(p, req.clubId!, Boolean(other));
+  if (!p[field]) void notifyConfirmed(p, req.clubId!, Boolean(other));
   return getContact(req, res);
 }
 
@@ -209,8 +230,8 @@ export async function recordResult(req: Request, res: Response) {
   });
   if (!claimed) return res.status(409).json({ error: "result_already_recorded" });
 
-  notifyResult(p, req.clubId!, winner);
-  res.json(toProposalDto((await findProposal(p.id))!, req.clubId!));
+  void notifyResult(p, req.clubId!, winner);
+  res.json(await dtoFor(req.clubId!, (await findProposal(p.id))!));
 }
 
 /** Un des deux clubs conteste le résultat saisi ; les admins de Fight enquêtent puis corrigent le palmarès. */
@@ -225,5 +246,5 @@ export async function claimResult(req: Request, res: Response) {
     return res.status(409).json({ error: "already_claimed" });
 
   await prisma.resultClaim.create({ data: { proposalId: p.id, clubId: req.clubId!, message: parsed.data.message } });
-  res.status(201).json(toProposalDto((await findProposal(p.id))!, req.clubId!));
+  res.status(201).json(await dtoFor(req.clubId!, (await findProposal(p.id))!));
 }

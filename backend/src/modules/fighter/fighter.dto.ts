@@ -25,6 +25,12 @@ export function primaryRecord<R extends Pick<FighterRecord, "discipline" | "figh
   );
 }
 
+/** Club affiché à la place du vrai tant que le combattant proposé n'est pas débloqué (voir `OpponentUnlock`) : seule la ville reste visible. */
+export const lockedClub = (city: string) => ({ id: "", name: "Club masqué", city, postalCode: "" });
+
+/** Même combattant, sans le nom de son club ni son code postal : ils se débloquent avec des crédits. La ville reste affichée. */
+export const withLockedClub = <T extends { club: { city: string } }>(dto: T): T => ({ ...dto, club: lockedClub(dto.club.city) });
+
 /**
  * Représentation publique d'un combattant : seule l'initiale du nom est partagée avec les autres clubs.
  * `discipline`, `fights`, `wins` (dont `koWins`, `tkoWins`) et `losses` décrivent le palmarès de la discipline recherchée (ou la principale) ;

@@ -42,7 +42,11 @@ export interface AnnouncementResponse {
   respondedAt: string | null;
   /** Proposition créée à l'acceptation (annonce SEEK) : écran « Contact débloqué ». */
   proposalId: string | null;
-  club: { id: string; name: string };
+  /** Nul tant que le combattant n'est pas débloqué (crédits) : son club et ses coordonnées restent masqués. */
+  club: { id: string; name: string; city?: string } | null;
+  /** Ville du club qui a répondu : toujours visible, même avant le déblocage. */
+  clubCity: string;
+  unlocked: boolean;
   fighter: Fighter;
   compatibility: "very" | "ok";
 }

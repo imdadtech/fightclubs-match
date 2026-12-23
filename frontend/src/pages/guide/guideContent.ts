@@ -69,7 +69,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       { text: "Dans « Annonces », crée une nouvelle annonce. Choisis un combattant pour lui chercher un adversaire, ou « Aucun combattant précis » pour chercher un combattant (gala, tournoi…).", image: { src: "/guide/annonce-formulaire.png", alt: "Formulaire Nouvelle annonce avec le nombre de clubs qui la recevront" } },
       { text: "Indique la discipline, la catégorie de poids, la date, le lieu et, si tu veux, l'expérience demandée et la bourse. Le formulaire annonce combien de clubs seront prévenus." },
       { text: "À la publication, chaque club compatible reçoit un e-mail et une notification." },
-      { text: "Les clubs répondent en proposant un combattant. Accepte ou décline chaque réponse : en cas d'acceptation, les coordonnées sont échangées." },
+      { text: "Les clubs répondent en proposant un combattant. Tu vois son profil, mais pas son club : débloque-le avec 1 crédit pour voir le club et ses coordonnées. Accepte ou décline chaque réponse." },
       { text: "Quand l'affaire est réglée, clôture l'annonce : adversaire trouvé, combat annulé ou autre raison.", image: { src: "/guide/annonce-detail.png", alt: "Détail d'une annonce active avec le bouton Clôturer l'annonce et le rappel qu'elle ne se modifie pas" } },
     ],
     tips: [
@@ -112,6 +112,6 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       { text: "Chaque fiche détaillée coûte 1 crédit, une seule fois." },
       { text: "Dans « Crédits », consulte ton solde et ton historique, et achète un lot de crédits par carte bancaire.", image: { src: "/guide/credits.png", alt: "Écran Crédits avec le solde, l'achat et l'historique" } },
     ],
-    tips: ["Publier une annonce, répondre à une annonce et organiser un interclub ne coûtent aucun crédit."],
+    tips: ["Publier une annonce, répondre à une annonce et organiser un interclub ne coûtent aucun crédit. Seul le déblocage coûte 1 crédit : celui d'une fiche détaillée, ou celui du club d'un combattant proposé en réponse à ton annonce."],
   },
 ];

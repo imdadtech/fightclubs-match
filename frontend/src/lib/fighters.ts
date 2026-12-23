@@ -217,6 +217,9 @@ export interface Proposal {
   /** Réclamation ouverte contre le résultat : `mine` = venue de mon club, `theirs` = venue de l'autre. */
   claim: { mine: boolean; theirs: boolean } | null;
   direction: "received" | "sent";
+  /** Proposition née d'une annonce : le club du combattant proposé est masqué tant qu'il n'est pas débloqué. */
+  clubLocked?: boolean;
+  announcementId?: string | null;
   from: Fighter;
   to: Fighter;
 }

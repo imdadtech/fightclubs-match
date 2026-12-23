@@ -6,6 +6,8 @@ import ResponseList from "../../components/molecules/announcement/ResponseList";
 import BackLink from "../../components/molecules/interclub/InterclubBack";
 import StateMessage from "../../components/molecules/StateMessage";
 import { acceptResponse, announcementTitle, criteriaLabel, declineResponse, formatDay } from "../../lib/announcements";
+import { ApiError } from "../../lib/api";
+import { unlockOpponent } from "../../lib/credits";
 import type { AnnouncementDetail as Detail, AnnouncementResponse } from "../../lib/announcements";
 import { criteriaForFighter, disciplineLabel, fighterName, formatWeight } from "../../lib/fighters";
 import { useSearch } from "../search/useSearch";
@@ -48,9 +50,11 @@ function AnnouncementDetail() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const { fighters, setCriteria } = useSearch();
-  const { announcement: a, fallback } = useAnnouncement(id, { to: "/annonces", label: "Mes annonces" });
+  const { announcement: a, fallback, reload } = useAnnouncement(id, { to: "/annonces", label: "Mes annonces" });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string>();
+  const [unlockingId, setUnlockingId] = useState<string | null>(null);
+  const [needCredits, setNeedCredits] = useState(false);
   if (!a) return fallback;
 
   const active = a.status === "ACTIVE";
@@ -63,7 +67,12 @@ function AnnouncementDetail() {
     try {
       if (accept) {
         const { proposalId } = await acceptResponse(a.id, r.id);
-        navigate(proposalId ? `/notifications/${proposalId}` : `/annonces/${a.id}/reponses/${r.id}/contact`);
+        // Les coordonnées ne s'affichent qu'une fois le combattant débloqué : sinon on reste ici, où le bouton le débloque.
+        if (r.unlocked) navigate(proposalId ? `/notifications/${proposalId}` : `/annonces/${a.id}/reponses/${r.id}/contact`);
+        else {
+          reload();
+          setBusyId(null);
+        }
       } else {
         await declineResponse(a.id, r.id);
         navigate("/annonces");
@@ -72,6 +81,21 @@ function AnnouncementDetail() {
       setError("Ta réponse n'a pas pu être enregistrée. Recharge la page et réessaie.");
       setBusyId(null);
     }
+  };
+
+  const unlock = async (r: AnnouncementResponse) => {
+    setUnlockingId(r.id);
+    setError(undefined);
+    setNeedCredits(false);
+    try {
+      await unlockOpponent(r.fighter.id);
+      reload();
+    } catch (err) {
+      const short = err instanceof ApiError && err.code === "insufficient_credits";
+      setNeedCredits(short);
+      setError(short ? "Tu n'as pas assez de crédits pour débloquer ce club." : "Le déblocage a échoué. Réessaie dans un instant.");
+    }
+    setUnlockingId(null);
   };
 
   const viewProfile = own
@@ -130,6 +154,11 @@ function AnnouncementDetail() {
       <div className="flex flex-col gap-3.5 min-[900px]:gap-3">
         <span className={eyebrow}>Réponses reçues · {a.responses.length}</span>
         {error && <StateMessage alert>{error}</StateMessage>}
+        {needCredits && (
+          <ButtonLink to="/credits/tarifs" size="sm" variant="secondary" flat className="self-start">
+            Acheter des crédits
+          </ButtonLink>
+        )}
         {a.responses.length === 0 ? (
           <StateMessage>
             {active ? "Aucune réponse pour l'instant. Tu es notifié dès qu'un club propose un combattant." : "Aucun club n'a répondu à cette annonce."}
@@ -144,6 +173,8 @@ function AnnouncementDetail() {
             onDecline={(r) => void answer(r, false)}
             onViewProfile={viewProfile}
             contactTo={contactTo}
+            onUnlock={(r) => void unlock(r)}
+            unlockingId={unlockingId}
           />
         )}
       </div>

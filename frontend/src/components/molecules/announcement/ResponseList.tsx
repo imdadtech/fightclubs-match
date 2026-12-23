@@ -21,7 +21,13 @@ interface ResponseListProps {
   onViewProfile?: (r: AnnouncementResponse) => void;
   /** Écran du contact débloqué d'une réponse acceptée. */
   contactTo: (r: AnnouncementResponse) => string;
+  /** Débloque le combattant (club et coordonnées) avec des crédits. */
+  onUnlock: (r: AnnouncementResponse) => void;
+  /** Id de la réponse dont le déblocage est en cours. */
+  unlockingId: string | null;
 }
+
+const clubName = (r: AnnouncementResponse) => r.club?.name ?? `Club masqué · ${r.clubCity}`;
 
 const compatibility = (r: AnnouncementResponse) =>
   r.status === "DECLINED" ? (
@@ -39,7 +45,7 @@ const handledLabel = (r: AnnouncementResponse) =>
   `${r.status === "ACCEPTED" ? "Acceptée" : "Déclinée"} · ${relativeTime(r.respondedAt ?? r.createdAt).toLowerCase()}`;
 
 /** Réponses reçues : une carte par réponse sur mobile, tableau sur desktop. Une réponse déclinée est à opacité 0,75. */
-function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecline, onViewProfile, contactTo }: ResponseListProps) {
+function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecline, onViewProfile, contactTo, onUnlock, unlockingId }: ResponseListProps) {
   const who = (r: AnnouncementResponse) => `${fighterName(r.fighter)} · ${formatWeight(closestWeight(r.fighter, weightClassKg))}`;
   const pending = (r: AnnouncementResponse) => open && r.status === "PENDING";
   const actions = (r: AnnouncementResponse, desktop: boolean) => (
@@ -48,7 +54,7 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
         size="sm"
         disabled={busyId !== null}
         onClick={() => onAccept(r)}
-        aria-label={`Accepter ${fighterName(r.fighter)} (${r.club.name})`}
+        aria-label={`Accepter ${fighterName(r.fighter)} (${clubName(r)})`}
         className={desktop ? "!min-h-10 flex-none !px-4 !text-[16px]" : "flex-1 !px-4.5 !text-[16px]"}
       >
         Accepter
@@ -59,7 +65,7 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
         flat
         disabled={busyId !== null}
         onClick={() => onDecline(r)}
-        aria-label={`Décliner ${fighterName(r.fighter)} (${r.club.name})`}
+        aria-label={`Décliner ${fighterName(r.fighter)} (${clubName(r)})`}
         className={desktop ? "!min-h-10 flex-none !px-4 !text-[16px]" : "flex-1 !px-4.5 !text-[16px]"}
       >
         Décliner
@@ -67,13 +73,38 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
     </>
   );
 
+  // Club masqué : un bouton le débloque avec des crédits (sauf réponse déclinée).
+  const unlock = (r: AnnouncementResponse) =>
+    !r.unlocked &&
+    r.status !== "DECLINED" && (
+      <Button
+        size="sm"
+        variant="secondary"
+        flat
+        disabled={unlockingId !== null}
+        onClick={() => onUnlock(r)}
+        aria-label={`Débloquer le club de ${fighterName(r.fighter)}`}
+        className="self-start !px-3.5 !text-[13px]"
+      >
+        {unlockingId === r.id ? "Déblocage…" : "Débloquer le club · 1 crédit"}
+      </Button>
+    );
+  const contact = (r: AnnouncementResponse, className: string) =>
+    r.unlocked ? (
+      <Link to={contactTo(r)} className={`${className} ${link}`}>
+        Voir le contact
+      </Link>
+    ) : (
+      unlock(r)
+    );
+
   return (
     <>
       <ul className="m-0 flex list-none flex-col gap-3.5 p-0 min-[900px]:hidden">
         {responses.map((r) => (
           <li key={r.id} className={`flex flex-col gap-2 rounded-lg bg-surface-raised p-3.5 shadow-soft ${r.status === "DECLINED" ? "opacity-75" : ""}`}>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-bold text-ink-muted">{r.club.name}</span>
+              <span className="text-[12px] font-bold text-ink-muted">{clubName(r)}</span>
               {r.isNew && r.status === "PENDING" ? (
                 <Pill tone="blue">Nouvelle</Pill>
               ) : (
@@ -91,11 +122,8 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
               </button>
             )}
             {pending(r) && <div className="flex gap-2">{actions(r, false)}</div>}
-            {r.status === "ACCEPTED" && (
-              <Link to={contactTo(r)} className={`self-start text-[13px] ${link}`}>
-                Voir le contact
-              </Link>
-            )}
+            {!r.unlocked && r.status !== "DECLINED" && unlock(r)}
+            {r.status === "ACCEPTED" && r.unlocked && contact(r, "self-start text-[13px]")}
           </li>
         ))}
       </ul>
@@ -109,7 +137,7 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
         {responses.map((r) => (
           <div key={r.id} className={`grid ${columns} min-h-19 items-center gap-3 border-b border-line px-6 text-[15px] last:border-b-0`}>
             <div className="min-w-0">
-              <strong>{r.club.name}</strong>
+              <strong>{clubName(r)}</strong>
               {r.isNew && r.status === "PENDING" && (
                 <div>
                   <Pill tone="blue">Nouvelle</Pill>
@@ -133,11 +161,12 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
             </div>
             <span>{compatibility(r)}</span>
             {pending(r) ? (
-              <span className="flex gap-2">{actions(r, true)}</span>
+              <span className="flex flex-col items-start gap-2">
+                <span className="flex gap-2">{actions(r, true)}</span>
+                {unlock(r)}
+              </span>
             ) : r.status === "ACCEPTED" ? (
-              <Link to={contactTo(r)} className={`text-[14px] ${link}`}>
-                Voir le contact
-              </Link>
+              contact(r, "text-[14px]")
             ) : (
               <span className="text-[14px] text-ink-muted">{handledLabel(r)}</span>
             )}
