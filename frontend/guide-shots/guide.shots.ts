@@ -5,16 +5,15 @@ import type { APIRequestContext, Page } from "@playwright/test";
 
 const API = "http://localhost:3100";
 const OUT = "public/guide";
-const run = Date.now().toString(36);
 
-async function signUp(request: APIRequestContext, name: string, city: string, postalCode: string) {
+async function signUp(request: APIRequestContext, name: string, city: string, postalCode: string, email: string) {
   const res = await request.post(`${API}/auth/signup/club`, {
     data: {
       club: { name, city, postalCode, disciplines: ["BOXE_ANGLAISE"], federations: ["FFB"] },
       manager: {
         firstName: "Karim",
         lastName: "Benali",
-        email: `guide-${run}-${postalCode}@example.com`,
+        email,
         password: "motdepasse1",
         phoneHasWhatsapp: false,
         contacts: { email: true, phone: false },
@@ -51,14 +50,14 @@ const shot = (page: Page, name: string) => page.screenshot({ path: `${OUT}/${nam
 test("captures du guide", async ({ browser }) => {
   test.setTimeout(120_000);
   const marseille = await browser.newContext();
-  await signUp(marseille.request, "Fight Club Marseille", "Marseille", "13001");
+  await signUp(marseille.request, "Fight Club Marseille", "Marseille", "13001", "contact@fightclub-marseille.example.com");
   for (const f of [fighter("Yanis", "Mansouri", "2001-04-12", 71, 9, 6), fighter("Lucas", "Moreau", "2000-08-30", 75, 14, 9)]) {
     await post(marseille.request, "/fighters", f);
   }
 
   const context = await browser.newContext({ viewport: { width: 1100, height: 720 } });
   const page = await context.newPage();
-  await signUp(context.request, "Boxing Club Belleville", "Paris", "75020");
+  await signUp(context.request, "Boxing Club Belleville", "Paris", "75020", "contact@boxing-belleville.example.com");
   const mine = await post<{ id: string }>(context.request, "/fighters", fighter("Rayan", "Kaci", "1999-09-02", 71, 12, 8));
   await post(context.request, "/fighters", fighter("Sofiane", "Haddad", "2002-01-20", 67, 4, 3));
 
