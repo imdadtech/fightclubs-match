@@ -174,15 +174,86 @@ function EmptyCalendarIllustration() {
   );
 }
 
+/** Illustration « annonce introuvable » : une affiche scotchée avec un point d'interrogation. */
+function MissingAnnouncementIllustration() {
+  return (
+    <svg
+      viewBox="0 0 220 140"
+      className="h-auto w-50 min-[900px]:w-60"
+      aria-hidden="true"
+      fill="none"
+    >
+      {/* Ombre dure */}
+      <rect x="64" y="20" width="100" height="112" rx="8" fill="var(--color-ink)" />
+      {/* Affiche */}
+      <rect
+        x="60"
+        y="16"
+        width="100"
+        height="112"
+        rx="8"
+        fill="var(--color-surface-raised)"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
+      />
+      {/* Titre en pointillés */}
+      <path
+        d="M76 36H144"
+        stroke="var(--color-line-strong)"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeDasharray="10 8"
+      />
+      {/* Point d'interrogation */}
+      <circle
+        cx="110"
+        cy="76"
+        r="24"
+        fill="var(--color-corner-red)"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
+      />
+      <path
+        d="M101 70a9 9 0 1 1 13 8c-3 2-4 4-4 7"
+        stroke="#fff"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <circle cx="110" cy="93" r="2.5" fill="#fff" />
+      {/* Lignes de texte vides */}
+      <path
+        d="M76 112H144"
+        stroke="var(--color-line-strong)"
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeDasharray="6 6"
+      />
+      {/* Ruban adhésif */}
+      <rect
+        x="88"
+        y="8"
+        width="44"
+        height="14"
+        rx="2"
+        fill="var(--color-tape)"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
+        transform="rotate(-6 110 15)"
+      />
+    </svg>
+  );
+}
+
 const illustrations = {
   ring: EmptyRingIllustration,
   calendar: EmptyCalendarIllustration,
+  missing: MissingAnnouncementIllustration,
 };
 
 interface EmptyStateProps {
   title?: string;
   children?: string;
-  /** `ring` (défaut) : quelque chose à ajouter ; `calendar` : rien de prévu pour l'instant. */
+  /** `ring` (défaut) : quelque chose à ajouter ; `calendar` : rien de prévu pour l'instant ; `missing` : élément introuvable. */
   illustration?: keyof typeof illustrations;
 }
 
