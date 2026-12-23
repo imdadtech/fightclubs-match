@@ -1,7 +1,8 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
-import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
+import { isOpponentUnlocked, unlockedFighterIds } from "../credit/credit.service.js";
+import { toFighterDto, withLockedClub, withRelations } from "../fighter/fighter.dto.js";
 import { mailClub } from "../notification/mail.js";
 import { notifyClub } from "../notification/push.js";
 import {
@@ -83,17 +84,15 @@ function mailAnnouncement(clubId: string, a: { id: string; weightClassKg: number
 function mailResponse(
   a: { id: string; clubId: string; fightDate: Date; place: string },
   fighter: { firstName: string; lastName: string; weightClassesKg: number[] },
-  responderClub: string,
 ) {
   const origin = process.env.FRONTEND_URL ?? "http://localhost:5173";
   const name = `${fighter.firstName} ${fighter.lastName.charAt(0)}.`;
   return mailClub(a.clubId, {
     subject: `Nouvelle réponse à votre annonce : ${name}`,
     title: "Un club vous propose un combat",
-    intro: `${responderClub} répond à votre annonce en vous proposant un combattant. Consultez sa fiche, puis acceptez ou déclinez.`,
+    intro: "Un club répond à votre annonce en vous proposant un combattant. Consultez son profil, puis acceptez ou déclinez. Le club et ses coordonnées se débloquent avec 1 crédit.",
     details: [
       `Combattant proposé : ${name} (${fighter.weightClassesKg.map((kg) => `−${String(kg).replace(".", ",")} kg`).join(" / ")})`,
-      `Club : ${responderClub}`,
       `Date du combat : ${a.fightDate.toLocaleDateString("fr-FR", { timeZone: "UTC" })}`,
       `Lieu : ${a.place}`,
     ],
@@ -166,10 +165,11 @@ export async function getAnnouncement(req: Request, res: Response) {
   if (!a) return;
   const responses = await prisma.announcementResponse.findMany({
     where: { announcementId: a.id },
-    include: { club: { select: { id: true, name: true } }, fighter: { include: withRelations } },
+    include: { club: { select: { id: true, name: true, city: true } }, fighter: { include: withRelations } },
     orderBy: { createdAt: "desc" },
   });
   await prisma.announcementResponse.updateMany({ where: { announcementId: a.id, seenAt: null }, data: { seenAt: new Date() } });
+  const unlocked = await unlockedFighterIds(req.clubId!, responses.map((r) => r.fighterId));
 
   res.json({
     ...toAnnouncementDto(a),
@@ -180,8 +180,11 @@ export async function getAnnouncement(req: Request, res: Response) {
       createdAt: r.createdAt,
       respondedAt: r.respondedAt,
       proposalId: r.proposalId,
-      club: r.club,
-      fighter: toFighterDto(r.fighter, a.discipline),
+      // Le profil du combattant est visible ; son club l'est seulement une fois le combattant débloqué (crédits).
+      unlocked: unlocked.has(r.fighterId),
+      club: unlocked.has(r.fighterId) ? r.club : null,
+      clubCity: r.club.city,
+      fighter: unlocked.has(r.fighterId) ? toFighterDto(r.fighter, a.discipline) : withLockedClub(toFighterDto(r.fighter, a.discipline)),
       compatibility: responseCompatibility(a, r.fighter),
     })),
   });
@@ -292,6 +295,9 @@ export async function getResponseContact(req: Request, res: Response) {
   if (!r || !a || (a.clubId !== req.clubId && r.clubId !== req.clubId)) return res.status(404).json({ error: "response_not_found" });
   if (r.status !== "ACCEPTED") return res.status(403).json({ error: "not_accepted" });
 
+  // Le club qui a publié ne reçoit les coordonnées du club qui a répondu qu'après avoir débloqué son combattant.
+  if (a.clubId === req.clubId && !(await isOpponentUnlocked(req.clubId, r.fighterId))) return res.status(403).json({ error: "locked" });
+
   const other = a.clubId === req.clubId ? r.clubId : a.clubId;
   res.json({
     announcement: toAnnouncementDto(a),
@@ -331,8 +337,8 @@ export async function listReceived(req: Request, res: Response) {
 }
 
 /**
- * Répondre à une annonce reçue en proposant un de mes combattants. Le club qui a publié peut ensuite voir sa fiche
- * sans dépenser de crédit.
+ * Répondre à une annonce reçue en proposant un de mes combattants. Le club qui a publié voit son profil, mais pas
+ * son club ni ses coordonnées : il les débloque avec des crédits (`unlockOpponent`).
  */
 export async function respond(req: Request, res: Response) {
   const parsed = respondSchema.safeParse(req.body);
@@ -354,11 +360,9 @@ export async function respond(req: Request, res: Response) {
 
   const created = await prisma.$transaction(async (tx) => {
     const response = await tx.announcementResponse.create({ data: { announcementId: a.id, clubId: req.clubId!, fighterId: fighter.id } });
-    await tx.opponentUnlock.createMany({ data: [{ clubId: a.clubId, fighterId: fighter.id }], skipDuplicates: true });
     return response;
   });
-  void prisma.club.findUnique({ where: { id: req.clubId }, select: { name: true } }).then((c) => mailResponse(a, fighter, c?.name ?? "Un club"))
-    .catch(() => undefined); // l'envoi ne doit jamais casser la réponse
+  void mailResponse(a, fighter);
   void notifyClub(
     a.clubId,
     { title: "Nouvelle réponse à ton annonce", body: `${fighter.firstName} ${fighter.lastName.charAt(0)}. · ${pushTitle(a, a.club.name)}` },

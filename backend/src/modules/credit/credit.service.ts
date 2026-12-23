@@ -18,6 +18,13 @@ export async function getBalance(clubId: string): Promise<number> {
 export const isOpponentUnlocked = async (clubId: string, fighterId: string) =>
   Boolean(await prisma.opponentUnlock.findUnique({ where: { clubId_fighterId: { clubId, fighterId } } }));
 
+/** Parmi ces combattants, ceux que le club a débloqués. */
+export async function unlockedFighterIds(clubId: string, fighterIds: string[]): Promise<Set<string>> {
+  if (fighterIds.length === 0) return new Set();
+  const rows = await prisma.opponentUnlock.findMany({ where: { clubId, fighterId: { in: fighterIds } }, select: { fighterId: true } });
+  return new Set(rows.map((r) => r.fighterId));
+}
+
 /**
  * Débloque la fiche d'un adversaire pour un club : 1 crédit, une seule fois (la fiche reste ensuite accessible).
  * Le débit est conditionnel (`credits >= coût`), donc le solde ne passe jamais sous zéro, même en cas de clics simultanés.
