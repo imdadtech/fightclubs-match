@@ -50,5 +50,16 @@ export async function syncPush(): Promise<void> {
   }
 }
 
+/** Clic sur une notification alors que l'app est ouverte : affiche l'écran demandé par le service worker. */
+export function listenNotificationClicks(): void {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.addEventListener("message", (event) => {
+    // Chargement complet : les données sont à jour même si l'écran visé est déjà affiché.
+    if (event.data?.type === "notification_click") window.location.assign(event.data.url);
+  });
+  // Avec `addEventListener`, les messages ne sont distribués qu'après cet appel.
+  navigator.serviceWorker.startMessages();
+}
+
 /** Retire le jeton côté API (déconnexion). Ne lève jamais. */
 export const disablePush = () => api("/notifications/token", { method: "DELETE" }).catch(() => undefined);
