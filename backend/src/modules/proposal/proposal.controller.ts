@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
 import type { Discipline } from "../../generated/prisma/enums.js";
 import { notifyClub } from "../notification/push.js";
+import { notifyAnswered, notifyConfirmed, notifyResult } from "./proposal.notifications.js";
 import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
 import { createProposalSchema, listProposalsQuerySchema, proposalResultSchema, resultClaimSchema } from "./proposal.schemas.js";
 
@@ -104,6 +105,7 @@ async function respond(req: Request, res: Response, status: "ACCEPTED" | "DECLIN
     data: { status, respondedAt: new Date() },
     include: proposalInclude,
   });
+  notifyAnswered(updated, status === "ACCEPTED");
   res.json(toProposalDto(updated, req.clubId!));
 }
 
@@ -150,7 +152,10 @@ export async function confirmProposal(req: Request, res: Response) {
   if (!p) return;
   if (p.status !== "ACCEPTED") return res.status(403).json({ error: "not_accepted" });
   const field = p.fromFighter.clubId === req.clubId ? "fromConfirmedAt" : "toConfirmedAt";
+  const other = field === "fromConfirmedAt" ? p.toConfirmedAt : p.fromConfirmedAt;
   await prisma.proposal.update({ where: { id: p.id }, data: { [field]: p[field] ?? new Date() } });
+  // Seulement à la première confirmation de ce club : une confirmation répétée ne renvoie rien.
+  if (!p[field]) notifyConfirmed(p, req.clubId!, Boolean(other));
   return getContact(req, res);
 }
 
@@ -204,6 +209,7 @@ export async function recordResult(req: Request, res: Response) {
   });
   if (!claimed) return res.status(409).json({ error: "result_already_recorded" });
 
+  notifyResult(p, req.clubId!, winner);
   res.json(toProposalDto((await findProposal(p.id))!, req.clubId!));
 }
 
