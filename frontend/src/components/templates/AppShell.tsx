@@ -63,7 +63,7 @@ function AppShell({
   mobileLogout,
 }: AppShellProps) {
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink min-[900px]:flex-row">
+    <div className="flex h-screen-app flex-col overflow-hidden bg-canvas text-ink min-[900px]:flex-row">
       <aside className="hidden w-65 flex-none flex-col gap-6 border-r border-line bg-surface-raised px-5 py-8 min-[900px]:flex">
         <AppLogo className="pl-3.5 text-[24px]" />
         <nav className="flex flex-col gap-1.5" aria-label="Navigation principale">

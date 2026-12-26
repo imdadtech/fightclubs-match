@@ -162,7 +162,7 @@ function ClubOnboarding() {
   const keyboardInset = useKeyboardInset();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-ink min-[900px]:grid min-[900px]:grid-cols-[480px_1fr]">
+    <div className="flex min-h-screen-app flex-col bg-canvas text-ink min-[900px]:grid min-[900px]:grid-cols-[480px_1fr]">
       <div className="flex flex-col items-start px-4 pt-4 min-[900px]:gap-5 min-[900px]:px-12 min-[900px]:py-10">
         <div className="flex flex-col items-start">
           <AppLogo className="text-[22px] min-[900px]:text-[26px]" />

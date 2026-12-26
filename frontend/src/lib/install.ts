@@ -15,10 +15,18 @@ export const isStandalone = () =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true ||
   window.matchMedia?.("(display-mode: standalone)").matches === true;
 
+/**
+ * `ready` : la fenêtre du navigateur peut s'ouvrir ; `used` : elle a déjà servi sans que l'app soit installée ;
+ * `none` : le navigateur ne propose rien (app déjà installée, ou iPhone).
+ */
+export type InstallState = "none" | "ready" | "used";
+
 let deferred: InstallPromptEvent | null = null;
+let state: InstallState = "none";
 const listeners = new Set<() => void>();
 
-const setDeferred = (event: InstallPromptEvent | null) => {
+const update = (next: InstallState, event: InstallPromptEvent | null = null) => {
+  state = next;
   deferred = event;
   listeners.forEach((listener) => listener());
 };
@@ -26,13 +34,13 @@ const setDeferred = (event: InstallPromptEvent | null) => {
 // Écouté dès le chargement du module : le navigateur peut émettre l'événement avant le premier rendu.
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
-  setDeferred(event as InstallPromptEvent);
+  update("ready", event as InstallPromptEvent);
 });
-window.addEventListener("appinstalled", () => setDeferred(null));
+window.addEventListener("appinstalled", () => update("none"));
 
-export const getInstallPrompt = () => deferred;
+export const getInstallState = () => state;
 
-export function subscribeInstallPrompt(listener: () => void) {
+export function subscribeInstall(listener: () => void) {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
@@ -43,6 +51,6 @@ export function subscribeInstallPrompt(listener: () => void) {
 export async function promptInstall() {
   const event = deferred;
   if (!event) return;
-  setDeferred(null);
+  update("used");
   await event.prompt();
 }

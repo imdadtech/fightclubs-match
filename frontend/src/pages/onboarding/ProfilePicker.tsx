@@ -26,7 +26,7 @@ const profiles: ProfileCardProps[] = [
 
 function ProfilePicker() {
   return (
-    <div className="min-h-dvh bg-canvas text-ink md:flex">
+    <div className="min-h-screen-app bg-canvas text-ink md:flex">
       <div className="hidden md:block md:w-2/5 md:flex-none lg:w-1/2">
         <img
           className="sticky top-0 h-dvh w-full object-cover"
