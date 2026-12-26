@@ -105,6 +105,19 @@
   --shadow-poster: 4px 4px 0 0 #24160f;
 }
 
+/* Hauteur d'écran disponible : le bandeau d'installation (44 px), quand il est affiché, en prend une partie. */
+:root:has([data-install-bar]) {
+  --install-bar: 44px;
+}
+
+@utility h-screen-app {
+  height: calc(100dvh - var(--install-bar, 0px));
+}
+
+@utility min-h-screen-app {
+  min-height: calc(100dvh - var(--install-bar, 0px));
+}
+
 @layer base {
   /* Les maquettes n'imposent pas d'interligne global (line-height: normal). */
   html,

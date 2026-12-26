@@ -11,7 +11,7 @@ interface PublicMessageProps {
 /** Écran plein page du parcours par lien (confirmation, lien expiré…), sans navigation. */
 function PublicMessage({ tone, title, children }: PublicMessageProps) {
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
+    <div className="flex min-h-screen-app flex-col bg-canvas text-ink">
       <div className="flex-none px-4 pt-5 min-[900px]:px-12 min-[900px]:py-10">
         <AppLogo className="text-[22px] min-[900px]:text-[26px]" />
       </div>

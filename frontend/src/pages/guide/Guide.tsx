@@ -20,7 +20,7 @@ function Guide() {
   }, [hash]);
 
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
+    <div className="min-h-screen-app bg-canvas text-ink">
       <header className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
         <Link to="/" className="text-ink no-underline hover:text-ink">
           <AppLogo className="text-[22px] sm:text-[26px]" />

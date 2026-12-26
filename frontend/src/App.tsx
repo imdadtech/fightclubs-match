@@ -1,4 +1,5 @@
 import { Outlet, Route, Routes } from "react-router-dom";
+import InstallPrompt from "./components/molecules/InstallPrompt";
 import AnnouncementClose from "./pages/announcements/AnnouncementClose";
 import AnnouncementContact from "./pages/announcements/AnnouncementContact";
 import AnnouncementDetail from "./pages/announcements/AnnouncementDetail";
@@ -49,6 +50,7 @@ function ClubArea() {
 function App() {
   return (
     <AuthProvider>
+      <InstallPrompt />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/guide" element={<Guide />} />

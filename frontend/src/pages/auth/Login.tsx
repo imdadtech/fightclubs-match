@@ -35,7 +35,7 @@ function Login() {
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-100 flex-col justify-center gap-6 px-4 py-8">
+    <main className="mx-auto flex min-h-screen-app w-full max-w-100 flex-col justify-center gap-6 px-4 py-8">
       <AppLogo />
       <div>
         <h1 className="m-0 font-display text-[30px] leading-8 font-black tracking-[-0.01em]">Connexion</h1>
