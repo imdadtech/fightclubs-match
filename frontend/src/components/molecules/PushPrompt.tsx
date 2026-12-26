@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
+import { isIos, isStandalone } from "../../lib/install";
 import { enablePush, pushSupport } from "../../lib/push";
 import type { PushSupport } from "../../lib/push";
 import Button from "../atoms/Buttons";
 import StateMessage from "./StateMessage";
 
 /** iPhone/iPad hors app installée : Safari et Chrome n'y exposent pas les notifications push. */
-const needsInstall =
-  /iPad|iPhone|iPod/.test(navigator.userAgent) &&
-  !(navigator as Navigator & { standalone?: boolean }).standalone &&
-  !window.matchMedia("(display-mode: standalone)").matches;
+const needsInstall = isIos() && !isStandalone();
 
 /**
  * Invite à activer les notifications push. Si l'autorisation est déjà donnée, le jeton est simplement
