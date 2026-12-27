@@ -54,6 +54,12 @@ export const TrashIcon = () => (
     <path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3" />
   </Icon>
 );
+export const ClipboardIcon = () => (
+  <Icon>
+    <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+    <path d="M9 3h6v4H9zM9 14l2 2 4-4" />
+  </Icon>
+);
 export const ChevronLeftIcon = () => (
   <Icon size={20} strokeWidth={2.4}>
     <path d="m15 18-6-6 6-6" />

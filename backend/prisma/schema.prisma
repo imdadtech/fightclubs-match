@@ -55,6 +55,8 @@ model Club {
   interclubGuests     InterclubClub[]
   announcements       Announcement[]
   events              ClubEvent[]
+  members             Member[]
+  courses             Course[]
   // Annonces d'autres clubs reçues (ciblage) et réponses envoyées
   announcementInbox   AnnouncementTarget[]
   announcementAnswers AnnouncementResponse[]
@@ -152,6 +154,8 @@ model Fighter {
   proposalsReceived   Proposal[]             @relation("ProposalTo")
   announcements       Announcement[]
   announcementAnswers AnnouncementResponse[]
+  // Adhérent correspondant, s'il s'entraîne au club (présences)
+  member              Member?
   createdAt           DateTime               @default(now())
   updatedAt           DateTime               @updatedAt
 
@@ -473,4 +477,64 @@ model ClubEvent {
 
   @@index([clubId])
   @@index([eventDate])
+}
+
+// Adhérent du club, pour le suivi des présences. Distinct du combattant : un combattant qui s'entraîne au club est un
+// adhérent relié à sa fiche ; tout adhérent n'est pas combattant. Aucune donnée de contact (des mineurs sont concernés).
+model Member {
+  id          String       @id @default(uuid())
+  club        Club         @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId      String
+  firstName   String       @db.VarChar(60)
+  lastName    String       @db.VarChar(60)
+  fighter     Fighter?     @relation(fields: [fighterId], references: [id], onDelete: SetNull)
+  fighterId   String?      @unique
+  // Adhérent parti : il n'est plus appelé, son historique reste.
+  archivedAt  DateTime?
+  courses     Course[]
+  attendances Attendance[]
+  createdAt   DateTime     @default(now())
+
+  @@index([clubId])
+}
+
+// Cours régulier du club (ex. « Adultes, boxe anglaise »).
+model Course {
+  id         String            @id @default(uuid())
+  club       Club              @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId     String
+  name       String            @db.VarChar(60)
+  // Cours supprimé : masqué, ses séances restent dans les statistiques des adhérents.
+  archivedAt DateTime?
+  members    Member[]
+  sessions   TrainingSession[]
+  createdAt  DateTime          @default(now())
+
+  @@index([clubId])
+}
+
+// Séance dont l'appel a été fait (une séance sans appel n'existe pas).
+model TrainingSession {
+  id          String       @id @default(uuid())
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId    String
+  date        DateTime     @db.Date
+  // Heure « 19:00 », vide si non précisée
+  startTime   String       @default("") @db.VarChar(5)
+  attendances Attendance[]
+  createdAt   DateTime     @default(now())
+
+  @@unique([courseId, date, startTime])
+}
+
+model Attendance {
+  session       TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sessionId     String
+  member        Member          @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  memberId      String
+  present       Boolean
+  absenceReason String?         @db.VarChar(200)
+
+  @@id([sessionId, memberId])
+  @@index([memberId])
 }

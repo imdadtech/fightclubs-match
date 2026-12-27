@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../atoms/Buttons";
 import AppLogo from "../atoms/AppLogo";
-import { BellIcon, CalendarIcon, CoinIcon, MegaphoneIcon, ProfileIcon, SearchIcon, UsersIcon } from "../atoms/NavIcons";
+import { BellIcon, CalendarIcon, ClipboardIcon, CoinIcon, MegaphoneIcon, ProfileIcon, SearchIcon, UsersIcon } from "../atoms/NavIcons";
 
 /** `short` : libellé de la barre d'onglets mobile quand le nom entier ne tient pas dans une colonne. */
 const links: { to: string; label: string; short?: string; icon: ReactNode }[] = [
@@ -14,6 +14,9 @@ const links: { to: string; label: string; short?: string; icon: ReactNode }[] = 
   { to: "/notifications", label: "Notifications", short: "Notifs", icon: <BellIcon /> },
   { to: "/credits", label: "Crédits", icon: <CoinIcon /> },
 ];
+
+/** Liens de la seule barre latérale : la barre d'onglets mobile est pleine, on y accède depuis « Profil ». */
+const sidebarLinks = [links[0], { to: "/presences", label: "Présences", icon: <ClipboardIcon /> }, ...links.slice(1)];
 
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink";
 
@@ -67,7 +70,7 @@ function AppShell({
       <aside className="hidden w-65 flex-none flex-col gap-6 border-r border-line bg-surface-raised px-5 py-8 min-[900px]:flex">
         <AppLogo className="pl-3.5 text-[24px]" />
         <nav className="flex flex-col gap-1.5" aria-label="Navigation principale">
-          {links.map(({ to, label, icon }) => (
+          {sidebarLinks.map(({ to, label, icon }) => (
             <NavLink
               key={to}
               to={to}

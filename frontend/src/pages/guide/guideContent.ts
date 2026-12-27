@@ -105,6 +105,23 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     ],
   },
   {
+    id: "presences",
+    title: "Suivre les présences",
+    summary: "Fais l'appel à chaque séance et suis l'assiduité de tes adhérents.",
+    steps: [
+      { text: "Ouvre « Présences » : sur ordinateur dans le menu de gauche, sur téléphone depuis « Profil »." },
+      { text: "Crée tes cours (par exemple « Adultes, boxe anglaise »)." },
+      { text: "Ajoute tes adhérents et inscris-les à leurs cours. « Ajouter mes combattants » reprend les fiches existantes sans les ressaisir." },
+      { text: "À chaque séance, fais l'appel : tout le monde est présent par défaut, touche les absents. Tu peux noter un motif." },
+      { text: "Dans les statistiques, consulte les présences et absences de chacun sur le mois, la saison ou depuis le début." },
+    ],
+    tips: [
+      "Seules les séances dont l'appel est validé comptent. Un appel se corrige ou se supprime à tout moment.",
+      "Les adhérents et les motifs d'absence sont visibles par ton club seulement. N'y note pas de détails médicaux.",
+      "Le suivi des présences est gratuit.",
+    ],
+  },
+  {
     id: "credits",
     title: "Les crédits",
     summary: "Les crédits servent à débloquer la fiche détaillée d'un adversaire.",

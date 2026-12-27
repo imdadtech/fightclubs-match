@@ -6,6 +6,10 @@ import AnnouncementDetail from "./pages/announcements/AnnouncementDetail";
 import AnnouncementForm from "./pages/announcements/AnnouncementForm";
 import AnnouncementList from "./pages/announcements/AnnouncementList";
 import AnnouncementPublished from "./pages/announcements/AnnouncementPublished";
+import AttendanceHome from "./pages/attendance/AttendanceHome";
+import Members from "./pages/attendance/Members";
+import RollCall from "./pages/attendance/RollCall";
+import Statistics from "./pages/attendance/Statistics";
 import EditClub from "./pages/club/EditClub";
 import Credits from "./pages/credits/Credits";
 import EventForm from "./pages/events/EventForm";
@@ -88,6 +92,10 @@ function App() {
             <Route path="/evenements" element={<EventList />} />
             <Route path="/evenements/nouveau" element={<EventForm />} />
             <Route path="/evenements/:id/modifier" element={<EventForm />} />
+            <Route path="/presences" element={<AttendanceHome />} />
+            <Route path="/presences/adherents" element={<Members />} />
+            <Route path="/presences/appel/:courseId" element={<RollCall />} />
+            <Route path="/presences/statistiques" element={<Statistics />} />
             <Route path="/profil" element={<Fighters />} />
             <Route path="/profil/club/modifier" element={<EditClub />} />
             <Route path="/profil/combattants/:id/modifier" element={<EditFighter />} />
