@@ -91,6 +91,11 @@ function Fighters() {
         </div>
       </div>
 
+      {/* Sur desktop, la barre latérale suffit. */}
+      <ButtonLink to="/presences" variant="secondary" className="flex-none self-start min-[900px]:hidden">
+        Suivre les présences
+      </ButtonLink>
+
       <ClubInfoCard />
 
       {load.status === "loading" && <StateMessage>Chargement de tes combattants…</StateMessage>}
