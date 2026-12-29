@@ -4,6 +4,7 @@ import cors from "cors";
 import express from "express";
 import { prisma } from "./db/prisma.js";
 import { logger } from "./lib/logger.js";
+import { apiLimiter } from "./lib/rateLimit.js";
 import { announcementRouter } from "./modules/announcement/announcement.routes.js";
 import { attendanceRouter } from "./modules/attendance/attendance.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
@@ -20,7 +21,11 @@ import { opponentRouter } from "./modules/opponent/opponent.routes.js";
 import { proposalRouter } from "./modules/proposal/proposal.routes.js";
 
 const app = express();
+// Cloud Run place un proxy devant l'API : sans cela, `req.ip` serait la sienne pour tout le monde.
+if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 app.use(cors({ origin: process.env.FRONTEND_URL ?? "http://localhost:5173", credentials: true }));
+// Après CORS, pour que le front puisse lire la réponse 429.
+app.use(apiLimiter);
 app.use(cookieParser());
 // Stripe signe le corps brut du webhook : il doit être lu avant `express.json()`.
 app.use(["/credits/webhook", "/api/credits/webhook"], express.raw({ type: "application/json" }));

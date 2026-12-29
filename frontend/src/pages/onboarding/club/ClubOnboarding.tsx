@@ -96,6 +96,8 @@ function ClubOnboarding() {
           setSubmitError(
             t("Certaines informations ne sont pas valides. Reviens sur les étapes précédentes pour les vérifier."),
           );
+        } else if (error instanceof ApiError && error.status === 429) {
+          setToast(t("Trop de tentatives. Réessaie dans quelques minutes."));
         } else {
           setToast(t("Une erreur s'est produite. Réessaie dans un instant."));
         }
