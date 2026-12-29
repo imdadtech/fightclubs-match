@@ -62,6 +62,7 @@ function submitErrorMessage(error: unknown): string {
     if (error.code === "invite_used" || error.code === "invite_expired" || error.code === "invite_not_found") {
       return t("Ce lien n'est plus valable. Demande un nouveau lien à ton club.");
     }
+    if (error.status === 429) return t("Trop de tentatives. Réessaie dans quelques minutes.");
     if (error.status === 400) return t("Certaines informations ne sont pas valides. Vérifie les deux étapes.");
   }
   return t("Le serveur ne répond pas. Réessaie dans un instant.");

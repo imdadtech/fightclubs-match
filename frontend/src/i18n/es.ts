@@ -927,6 +927,7 @@ const es: Record<string, string> = {
   "{n} sparrings": "{n} sparrings",
   "{n} combattant compatible": "{n} luchador compatible",
   "{n} combattants compatibles": "{n} luchadores compatibles",
+  "Trop de tentatives. Réessaie dans quelques minutes.": "Demasiados intentos. Vuelve a intentarlo dentro de unos minutos.",
 };
 
 export default es;

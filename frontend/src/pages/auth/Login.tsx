@@ -29,7 +29,9 @@ function Login() {
       setError(
         err instanceof ApiError && err.status === 401
           ? t("E-mail ou mot de passe incorrect.")
-          : t("Connexion impossible pour le moment. Réessaie dans un instant."),
+          : err instanceof ApiError && err.status === 429
+            ? t("Trop de tentatives. Réessaie dans quelques minutes.")
+            : t("Connexion impossible pour le moment. Réessaie dans un instant."),
       );
     } finally {
       setBusy(false);
