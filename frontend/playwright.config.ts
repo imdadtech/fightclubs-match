@@ -16,6 +16,8 @@ export default defineConfig({
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: FRONT_URL,
+    // Les tests portent sur les libellés français.
+    locale: "fr-FR",
     trace: "retain-on-failure",
     // `SLOWMO=400` ralentit chaque action (ms) pour suivre le test à l'œil.
     launchOptions: { slowMo: Number(process.env.SLOWMO) || 0 },

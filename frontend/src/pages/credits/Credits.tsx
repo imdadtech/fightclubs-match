@@ -4,8 +4,9 @@ import Toast from "../../components/molecules/Toast";
 import PageHeader from "../../components/molecules/PageHeader";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
-import { formatCredits, formatPrice, getCredits } from "../../lib/credits";
+import { formatPrice, getCredits } from "../../lib/credits";
 import ClubShell from "../search/ClubShell";
+import { plural, t } from "../../i18n";
 
 /** Accueil des crédits : solde, puis accès à l'achat et à l'historique. */
 function Credits() {
@@ -16,7 +17,7 @@ function Credits() {
   const [toast, setToast] = useState<string | undefined>(() => {
     const paid = (location.state as { paid?: { added: number } } | null)?.paid;
     if (!paid) return undefined;
-    return paid.added > 0 ? `Paiement accepté : ${formatCredits(paid.added)} ajouté${paid.added > 1 ? "s" : ""}.` : "Paiement accepté.";
+    return paid.added > 0 ? plural(paid.added, "Paiement accepté : {n} crédit ajouté.", "Paiement accepté : {n} crédits ajoutés.") : t("Paiement accepté.");
   });
   useEffect(() => {
     if (location.state) navigate(location.pathname, { replace: true, state: null });
@@ -25,13 +26,13 @@ function Credits() {
   return (
     <ClubShell>
       <PageHeader
-        title="Crédits"
-        subtitle="Les crédits servent à débloquer la fiche détaillée d'un adversaire (1 crédit par fiche, une seule fois)."
+        title={t("Crédits")}
+        subtitle={t("Les crédits servent à débloquer la fiche détaillée d'un adversaire (1 crédit par fiche, une seule fois).")}
       />
-      {info.status === "loading" && <StateMessage>Chargement…</StateMessage>}
+      {info.status === "loading" && <StateMessage>{t("Chargement…")}</StateMessage>}
       {info.status === "error" && (
         <StateMessage alert>
-          Impossible de charger tes crédits. Recharge la page.
+          {t("Impossible de charger tes crédits. Recharge la page.")}
         </StateMessage>
       )}
       {info.status === "done" && (
@@ -42,24 +43,24 @@ function Credits() {
             </span>
             <span className="text-[14px] font-semibold text-ink-muted min-[900px]:text-[16px]">
               {info.data.balance > 1
-                ? "crédits disponibles"
-                : "crédit disponible"}
+                ? t("crédits disponibles")
+                : t("crédit disponible")}
             </span>
           </div>
           <nav
-            aria-label="Crédits"
+            aria-label={t("Crédits")}
             className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface-raised"
           >
             {[
               {
                 to: "/credits/tarifs",
-                title: "Acheter des crédits",
-                hint: `À partir de ${formatPrice(Math.min(...info.data.packs.map((p) => p.priceCents)))}`,
+                title: t("Acheter des crédits"),
+                hint: t("À partir de {v}", { v: formatPrice(Math.min(...info.data.packs.map((p) => p.priceCents))) }),
               },
               {
                 to: "/credits/historique",
-                title: "Historique",
-                hint: "Achats et dépenses",
+                title: t("Historique"),
+                hint: t("Achats et dépenses"),
               },
             ].map(({ to, title, hint }, i) => (
               <Link

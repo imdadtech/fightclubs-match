@@ -2,6 +2,7 @@ import { useId } from "react";
 import ConsentCheckbox from "../../../components/molecules/form/ConsentCheckbox";
 import TextField from "../../../components/molecules/form/TextField";
 import type { StepProps } from "./types";
+import { t } from "../../../i18n";
 
 function ClubStepManager({ form, update, errors, touch }: StepProps) {
   const whatsappId = useId();
@@ -10,7 +11,7 @@ function ClubStepManager({ form, update, errors, touch }: StepProps) {
   return (
     <>
       <TextField
-        label="Prénom"
+        label={t("Prénom")}
         type="text"
         value={form.firstName}
         error={errors.firstName}
@@ -18,7 +19,7 @@ function ClubStepManager({ form, update, errors, touch }: StepProps) {
         onChange={(e) => update({ firstName: e.target.value })}
       />
       <TextField
-        label="Nom"
+        label={t("Nom")}
         type="text"
         value={form.lastName}
         error={errors.lastName}
@@ -27,7 +28,7 @@ function ClubStepManager({ form, update, errors, touch }: StepProps) {
       />
       <TextField
         className="col-span-2"
-        label="Adresse e-mail"
+        label={t("Adresse e-mail")}
         type="email"
         value={form.email}
         error={errors.email}
@@ -44,7 +45,7 @@ function ClubStepManager({ form, update, errors, touch }: StepProps) {
       />
       <TextField
         className="col-span-2"
-        label="Numéro de téléphone"
+        label={t("Numéro de téléphone")}
         type="tel"
         inputMode="tel"
         autoComplete="tel"
@@ -77,11 +78,11 @@ function ClubStepManager({ form, update, errors, touch }: StepProps) {
           onChange={(e) => update({ phoneHasWhatsapp: e.target.checked })}
           className="m-0 size-6 min-h-6 flex-none p-0 accent-corner-red"
         />
-        <span>Ce numéro a un compte WhatsApp</span>
+        <span>{t("Ce numéro a un compte WhatsApp")}</span>
       </label>
       <TextField
         className="col-span-2"
-        label="Mot de passe (8 caractères minimum)"
+        label={t("Mot de passe (8 caractères minimum)")}
         type="password"
         value={form.password}
         error={errors.password}
@@ -94,8 +95,7 @@ function ClubStepManager({ form, update, errors, touch }: StepProps) {
         onChange={(sharingConsent) => update({ sharingConsent }, { touch: true })}
         error={errors.sharingConsent}
       >
-        Mon prénom, mon nom, mon e-mail et mon numéro de téléphone servent uniquement à permettre aux autres clubs de me
-        contacter. J'accepte qu'ils soient partagés avec eux.
+        {t("Mon prénom, mon nom, mon e-mail et mon numéro de téléphone servent uniquement à permettre aux autres clubs de me contacter. J'accepte qu'ils soient partagés avec eux.")}
       </ConsentCheckbox>
     </>
   );

@@ -1,3 +1,4 @@
+import LanguageSelect from "../../components/molecules/LanguageSelect";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import AppLogo from "../../components/atoms/AppLogo";
@@ -19,6 +20,8 @@ import type { Discipline, FighterInput, Sex } from "../../lib/fighters";
 import ClubShell from "../search/ClubShell";
 import { EMPTY_RECORD, birthDateBounds, initialFighterForm, toFighterInput, validateIdentity, validateProfile } from "./fighterForm";
 import type { FighterForm } from "./fighterForm";
+import { t } from "../../i18n";
+import { tx } from "../../i18n/rich";
 
 interface FighterFormFlowProps {
   /** `club` : le club connecté saisit la fiche. `link` : le combattant la remplit via un lien (page publique). */
@@ -34,22 +37,22 @@ interface FighterFormFlowProps {
 
 const COPY = {
   club: {
-    step1: { title: "Nouveau combattant", subtitle: "Commence par son sport et son palmarès, pour trouver des adversaires compatibles." },
-    step2: { title: "Identité et gabarit", subtitle: "Renseigne les informations de ton combattant." },
-    submit: "Ajouter le combattant",
+    step1: { title: t("Nouveau combattant"), subtitle: t("Commence par son sport et son palmarès, pour trouver des adversaires compatibles.") },
+    step2: { title: t("Identité et gabarit"), subtitle: t("Renseigne les informations de ton combattant.") },
+    submit: t("Ajouter le combattant"),
   },
   edit: {
-    step1: { title: "Modifier le combattant", subtitle: "Mets à jour son sport et son palmarès." },
-    step2: { title: "Identité et gabarit", subtitle: "Mets à jour les informations de ton combattant." },
-    submit: "Enregistrer les modifications",
+    step1: { title: t("Modifier le combattant"), subtitle: t("Mets à jour son sport et son palmarès.") },
+    step2: { title: t("Identité et gabarit"), subtitle: t("Mets à jour les informations de ton combattant.") },
+    submit: t("Enregistrer les modifications"),
   },
   link: {
-    step1: { title: "Ton profil sportif", subtitle: "Ces informations servent à trouver des adversaires compatibles." },
+    step1: { title: t("Ton profil sportif"), subtitle: t("Ces informations servent à trouver des adversaires compatibles.") },
     step2: {
-      title: "Qui es-tu ?",
-      subtitle: "Ton club utilise ces informations pour te proposer des adversaires de ton gabarit.",
+      title: t("Qui es-tu ?"),
+      subtitle: t("Ton club utilise ces informations pour te proposer des adversaires de ton gabarit."),
     },
-    submit: "Envoyer ma fiche",
+    submit: t("Envoyer ma fiche"),
   },
 } as const;
 
@@ -57,11 +60,11 @@ const COPY = {
 function submitErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.code === "invite_used" || error.code === "invite_expired" || error.code === "invite_not_found") {
-      return "Ce lien n'est plus valable. Demande un nouveau lien à ton club.";
+      return t("Ce lien n'est plus valable. Demande un nouveau lien à ton club.");
     }
-    if (error.status === 400) return "Certaines informations ne sont pas valides. Vérifie les deux étapes.";
+    if (error.status === 400) return t("Certaines informations ne sont pas valides. Vérifie les deux étapes.");
   }
-  return "Le serveur ne répond pas. Réessaie dans un instant.";
+  return t("Le serveur ne répond pas. Réessaie dans un instant.");
 }
 
 /** Formulaire en deux étapes (profil sportif, puis identité), partagé par le parcours club et le parcours par lien. */
@@ -133,10 +136,10 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
 
   const identityFields = (
     <>
-      <TextField label="Prénom" type="text" autoComplete="off" value={form.firstName} error={errors.firstName} onChange={(e) => update({ firstName: e.target.value })} />
-      <TextField label="Nom" type="text" autoComplete="off" value={form.lastName} error={errors.lastName} onChange={(e) => update({ lastName: e.target.value })} />
-      <BirthDateField className="col-span-2 min-[900px]:col-span-1" label="Date de naissance" {...birthDateBounds()} value={form.birthDate} error={errors.birthDate} onChange={(birthDate) => update({ birthDate })} />
-      <SelectField label="Sexe" value={form.sex} onChange={(e) => update({ sex: e.target.value as Sex })}>
+      <TextField label={t("Prénom")} type="text" autoComplete="off" value={form.firstName} error={errors.firstName} onChange={(e) => update({ firstName: e.target.value })} />
+      <TextField label={t("Nom")} type="text" autoComplete="off" value={form.lastName} error={errors.lastName} onChange={(e) => update({ lastName: e.target.value })} />
+      <BirthDateField className="col-span-2 min-[900px]:col-span-1" label={t("Date de naissance")} {...birthDateBounds()} value={form.birthDate} error={errors.birthDate} onChange={(birthDate) => update({ birthDate })} />
+      <SelectField label={t("Sexe")} value={form.sex} onChange={(e) => update({ sex: e.target.value as Sex })}>
         {SEXES.map((s) => (
           <option key={s.value} value={s.value}>
             {s.label}
@@ -145,15 +148,15 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
       </SelectField>
       <WeightsField
         className="col-span-2"
-        label="Poids (kg)"
-        hint="(un ou plusieurs)"
+        label={t("Poids (kg)")}
+        hint={t("(un ou plusieurs)")}
         value={form.weights}
         error={errors.weights}
         onChange={(weights) => update({ weights })}
       />
       <TextField
         className="col-span-2 min-[900px]:col-span-1"
-        label="Taille (cm)"
+        label={t("Taille (cm)")}
         type="text"
         inputMode="numeric"
         value={form.height}
@@ -162,7 +165,7 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
       />
       {isLink && (
         <ConsentCheckbox className="col-span-2" checked={form.consent} error={errors.consent} onChange={(consent) => update({ consent })}>
-          J'accepte que {clubName ?? "mon club"} utilise ces informations pour me proposer des combats.
+          {t("J'accepte que {club} utilise ces informations pour me proposer des combats.", { club: clubName ?? t("mon club") })}
         </ConsentCheckbox>
       )}
     </>
@@ -172,8 +175,8 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
     <>
       <ChipGroup
         className="col-span-2"
-        label="Fédération"
-        hint="(plusieurs choix possibles)"
+        label={t("Fédération")}
+        hint={t("(plusieurs choix possibles)")}
         options={FEDERATIONS}
         value={form.federations}
         error={errors.federations}
@@ -182,8 +185,8 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
       {form.federations.length > 0 && (
         <ChipGroup
           className="col-span-2"
-          label="Disciplines pratiquées"
-          hint={`(${form.federations.map((f) => `${f} : ${FEDERATION_DISCIPLINES[f].join(", ")}`).join(" · ")})`}
+          label={t("Disciplines pratiquées")}
+          hint={`(${form.federations.map((f) => `${f} : ${FEDERATION_DISCIPLINES[f].map((d) => t(d)).join(", ")}`).join(" · ")})`}
           options={disciplinesOf(form.federations)}
           value={form.disciplines.map(disciplineLabel)}
           error={errors.disciplines}
@@ -209,7 +212,7 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
       })}
       <TextField
         className="col-span-2 min-[900px]:col-span-1"
-        label="Années de pratique de la boxe"
+        label={t("Années de pratique de la boxe")}
         type="text"
         inputMode="numeric"
         value={form.boxingYears}
@@ -231,16 +234,16 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
       <div className="flex gap-2.5 min-[900px]:items-center min-[900px]:justify-end min-[900px]:gap-3">
         {step === 2 && (
           <Button variant="secondary" size="lg" flat className="flex-none px-5.5 min-[900px]:px-7" onClick={() => goTo(1)}>
-            Précédent
+            {t("Précédent")}
           </Button>
         )}
         {step === 1 ? (
           <Button size="lg" className="flex-1 px-0 min-[900px]:flex-none min-[900px]:px-8" onClick={next}>
-            Suivant
+            {t("Suivant")}
           </Button>
         ) : (
           <Button size="lg" className="flex-1 px-0 min-[900px]:flex-none min-[900px]:px-8" disabled={submitting || (isLink && !form.consent)} onClick={() => void submit()}>
-            {submitting ? "Envoi…" : COPY[copyKey].submit}
+            {submitting ? t("Envoi…") : COPY[copyKey].submit}
           </Button>
         )}
       </div>
@@ -265,7 +268,7 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
         <div className="flex flex-col items-start pt-1 min-[900px]:contents">
           <AppLogo className="text-[22px] min-[900px]:hidden" />
           <BackLink to="/profil" flush>
-            Mes combattants
+            {t("Mes combattants")}
           </BackLink>
         </div>
         <div className="-mt-0.5 flex flex-col gap-3.5 min-[900px]:mt-0 min-[900px]:flex-row min-[900px]:items-start min-[900px]:gap-14">
@@ -285,10 +288,11 @@ function FighterFormFlow({ variant, clubName, edit, initial, onSubmit }: Fighter
         <div className="flex flex-col items-start">
           <AppLogo className="text-[22px] min-[900px]:text-[26px]" />
           {step === 2 && <BackButton onClick={() => goTo(1)} />}
+          {step === 1 && <LanguageSelect className="mt-2" />}
         </div>
         <div className="flex w-full flex-col gap-3.5 min-[900px]:mt-9 min-[900px]:gap-5">
           <div className="rounded-2xl border-t-4 border-corner-red bg-red-tint px-3.5 py-3 text-[14px] leading-5 min-[900px]:max-w-85">
-            <strong>{clubName}</strong> te demande de compléter ta fiche de combattant. Pas de compte à créer.
+            {tx("{club} te demande de compléter ta fiche de combattant. Pas de compte à créer.", { club: <strong>{clubName}</strong> })}
           </div>
           <Heading variant="link" stepper={stepper} title={copy.title} subtitle={copy.subtitle} />
         </div>
@@ -316,7 +320,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
       className="hidden min-h-11 cursor-pointer items-center gap-1 bg-transparent p-0 font-sans text-[16px] font-bold text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink min-[900px]:inline-flex"
     >
       <ChevronLeftIcon />
-      Retour
+      {t("Retour")}
     </button>
   );
 }

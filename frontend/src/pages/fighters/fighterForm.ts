@@ -1,6 +1,7 @@
 import { FEDERATION_DISCIPLINES } from "../onboarding/club/clubForm";
 import { disciplineLabel } from "../../lib/fighters";
 import type { Discipline, FighterDetails, FighterInput, Sex } from "../../lib/fighters";
+import { t } from "../../i18n";
 
 export interface RecordFields {
   fights: string;
@@ -75,16 +76,16 @@ export function birthDateBounds(now = new Date()): { min: string; max: string } 
 /** Étape 2 : prénom, nom, date de naissance, au moins un poids ; la taille est facultative ; consentement si demandé. */
 export function validateIdentity(form: FighterForm, requireConsent: boolean): FighterFormErrors {
   const errors: FighterFormErrors = {};
-  if (!form.firstName.trim()) errors.firstName = "Indique le prénom.";
-  if (!form.lastName.trim()) errors.lastName = "Indique le nom.";
-  if (!form.birthDate) errors.birthDate = "Indique la date de naissance.";
-  else if (!validBirthDate(form.birthDate)) errors.birthDate = "Cette date de naissance n'est pas valide.";
-  if (form.weights.length === 0) errors.weights = "Indique au moins un poids.";
+  if (!form.firstName.trim()) errors.firstName = t("Indique le prénom.");
+  if (!form.lastName.trim()) errors.lastName = t("Indique le nom.");
+  if (!form.birthDate) errors.birthDate = t("Indique la date de naissance.");
+  else if (!validBirthDate(form.birthDate)) errors.birthDate = t("Cette date de naissance n'est pas valide.");
+  if (form.weights.length === 0) errors.weights = t("Indique au moins un poids.");
   if (form.height.trim() !== "") {
     const height = Number(form.height);
-    if (!Number.isInteger(height) || height < 100 || height > 250) errors.height = "La taille doit être entre 100 et 250 cm.";
+    if (!Number.isInteger(height) || height < 100 || height > 250) errors.height = t("La taille doit être entre 100 et 250 cm.");
   }
-  if (requireConsent && !form.consent) errors.consent = "Coche cette case pour envoyer ta fiche.";
+  if (requireConsent && !form.consent) errors.consent = t("Coche cette case pour envoyer ta fiche.");
   return errors;
 }
 
@@ -94,16 +95,16 @@ export function validateIdentity(form: FighterForm, requireConsent: boolean): Fi
  */
 export function validateProfile(form: FighterForm): FighterFormErrors {
   const errors: FighterFormErrors = {};
-  if (form.boxingYears.trim() === "") errors.boxingYears = "Indique depuis combien d'années il boxe.";
-  else if (Number(form.boxingYears) > 60) errors.boxingYears = "Le nombre d'années ne peut pas dépasser 60.";
-  if (form.federations.length === 0) errors.federations = "Choisis au moins une fédération.";
-  else if (form.disciplines.length === 0) errors.disciplines = "Choisis au moins une discipline.";
+  if (form.boxingYears.trim() === "") errors.boxingYears = t("Indique depuis combien d'années il boxe.");
+  else if (Number(form.boxingYears) > 60) errors.boxingYears = t("Le nombre d'années ne peut pas dépasser 60.");
+  if (form.federations.length === 0) errors.federations = t("Choisis au moins une fédération.");
+  else if (form.disciplines.length === 0) errors.disciplines = t("Choisis au moins une discipline.");
   for (const discipline of form.disciplines) {
     const record = form.records[discipline] ?? EMPTY_RECORD;
     if (toInt(record.wins) > toInt(record.fights)) {
-      errors[`wins:${discipline}`] = "Les victoires ne peuvent pas dépasser le nombre de combats.";
+      errors[`wins:${discipline}`] = t("Les victoires ne peuvent pas dépasser le nombre de combats.");
     } else if (toInt(record.koWins) + toInt(record.tkoWins) > toInt(record.wins)) {
-      errors[`koWins:${discipline}`] = "Les victoires par KO et TKO ne peuvent pas dépasser le nombre de victoires.";
+      errors[`koWins:${discipline}`] = t("Les victoires par KO et TKO ne peuvent pas dépasser le nombre de victoires.");
     }
   }
   return errors;

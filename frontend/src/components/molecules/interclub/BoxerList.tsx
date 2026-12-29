@@ -8,16 +8,17 @@ import {
   sexLabel,
 } from "../../../lib/interclub";
 import type { Boxer } from "../../../lib/interclub";
+import { t } from "../../../i18n";
 
 const columns = "grid-cols-[56px_1.2fr_1.2fr_130px_110px_100px_110px_64px]";
 const headers = [
   "N°",
-  "Nom",
-  "Prénom",
-  "Sexe",
-  "Poids",
-  "Combats",
-  "Origine",
+  t("Nom"),
+  t("Prénom"),
+  t("Sexe"),
+  t("Poids"),
+  t("Combats"),
+  t("Origine"),
   "",
 ];
 
@@ -31,7 +32,7 @@ const sex = (b: Boxer) => (
 
 const origin = (b: Boxer) => (
   <Pill tone="neutral">
-    {b.origin === "FIGHTCLUBS" ? "FightClubs" : "Saisi"}
+    {b.origin === "FIGHTCLUBS" ? "FightClubs" : t("Saisi")}
   </Pill>
 );
 
@@ -60,22 +61,22 @@ function BoxerList({ boxers, opposeTo, onEdit, onRemove }: BoxerListProps) {
   const actions = (b: Boxer) => (
     <span className="flex justify-end">
       <RadialMenu
-        label={`Actions pour ${fullName(b)}`}
+        label={t("Actions pour {b}", { b: fullName(b) })}
         items={[
           {
-            label: "Opposer",
+            label: t("Opposer"),
             to: opposeTo(b),
-            ariaLabel: `Ajouter un adversaire à ${fullName(b)}`,
+            ariaLabel: t("Ajouter un adversaire à {b}", { b: fullName(b) }),
           },
           {
-            label: "Modifier",
+            label: t("Modifier"),
             onSelect: () => onEdit(b),
-            ariaLabel: `Modifier le sexe, le poids ou la catégorie de ${fullName(b)}`,
+            ariaLabel: t("Modifier le sexe, le poids ou la catégorie de {b}", { b: fullName(b) }),
           },
           {
-            label: "Retirer",
+            label: t("Retirer"),
             onSelect: () => onRemove(b),
-            ariaLabel: `Retirer ${fullName(b)}`,
+            ariaLabel: t("Retirer {name}", { name: fullName(b) }),
             danger: true,
           },
         ]}
@@ -120,7 +121,7 @@ function BoxerList({ boxers, opposeTo, onEdit, onRemove }: BoxerListProps) {
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center rounded-b-lg bg-gradient-to-t from-surface-raised via-surface-raised/80 to-transparent pb-1.5 text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase"
           >
-            Faire défiler ↓
+            {t("Faire défiler ↓")}
           </div>
         )}
       </div>

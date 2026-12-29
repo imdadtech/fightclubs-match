@@ -2,6 +2,7 @@ import ChipGroup from "../../../components/molecules/form/ChipGroup";
 import TextField from "../../../components/molecules/form/TextField";
 import { FEDERATIONS, disciplinesOf } from "./clubForm";
 import type { StepProps } from "./types";
+import { t } from "../../../i18n";
 
 function ClubStepClub({ form, update, errors, touch }: StepProps) {
   const available = disciplinesOf(form.federations);
@@ -10,7 +11,7 @@ function ClubStepClub({ form, update, errors, touch }: StepProps) {
     <>
       <TextField
         className="col-span-2"
-        label="Nom du club"
+        label={t("Nom du club")}
         type="text"
         value={form.clubName}
         error={errors.clubName}
@@ -18,7 +19,7 @@ function ClubStepClub({ form, update, errors, touch }: StepProps) {
         onChange={(e) => update({ clubName: e.target.value })}
       />
       <TextField
-        label="Ville"
+        label={t("Ville")}
         type="text"
         value={form.city}
         error={errors.city}
@@ -26,7 +27,7 @@ function ClubStepClub({ form, update, errors, touch }: StepProps) {
         onChange={(e) => update({ city: e.target.value })}
       />
       <TextField
-        label="Code postal"
+        label={t("Code postal")}
         type="text"
         inputMode="numeric"
         autoComplete="postal-code"
@@ -37,8 +38,8 @@ function ClubStepClub({ form, update, errors, touch }: StepProps) {
       />
       <ChipGroup
         className="col-span-2"
-        label="Fédérations"
-        hint="(plusieurs choix possibles)"
+        label={t("Fédérations")}
+        hint={t("(plusieurs choix possibles)")}
         options={FEDERATIONS}
         value={form.federations}
         error={errors.federations}
@@ -53,8 +54,8 @@ function ClubStepClub({ form, update, errors, touch }: StepProps) {
       {available.length > 0 && (
         <ChipGroup
           className="col-span-2"
-          label="Disciplines enseignées"
-          hint="(plusieurs choix possibles)"
+          label={t("Disciplines enseignées")}
+          hint={t("(plusieurs choix possibles)")}
           options={available}
           value={form.disciplines}
           error={errors.disciplines}

@@ -6,3 +6,6 @@ afterEach(cleanup);
 
 // jsdom n'implémente pas scrollIntoView.
 Element.prototype.scrollIntoView = () => {};
+
+// Les tests portent sur les libellés français (jsdom annonce un navigateur en anglais).
+localStorage.setItem("fightclubs:locale", "fr");

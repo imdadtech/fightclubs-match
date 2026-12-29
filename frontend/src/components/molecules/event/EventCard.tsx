@@ -4,6 +4,7 @@ import { formatDay } from "../../../lib/announcements";
 import { countdown, eventTypeLabel, impressionsLabel, phaseLabel, posterUrl } from "../../../lib/events";
 import type { ClubEvent } from "../../../lib/events";
 import { disciplineLabel } from "../../../lib/fighters";
+import { t } from "../../../i18n";
 
 interface EventCardProps {
   event: ClubEvent;
@@ -19,7 +20,7 @@ function EventCard({ event: e, owner, actions }: EventCardProps) {
   return (
     <article className={`flex min-w-0 flex-col overflow-hidden rounded-lg bg-surface-raised shadow-soft ${e.phase === "past" ? "opacity-75" : ""}`}>
       {e.hasPoster ? (
-        <img src={posterUrl(e)} alt={`Affiche : ${e.title}`} loading="lazy" className="aspect-4/3 w-full bg-surface-sunken object-cover" />
+        <img src={posterUrl(e)} alt={t("Affiche : {title}", { title: e.title })} loading="lazy" className="aspect-4/3 w-full bg-surface-sunken object-cover" />
       ) : (
         <div
           aria-hidden="true"
@@ -36,7 +37,7 @@ function EventCard({ event: e, owner, actions }: EventCardProps) {
               {disciplineLabel(d)}
             </Pill>
           ))}
-          {!owner && soon && <Pill tone={soon === "Aujourd'hui" || soon === "Demain" ? "red" : "tape"}>{soon}</Pill>}
+          {!owner && soon && <Pill tone={soon === t("Aujourd'hui") || soon === t("Demain") ? "red" : "tape"}>{soon}</Pill>}
           {owner && <Pill tone={e.phase === "live" ? "success" : e.phase === "past" ? "muted" : "tape"}>{phaseLabel(e)}</Pill>}
           {owner && e.impressions !== undefined && <Pill tone="neutral">{impressionsLabel(e.impressions)}</Pill>}
         </div>
@@ -54,7 +55,7 @@ function EventCard({ event: e, owner, actions }: EventCardProps) {
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center self-start text-[15px] font-bold text-red-deep underline hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
           >
-            Plus d'infos
+            {t("Plus d'infos")}
           </a>
         )}
         {actions && <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-1">{actions}</div>}

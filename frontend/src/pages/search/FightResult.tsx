@@ -3,6 +3,7 @@ import Button from "../../components/atoms/Buttons";
 import Chip from "../../components/atoms/Chip";
 import { claimResult, recordResult, disciplineLabel, fighterName, sidesOf } from "../../lib/fighters";
 import type { Discipline, Proposal } from "../../lib/fighters";
+import { t } from "../../i18n";
 
 type Winner = "FROM" | "TO" | "DRAW";
 
@@ -27,7 +28,7 @@ function ClaimBox({ proposal, onChange }: { proposal: Proposal; onChange: (p: Pr
   if (proposal.claim?.mine) {
     return (
       <div className="rounded-md bg-tape-tint px-3 py-2.5 text-[13px] leading-4.5 min-[900px]:text-[14px]">
-        <strong>Réclamation envoyée.</strong> Les admins de Fight vont enquêter et corrigeront le palmarès si besoin.
+        <strong>{t("Réclamation envoyée.")}</strong> {t("Les admins de Fight vont enquêter et corrigeront le palmarès si besoin.")}
       </div>
     );
   }
@@ -38,7 +39,7 @@ function ClaimBox({ proposal, onChange }: { proposal: Proposal; onChange: (p: Pr
     try {
       onChange(await claimResult(proposal.id, message));
     } catch {
-      setError("La réclamation n'a pas pu être envoyée. Explique l'erreur en quelques mots (10 caractères minimum) puis réessaie.");
+      setError(t("La réclamation n'a pas pu être envoyée. Explique l'erreur en quelques mots (10 caractères minimum) puis réessaie."));
     } finally {
       setBusy(false);
     }
@@ -48,18 +49,18 @@ function ClaimBox({ proposal, onChange }: { proposal: Proposal; onChange: (p: Pr
     <div className="flex flex-col gap-2">
       {proposal.claim?.theirs && (
         <div className="rounded-md bg-tape-tint px-3 py-2.5 text-[13px] leading-4.5 min-[900px]:text-[14px]">
-          L'autre club a contesté ce résultat. Les admins de Fight enquêtent.
+          {t("L'autre club a contesté ce résultat. Les admins de Fight enquêtent.")}
         </div>
       )}
       {!open ? (
         <div>
           <Button variant="ghost" size="sm" aria-expanded={false} onClick={() => setOpen(true)} className="px-0">
-            Signaler une erreur
+            {t("Signaler une erreur")}
           </Button>
         </div>
       ) : (
         <>
-          <label htmlFor={`claim-${proposal.id}`}>Quelle est l'erreur ?</label>
+          <label htmlFor={`claim-${proposal.id}`}>{t("Quelle est l'erreur ?")}</label>
           <textarea
             id={`claim-${proposal.id}`}
             rows={3}
@@ -71,10 +72,10 @@ function ClaimBox({ proposal, onChange }: { proposal: Proposal; onChange: (p: Pr
           {error && <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">{error}</p>}
           <div className="flex items-center gap-3">
             <Button variant="secondary" size="sm" flat disabled={busy || message.trim().length < 10} onClick={submit}>
-              Envoyer la réclamation
+              {t("Envoyer la réclamation")}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>
-              Annuler
+              {t("Annuler")}
             </Button>
           </div>
         </>
@@ -102,14 +103,14 @@ function FightResult({ proposal, confirmed, onChange }: FightResultProps) {
     const { winner: w, discipline: d } = proposal.result;
     const text =
       w === "DRAW"
-        ? "Match nul"
-        : `${fighterName(w === "FROM" ? proposal.from : proposal.to)} a gagné`;
+        ? t("Match nul")
+        : t("{name} a gagné", { name: fighterName(w === "FROM" ? proposal.from : proposal.to) });
     return (
       <section className={card} aria-labelledby="result-title">
-        <h2 id="result-title" className={heading}>Résultat du combat</h2>
+        <h2 id="result-title" className={heading}>{t("Résultat du combat")}</h2>
         <div className="text-[15px] leading-5.5 font-bold">{text} · {disciplineLabel(d)}</div>
         <div className="text-[13px] leading-4.5 text-ink-muted min-[900px]:text-[14px]">
-          Le palmarès de {fighterName(mine)} et de {fighterName(other)} a été mis à jour.
+          {t("Le palmarès de {first} et de {second} a été mis à jour.", { first: fighterName(mine), second: fighterName(other) })}
         </div>
         <ClaimBox proposal={proposal} onChange={onChange} />
       </section>
@@ -119,9 +120,9 @@ function FightResult({ proposal, confirmed, onChange }: FightResultProps) {
   if (!confirmed) {
     return (
       <section className={card} aria-labelledby="result-title">
-        <h2 id="result-title" className={heading}>Résultat du combat</h2>
+        <h2 id="result-title" className={heading}>{t("Résultat du combat")}</h2>
         <div className="text-[13px] leading-4.5 text-ink-muted min-[900px]:text-[14px]">
-          Le résultat pourra être saisi quand les deux clubs auront confirmé le combat.
+          {t("Le résultat pourra être saisi quand les deux clubs auront confirmé le combat.")}
         </div>
       </section>
     );
@@ -134,7 +135,7 @@ function FightResult({ proposal, confirmed, onChange }: FightResultProps) {
     try {
       onChange(await recordResult(proposal.id, { winner, discipline }));
     } catch {
-      setError("Le résultat n'a pas pu être enregistré. Il a peut-être déjà été saisi par l'autre club : recharge la page.");
+      setError(t("Le résultat n'a pas pu être enregistré. Il a peut-être déjà été saisi par l'autre club : recharge la page."));
     } finally {
       setBusy(false);
     }
@@ -142,18 +143,17 @@ function FightResult({ proposal, confirmed, onChange }: FightResultProps) {
 
   return (
     <section className={card} aria-labelledby="result-title">
-      <h2 id="result-title" className={heading}>Résultat du combat</h2>
+      <h2 id="result-title" className={heading}>{t("Résultat du combat")}</h2>
       <div className="text-[13px] leading-4.5 text-ink-muted min-[900px]:text-[14px]">
-        Une fois le combat terminé, indique qui a gagné. Le palmarès des deux combattants est mis à jour automatiquement.
-        Le résultat ne peut être saisi qu'une fois.
+        {t("Une fois le combat terminé, indique qui a gagné. Le palmarès des deux combattants est mis à jour automatiquement. Le résultat ne peut être saisi qu'une fois.")}
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Vainqueur">
-        <Chip active={winner === mineIs} onClick={() => setWinner(mineIs)}>{`${fighterName(mine)} a gagné`}</Chip>
-        <Chip active={winner === otherIs} onClick={() => setWinner(otherIs)}>{`${fighterName(other)} a gagné`}</Chip>
-        <Chip active={winner === "DRAW"} onClick={() => setWinner("DRAW")}>Match nul</Chip>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("Vainqueur")}>
+        <Chip active={winner === mineIs} onClick={() => setWinner(mineIs)}>{t("{mine} a gagné", { mine: fighterName(mine) })}</Chip>
+        <Chip active={winner === otherIs} onClick={() => setWinner(otherIs)}>{t("{other} a gagné", { other: fighterName(other) })}</Chip>
+        <Chip active={winner === "DRAW"} onClick={() => setWinner("DRAW")}>{t("Match nul")}</Chip>
       </div>
       {options.length > 1 && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Discipline du combat">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("Discipline du combat")}>
           {options.map((d) => (
             <Chip key={d} active={discipline === d} onClick={() => setDiscipline(d)}>{disciplineLabel(d)}</Chip>
           ))}
@@ -162,7 +162,7 @@ function FightResult({ proposal, confirmed, onChange }: FightResultProps) {
       {error && <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">{error}</p>}
       <div>
         <Button variant="secondary" size="sm" flat disabled={!winner || busy} onClick={submit}>
-          Enregistrer le résultat
+          {t("Enregistrer le résultat")}
         </Button>
       </div>
     </section>

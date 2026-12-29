@@ -1,3 +1,5 @@
+import { locale } from "../i18n";
+
 /** Adresse de l'API (voir `.env.example`). */
 export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:3000";
 
@@ -17,7 +19,9 @@ export class ApiError extends Error {
 /** Appel JSON vers l'API. Les cookies de session sont toujours envoyés. */
 export async function api<T>(path: string, init: { method?: string; body?: unknown; file?: Blob } = {}): Promise<T> {
   // `file` : le corps est le fichier lui-même (ex. affiche d'un événement), avec son type de contenu.
-  const headers = init.file ? { "Content-Type": init.file.type } : init.body === undefined ? undefined : { "Content-Type": "application/json" };
+  const type = init.file ? init.file.type : init.body === undefined ? undefined : "application/json";
+  // La langue suit le compte : l'API l'enregistre pour les e-mails et les notifications.
+  const headers = { "X-Locale": locale, ...(type && { "Content-Type": type }) };
   const response = await fetch(`${API_URL}${path}`, {
     method: init.method ?? "GET",
     credentials: "include",

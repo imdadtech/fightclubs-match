@@ -1,3 +1,4 @@
+import LanguageSelect from "../../components/molecules/LanguageSelect";
 import { useEffect, useState } from "react";
 import { ButtonLink } from "../../components/atoms/Buttons";
 import AppLogo from "../../components/atoms/AppLogo";
@@ -16,6 +17,7 @@ import {
 } from "../../lib/events";
 import type { EventFilter } from "../../lib/events";
 import { useAuth } from "../auth/useAuth";
+import { t } from "../../i18n";
 
 /** Page d'accueil publique : les événements des clubs mis en avant, du plus proche au plus lointain. */
 function Home() {
@@ -25,12 +27,12 @@ function Home() {
   const signedIn = auth.status === "signed-in";
   // Mêmes liens que l'en-tête desktop ; sur petit écran, ils tiennent dans le menu hamburger.
   const menuItems: MenuItem[] = [
-    { to: "/guide", label: "Guide" },
+    { to: "/guide", label: t("Guide") },
     ...(signedIn
-      ? [{ to: "/profil", label: "Mon espace", primary: true }]
+      ? [{ to: "/profil", label: t("Mon espace"), primary: true }]
       : [
-          { to: "/login", label: "Se connecter" },
-          { to: "/onboarding", label: "S'inscrire", primary: true },
+          { to: "/login", label: t("Se connecter") },
+          { to: "/onboarding", label: t("S'inscrire"), primary: true },
         ]),
   ];
   const visible =
@@ -49,17 +51,18 @@ function Home() {
         {auth.status !== "loading" && (
           <>
             <div className="hidden items-center gap-3 sm:flex">
+              <LanguageSelect />
               <ButtonLink
                 to="/guide"
                 variant="subtle"
                 size="sm"
                 className="px-2 whitespace-nowrap"
               >
-                Guide
+                {t("Guide")}
               </ButtonLink>
               {signedIn ? (
                 <ButtonLink to="/profil" size="sm">
-                  Mon espace
+                  {t("Mon espace")}
                 </ButtonLink>
               ) : (
                 <>
@@ -69,14 +72,14 @@ function Home() {
                     size="sm"
                     className="px-2 whitespace-nowrap"
                   >
-                    Se connecter
+                    {t("Se connecter")}
                   </ButtonLink>
                   <ButtonLink
                     to="/onboarding"
                     size="sm"
                     className="px-3.5 whitespace-nowrap"
                   >
-                    S'inscrire
+                    {t("S'inscrire")}
                   </ButtonLink>
                 </>
               )}
@@ -89,19 +92,19 @@ function Home() {
       <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pt-3 pb-12 sm:px-8 min-[900px]:gap-7 min-[900px]:pt-8">
         <div>
           <h1 className="m-0 font-display text-[clamp(32px,8vw,52px)] leading-[1.05] font-black tracking-[-0.02em] text-balance">
-            Événements à venir
+            {t("Événements à venir")}
           </h1>
           <p className="mt-2 mb-0 max-w-150 text-[16px] leading-6 text-ink-muted min-[900px]:text-[18px] min-[900px]:leading-7">
-            Galas, tournois et stages publiés par les clubs.
+            {t("Galas, tournois et stages publiés par les clubs.")}
           </p>
         </div>
 
         {events.status === "loading" && (
-          <StateMessage>Chargement des événements…</StateMessage>
+          <StateMessage>{t("Chargement des événements…")}</StateMessage>
         )}
         {events.status === "error" && (
           <StateMessage alert>
-            Impossible de charger les événements. Recharge la page.
+            {t("Impossible de charger les événements. Recharge la page.")}
           </StateMessage>
         )}
         {events.status === "done" && events.data.length > 0 && (
@@ -110,12 +113,12 @@ function Home() {
         {events.status === "done" &&
           (events.data.length === 0 ? (
             <EmptyState
-              children="Rien à l'affiche cette semaine"
+              children={t("Rien à l'affiche cette semaine")}
               illustration="calendar"
             />
           ) : visible.length === 0 ? (
             <EmptyState
-              children="Aucun événement ne correspond à ces filtres"
+              children={t("Aucun événement ne correspond à ces filtres")}
               illustration="calendar"
             />
           ) : (

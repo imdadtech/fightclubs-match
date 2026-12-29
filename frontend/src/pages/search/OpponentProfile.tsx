@@ -23,6 +23,7 @@ import type { Fighter, OpponentDetail } from "../../lib/fighters";
 import { regionOf } from "../../lib/regions";
 import ClubShell from "./ClubShell";
 import { useSearch } from "./useSearch";
+import { plural, t } from "../../i18n";
 
 function Side({
   tone,
@@ -64,19 +65,19 @@ const finishes = (f: Fighter) => `${f.koWins} / ${f.tkoWins}`;
 function summary(d: OpponentDetail, month: string): string {
   const parts: string[] = [];
   if (d.fighter.weightClassesKg.some((w) => isNearWeight(w, d.commonWeightKg)))
-    parts.push("Poids compatible (à ±2 kg)");
+    parts.push(t("Poids compatible (à ±2 kg)"));
   if (d.fighter.discipline === d.opponent.discipline)
-    parts.push("même discipline");
+    parts.push(t("même discipline"));
   if (Math.abs(d.fighter.fights - d.opponent.fights) <= 4)
-    parts.push("expérience proche");
+    parts.push(t("expérience proche"));
   const months = d.opponent.availableMonths.filter(
     (m) => d.fighter.availableMonths.includes(m) || m === month,
   );
   const text = parts.length
     ? `${parts.join(", ")}.`
-    : "Les profils sont compatibles.";
+    : t("Les profils sont compatibles.");
   return months.length
-    ? `${text} Disponible en ${months.map(monthName).join(" et ")}.`
+    ? `${text} ${t("Disponible en {months}.", { months: months.map(monthName).join(t(" et ")) })}`
     : text;
 }
 
@@ -95,8 +96,8 @@ function UnlockPanel({
     return (
       <StateMessage alert={credits.status === "error"}>
         {credits.status === "error"
-          ? "Impossible de charger tes crédits."
-          : "Chargement…"}
+          ? t("Impossible de charger tes crédits.")
+          : t("Chargement…")}
       </StateMessage>
     );
 
@@ -111,8 +112,8 @@ function UnlockPanel({
     } catch (err) {
       setError(
         err instanceof ApiError && err.code === "insufficient_credits"
-          ? "Tu n'as plus assez de crédits."
-          : "Le déblocage a échoué. Réessaie dans un instant.",
+          ? t("Tu n'as plus assez de crédits.")
+          : t("Le déblocage a échoué. Réessaie dans un instant."),
       );
       setBusy(false);
     }
@@ -121,12 +122,10 @@ function UnlockPanel({
   return (
     <div className="flex flex-col gap-3 rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:max-w-xl min-[900px]:p-5.5">
       <h2 className="m-0 font-display text-[20px] leading-6 font-black">
-        Fiche détaillée verrouillée
+        {t("Fiche détaillée verrouillée")}
       </h2>
       <p className="m-0 text-[14px] leading-5 text-ink-muted min-[900px]:text-[15px]">
-        Afficher le détail de cet adversaire coûte {formatCredits(cost)}, une
-        seule fois : tu pourras ensuite le revoir quand tu veux. Tu as{" "}
-        {formatCredits(credits.data.balance)}.
+        {t("Afficher le détail de cet adversaire coûte {cost}, une seule fois : tu pourras ensuite le revoir quand tu veux. Tu as {balance}.", { cost: formatCredits(cost), balance: formatCredits(credits.data.balance) })}
       </p>
       {error && (
         <p
@@ -143,10 +142,10 @@ function UnlockPanel({
             disabled={busy}
             onClick={unlock}
             className="p-4"
-          >{`Débloquer`}</Button>
+          >{t("Débloquer")}</Button>
         ) : (
           <ButtonLink to="/credits" size="lg" className="p-4">
-            Acheter des crédits
+            {t("Acheter des crédits")}
           </ButtonLink>
         )}
       </div>
@@ -159,7 +158,7 @@ function OpponentProfile() {
   const { criteria } = useSearch();
   const navigate = useNavigate();
   // Ouverte depuis une autre page (ex. réponse à une annonce) : le lien retour y ramène.
-  const back = (useLocation().state as { back?: { to: string; label: string } } | null)?.back ?? { to: "/adversaires/resultats", label: "Résultats" };
+  const back = (useLocation().state as { back?: { to: string; label: string } } | null)?.back ?? { to: "/adversaires/resultats", label: t("Résultats") };
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
   const detail = useAsync(
@@ -186,8 +185,8 @@ function OpponentProfile() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.code === "already_proposed"
-          ? "Tu as déjà proposé ce combat."
-          : "La proposition n'a pas pu être envoyée. Réessaie dans un instant.",
+          ? t("Tu as déjà proposé ce combat.")
+          : t("La proposition n'a pas pu être envoyée. Réessaie dans un instant."),
       );
       setSending(false);
     }
@@ -201,7 +200,7 @@ function OpponentProfile() {
       flat
       className="px-5 min-[900px]:px-7"
     >
-      Passer
+      {t("Passer")}
     </ButtonLink>
   );
   const propose1 = (extra: string) => (
@@ -211,7 +210,7 @@ function OpponentProfile() {
       disabled={detail.status !== "done" || sending}
       onClick={propose}
     >
-      Proposer ce combat
+      {t("Proposer ce combat")}
     </Button>
   );
   const errorText = error && (
@@ -227,17 +226,17 @@ function OpponentProfile() {
     return (
       <ClubShell compactTop mobileGap="gap-4">
         <BackLink to={back.to}>{back.label}</BackLink>
-        <PageHeader title="Fiche adversaire" desktopOnly />
+        <PageHeader title={t("Fiche adversaire")} desktopOnly />
         {detail.status === "loading" ? (
-          <StateMessage>Chargement de la fiche…</StateMessage>
+          <StateMessage>{t("Chargement de la fiche…")}</StateMessage>
         ) : detail.error instanceof ApiError &&
           detail.error.code === "locked" ? (
           <UnlockPanel opponentId={id} onUnlocked={detail.reload} />
         ) : (
           <StateMessage alert>
             {detail.error instanceof ApiError && detail.error.status === 404
-              ? "Cette fiche n'existe plus. Reviens aux résultats."
-              : "Impossible de charger la fiche. Réessaie dans un instant."}
+              ? t("Cette fiche n'existe plus. Reviens aux résultats.")
+              : t("Impossible de charger la fiche. Réessaie dans un instant.")}
           </StateMessage>
         )}
       </ClubShell>
@@ -248,15 +247,15 @@ function OpponentProfile() {
   const rows: [string, string, string][] = [
     [
       formatWeights(own.weightClassesKg),
-      "Catégories",
+      t("Catégories"),
       formatWeights(opponent.weightClassesKg),
     ],
-    [`${own.age} ans`, "Âge", `${opponent.age} ans`],
-    [formatHeight(own.heightCm), "Taille", formatHeight(opponent.heightCm)],
-    [formatBoxingYears(own.boxingYears), "Années de boxe", formatBoxingYears(opponent.boxingYears)],
-    [String(own.fights), "Combats", String(opponent.fights)],
-    [record(own), "Palmarès", record(opponent)],
-    [finishes(own), "Par KO / TKO", finishes(opponent)],
+    [plural(own.age, "{n} an", "{n} ans"), t("Âge"), plural(opponent.age, "{n} an", "{n} ans")],
+    [formatHeight(own.heightCm), t("Taille"), formatHeight(opponent.heightCm)],
+    [formatBoxingYears(own.boxingYears), t("Années de boxe"), formatBoxingYears(opponent.boxingYears)],
+    [String(own.fights), t("Combats"), String(opponent.fights)],
+    [record(own), t("Palmarès"), record(opponent)],
+    [finishes(own), t("Par KO / TKO"), finishes(opponent)],
   ];
 
   return (
@@ -281,22 +280,22 @@ function OpponentProfile() {
       }
     >
       <BackLink to={back.to}>{back.label}</BackLink>
-      <PageHeader title="Fiche adversaire" desktopOnly />
+      <PageHeader title={t("Fiche adversaire")} desktopOnly />
 
       <div className="flex flex-col gap-4 min-[900px]:flex-row min-[900px]:items-start min-[900px]:gap-7">
         <div className="flex min-w-0 flex-col gap-4 min-[900px]:flex-1 min-[900px]:gap-5">
           <div className="flex items-stretch gap-2 min-[900px]:gap-3">
-            <Side tone="red" label="Ton côté" fighter={own} />
+            <Side tone="red" label={t("Ton côté")} fighter={own} />
             <div className="grid size-9 flex-none place-items-center self-center rounded-full bg-ink font-display text-[14px] font-black text-on-ink min-[900px]:size-10">
               VS
             </div>
-            <Side tone="blue" label="Adversaire" fighter={opponent} />
+            <Side tone="blue" label={t("Adversaire")} fighter={opponent} />
           </div>
 
           <div className="flex flex-col gap-2.5 rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:gap-3 min-[900px]:p-5.5">
             <div className="flex items-baseline justify-between">
               <span className="text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase">
-                Compatibilité
+                {t("Compatibilité")}
               </span>
               <span
                 className={`text-[13px] font-bold min-[900px]:text-[14px] ${compatibility === "very" ? "text-success" : "text-ink"}`}
@@ -309,7 +308,7 @@ function OpponentProfile() {
                 {formatWeight(commonWeightKg)}
               </span>
               <span className="text-[14px] font-semibold text-ink-muted min-[900px]:text-[16px]">
-                catégorie commune
+                {t("catégorie commune")}
               </span>
             </div>
             <p className="m-0 text-[14px] leading-5 text-ink-muted min-[900px]:text-[15px] min-[900px]:leading-5.5">
@@ -321,7 +320,7 @@ function OpponentProfile() {
         <div className="min-w-0 overflow-hidden rounded-lg border border-line bg-surface-raised min-[900px]:flex-1">
           <div className="grid grid-cols-[1fr_auto_1fr] bg-surface-sunken px-4 py-2.5 text-[12px] font-bold tracking-[0.08em] uppercase min-[900px]:px-5.5 min-[900px]:py-3">
             <span className="text-red-deep">{own.firstName}</span>
-            <span className="text-center text-ink-muted">Comparatif</span>
+            <span className="text-center text-ink-muted">{t("Comparatif")}</span>
             <span className="text-right text-corner-blue">
               {opponent.firstName}
             </span>

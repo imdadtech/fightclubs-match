@@ -19,6 +19,7 @@ import { DISCIPLINES, disciplineLabel } from "../../lib/fighters";
 import type { Discipline } from "../../lib/fighters";
 import { POSTER_MAX_FILE_BYTES, compressImage } from "../../lib/image";
 import EventScreen from "./EventScreen";
+import { t } from "../../i18n";
 
 const FORM_ID = "event-form";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -31,11 +32,11 @@ function EventForm() {
     const notFound = loaded.status === "error" && loaded.error instanceof ApiError && loaded.error.status === 404;
     return (
       <EventScreen>
-        <BackLink to="/evenements">Événements</BackLink>
+        <BackLink to="/evenements">{t("Événements")}</BackLink>
         {loaded.status === "loading" ? (
-          <StateMessage>Chargement de l'événement…</StateMessage>
+          <StateMessage>{t("Chargement de l'événement…")}</StateMessage>
         ) : (
-          <StateMessage alert>{notFound ? "Cet événement n'existe pas." : "Impossible de charger l'événement. Réessaie dans un instant."}</StateMessage>
+          <StateMessage alert>{notFound ? t("Cet événement n'existe pas.") : t("Impossible de charger l'événement. Réessaie dans un instant.")}</StateMessage>
         )}
       </EventScreen>
     );
@@ -74,7 +75,7 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
     if (!file) return;
     setPosterError(undefined);
     if (!file.type.startsWith("image/") || file.size > POSTER_MAX_FILE_BYTES) {
-      return setPosterError("Choisis une image (JPEG, PNG ou WebP) de 10 Mo maximum.");
+      return setPosterError(t("Choisis une image (JPEG, PNG ou WebP) de 10 Mo maximum."));
     }
     try {
       const blob = await compressImage(file);
@@ -82,7 +83,7 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
       setRemovePoster(false);
       setPreview(URL.createObjectURL(blob));
     } catch {
-      setPosterError("Cette image n'a pas pu être lue. Essaie un autre fichier.");
+      setPosterError(t("Cette image n'a pas pu être lue. Essaie un autre fichier."));
     }
   };
 
@@ -96,12 +97,12 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
   const submit = async (submitEvent: FormEvent) => {
     submitEvent.preventDefault();
     const next: Record<string, string> = {};
-    if (!title.trim()) next.title = "Donne un titre à l'événement.";
-    if (!eventDate) next.eventDate = "Choisis la date de l'événement.";
-    if (disciplines.length === 0) next.disciplines = "Choisis au moins une discipline.";
-    else if (eventDate < today()) next.eventDate = "La date est déjà passée.";
-    if (!place.trim()) next.place = "Indique le lieu de l'événement.";
-    if (link.trim() && !/^https?:\/\/\S+$/i.test(link.trim())) next.link = "Le lien doit commencer par http:// ou https://.";
+    if (!title.trim()) next.title = t("Donne un titre à l'événement.");
+    if (!eventDate) next.eventDate = t("Choisis la date de l'événement.");
+    if (disciplines.length === 0) next.disciplines = t("Choisis au moins une discipline.");
+    else if (eventDate < today()) next.eventDate = t("La date est déjà passée.");
+    if (!place.trim()) next.place = t("Indique le lieu de l'événement.");
+    if (link.trim() && !/^https?:\/\/\S+$/i.test(link.trim())) next.link = t("Le lien doit commencer par http:// ou https://.");
     setErrors(next);
     setFailed(undefined);
     if (Object.keys(next).length > 0) return;
@@ -120,7 +121,7 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
     try {
       saved = event ? await updateEvent(event.id, input) : await createEvent(input);
     } catch {
-      setFailed("L'enregistrement a échoué. Réessaie dans un instant.");
+      setFailed(t("L'enregistrement a échoué. Réessaie dans un instant."));
       setSubmitting(false);
       return;
     }
@@ -135,10 +136,10 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
     navigate("/evenements");
   };
 
-  const submitLabel = submitting ? "Enregistrement…" : event ? "Enregistrer" : "Publier l'événement";
+  const submitLabel = submitting ? t("Enregistrement…") : event ? t("Enregistrer") : t("Publier l'événement");
   const cancel = (
     <ButtonLink to="/evenements" variant="secondary" size="lg" flat className="flex-none px-5.5 whitespace-nowrap min-[900px]:px-7">
-      Annuler
+      {t("Annuler")}
     </ButtonLink>
   );
 
@@ -153,41 +154,41 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
         </div>
       }
     >
-      <BackLink to="/evenements">Événements</BackLink>
+      <BackLink to="/evenements">{t("Événements")}</BackLink>
       <ScreenTitle
-        title={event ? "Modifier l'événement" : "Publier un événement"}
-        subtitle="Visible par tous les clubs une semaine avant la date."
-        desktopSubtitle="Il est mis en avant sur la page d'accueil du site 7 jours avant sa date, puis disparaît automatiquement."
+        title={event ? t("Modifier l'événement") : t("Publier un événement")}
+        subtitle={t("Visible par tous les clubs une semaine avant la date.")}
+        desktopSubtitle={t("Il est mis en avant sur la page d'accueil du site 7 jours avant sa date, puis disparaît automatiquement.")}
       />
       <FormCard id={FORM_ID} onSubmit={(e) => void submit(e)} className="min-[900px]:w-190 min-[900px]:self-start">
-        <TextField label="Titre" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} maxLength={100} autoComplete="off" />
-        <ChoiceGroup label="Type" options={EVENT_TYPES} value={type} onChange={setType} />
-        <TextField label="Date" type="date" min={today()} value={eventDate} onChange={(e) => setEventDate(e.target.value)} error={errors.eventDate} />
+        <TextField label={t("Titre")} value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} maxLength={100} autoComplete="off" />
+        <ChoiceGroup label={t("Type")} options={EVENT_TYPES} value={type} onChange={setType} />
+        <TextField label={t("Date")} type="date" min={today()} value={eventDate} onChange={(e) => setEventDate(e.target.value)} error={errors.eventDate} />
         {eventDate && eventDate >= today() && (
           <p className="m-0 -mt-1.5 text-[13px] leading-4.5 text-ink-muted">
             {isWindowed(type)
-              ? `Mis en avant du ${formatDay(visibleFromDate(eventDate) < today() ? today() : visibleFromDate(eventDate))} au ${formatDay(eventDate)}, puis retiré.`
-              : `Mis en avant dès sa publication jusqu'au ${formatDay(eventDate)}, puis retiré.`}
+              ? t("Mis en avant du {from} au {to}, puis retiré.", { from: formatDay(visibleFromDate(eventDate) < today() ? today() : visibleFromDate(eventDate)), to: formatDay(eventDate) })
+              : t("Mis en avant dès sa publication jusqu'au {eventDate}, puis retiré.", { eventDate: formatDay(eventDate) })}
           </p>
         )}
         <ChipGroup
-          label="Disciplines"
-          hint="(plusieurs choix possibles)"
+          label={t("Disciplines")}
+          hint={t("(plusieurs choix possibles)")}
           error={errors.disciplines}
           options={DISCIPLINES.map((d) => d.label)}
           value={disciplines.map(disciplineLabel)}
           onChange={(labels) => setDisciplines(DISCIPLINES.filter((d) => labels.includes(d.label)).map((d) => d.value))}
         />
-        <PlaceField label="Lieu" value={place} onChange={(e) => setPlace(e.target.value)} error={errors.place} maxLength={120} autoComplete="off" />
+        <PlaceField label={t("Lieu")} value={place} onChange={(e) => setPlace(e.target.value)} error={errors.place} maxLength={120} autoComplete="off" />
         <div className="flex flex-col gap-1.5">
           <label htmlFor="event-description">
-            Description <span className="font-medium text-ink-muted">(facultatif)</span>
+            {t("Description")} <span className="font-medium text-ink-muted">{t("(facultatif)")}</span>
           </label>
           <textarea
             id="event-description"
             maxLength={2000}
             rows={4}
-            placeholder="Programme, catégories, horaires, tarifs…"
+            placeholder={t("Programme, catégories, horaires, tarifs…")}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
@@ -195,7 +196,7 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
         <TextField
           label={
             <>
-              Lien d'inscription ou d'information <span className="font-medium text-ink-muted">(facultatif)</span>
+              {t("Lien d'inscription ou d'information")} <span className="font-medium text-ink-muted">{t("(facultatif)")}</span>
             </>
           }
           type="url"
@@ -207,19 +208,19 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
           autoComplete="off"
         />
 
-        <div role="group" aria-label="Affiche" className="flex flex-col gap-2">
+        <div role="group" aria-label={t("Affiche")} className="flex flex-col gap-2">
           <span className="text-[13px] font-bold">
-            Affiche <span className="font-medium text-ink-muted">(facultatif · image de 10 Mo maximum)</span>
+            {t("Affiche")} <span className="font-medium text-ink-muted">{t("(facultatif · image de 10 Mo maximum)")}</span>
           </span>
-          {shownPoster && <img src={shownPoster} alt="Aperçu de l'affiche" className="max-h-72 w-full max-w-sm rounded-lg bg-surface-sunken object-contain" />}
+          {shownPoster && <img src={shownPoster} alt={t("Aperçu de l'affiche")} className="max-h-72 w-full max-w-sm rounded-lg bg-surface-sunken object-contain" />}
           <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} onChange={(e) => void pickPoster(e)} />
           <div className="flex flex-wrap items-center gap-2.5">
             <Button variant="secondary" size="sm" flat onClick={() => fileInput.current?.click()}>
-              {shownPoster ? "Changer l'affiche" : "Choisir une affiche"}
+              {shownPoster ? t("Changer l'affiche") : t("Choisir une affiche")}
             </Button>
             {shownPoster && (
               <Button variant="subtle" size="sm" onClick={dropPoster}>
-                Retirer l'affiche
+                {t("Retirer l'affiche")}
               </Button>
             )}
           </div>
@@ -228,10 +229,10 @@ function EventFormBody({ event }: { event?: ClubEvent }) {
               {posterError}
             </p>
           )}
-          <span className="text-[12px] leading-4 text-ink-muted">L'image est réduite automatiquement avant l'envoi.</span>
+          <span className="text-[12px] leading-4 text-ink-muted">{t("L'image est réduite automatiquement avant l'envoi.")}</span>
         </div>
 
-        {posterFailed && <StateMessage alert>L'événement est enregistré, mais l'affiche n'a pas pu être envoyée. Choisis-la de nouveau puis enregistre.</StateMessage>}
+        {posterFailed && <StateMessage alert>{t("L'événement est enregistré, mais l'affiche n'a pas pu être envoyée. Choisis-la de nouveau puis enregistre.")}</StateMessage>}
         {failed && <StateMessage alert>{failed}</StateMessage>}
         <div className="hidden justify-end gap-3 min-[900px]:flex">
           {cancel}

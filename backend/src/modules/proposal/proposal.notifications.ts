@@ -1,3 +1,5 @@
+import { t } from "../../lib/i18n.js";
+import type { Locale } from "../../lib/i18n.js";
 import { isOpponentUnlocked } from "../credit/credit.service.js";
 import { mailClub } from "../notification/mail.js";
 import { notifyClub } from "../notification/push.js";
@@ -21,7 +23,7 @@ export interface NotifiedProposal {
 
 // Comme sur le reste du site, seule l'initiale du nom d'un combattant est partagée avec l'autre club.
 const name = (f: Side) => `${f.firstName} ${f.lastName.charAt(0)}.`;
-const versus = (p: NotifiedProposal) => `${name(p.fromFighter)} contre ${name(p.toFighter)}`;
+const versus = (locale: Locale, p: NotifiedProposal) => t(locale, "{first} contre {second}", { first: name(p.fromFighter), second: name(p.toFighter) });
 
 /**
  * Nom du club à citer au destinataire. Le club qui a publié une annonce ne connaît pas encore celui du combattant qui
@@ -33,7 +35,7 @@ async function clubLabel(p: NotifiedProposal, actor: Side, recipientClubId: stri
     actor === p.fromFighter &&
     recipientClubId === p.toFighter.clubId &&
     !(await isOpponentUnlocked(recipientClubId, p.fromFighterId));
-  return hidden ? "L'autre club" : actor.club.name;
+  return hidden ? null : actor.club.name;
 }
 
 interface Message {
@@ -45,29 +47,36 @@ interface Message {
   action: string;
 }
 
-/** Prévient les comptes d'un club : notification push et e-mail. Ne lève jamais. */
-function send(clubId: string, m: Message, proposal: NotifiedProposal) {
+/** Prévient les comptes d'un club : notification push et e-mail, dans la langue de chacun. Ne lève jamais. */
+function send(clubId: string, message: (locale: Locale) => Message, proposal: NotifiedProposal) {
   const origin = process.env.FRONTEND_URL ?? "http://localhost:5173";
-  void notifyClub(clubId, { title: m.title, body: m.body }, { type: m.type, proposalId: proposal.id, url: m.url });
-  void mailClub(clubId, {
-    subject: m.title,
-    title: m.title,
-    intro: m.body,
-    details: [`Combat : ${versus(proposal)}`],
-    action: m.action,
-    url: `${origin}${m.url}`,
-    footer: "Vous recevez cet e-mail parce qu'un combat proposé par ou à votre club a évolué sur FightClubs.",
+  const { type, url } = message("fr");
+  void notifyClub(clubId, (locale) => message(locale), { type, proposalId: proposal.id, url });
+  void mailClub(clubId, (locale) => {
+    const m = message(locale);
+    return {
+      subject: m.title,
+      title: m.title,
+      intro: m.body,
+      details: [t(locale, "Combat : {fight}", { fight: versus(locale, proposal) })],
+      action: m.action,
+      url: `${origin}${url}`,
+      footer: t(locale, "Vous recevez cet e-mail parce qu'un combat proposé par ou à votre club a évolué sur FightClubs."),
+    };
   });
 }
 
 /** Le destinataire accepte ou refuse : le club qui a proposé le combat est prévenu. */
 export function notifyAnswered(p: NotifiedProposal, accepted: boolean) {
-  const who = p.toFighter.club.name;
+  const club = p.toFighter.club.name;
   send(
     p.fromFighter.clubId,
-    accepted
-      ? { type: "proposal_accepted", title: "Combat accepté", body: `${who} a accepté votre proposition : ${versus(p)}. Ses coordonnées sont disponibles.`, url: `/notifications/${p.id}`, action: "Voir les coordonnées" }
-      : { type: "proposal_declined", title: "Combat refusé", body: `${who} a refusé votre proposition : ${versus(p)}.`, url: "/notifications?boite=envoyees", action: "Voir mes propositions" },
+    (l) => {
+      const params = { club, fight: versus(l, p) };
+      return accepted
+        ? { type: "proposal_accepted", title: t(l, "Combat accepté"), body: t(l, "{club} a accepté votre proposition : {fight}. Ses coordonnées sont disponibles.", params), url: `/notifications/${p.id}`, action: t(l, "Voir les coordonnées") }
+        : { type: "proposal_declined", title: t(l, "Combat refusé"), body: t(l, "{club} a refusé votre proposition : {fight}.", params), url: "/notifications?boite=envoyees", action: t(l, "Voir mes propositions") };
+    },
     p,
   );
 }
@@ -76,36 +85,43 @@ export function notifyAnswered(p: NotifiedProposal, accepted: boolean) {
 export async function notifyConfirmed(p: NotifiedProposal, byClubId: string, both: boolean) {
   const confirmer = p.fromFighter.clubId === byClubId ? p.fromFighter : p.toFighter;
   const other = confirmer === p.fromFighter ? p.toFighter : p.fromFighter;
-  const who = await clubLabel(p, confirmer, other.clubId).catch(() => "L'autre club");
+  const who = await clubLabel(p, confirmer, other.clubId).catch(() => null);
   send(
     other.clubId,
-    both
-      ? { type: "proposal_confirmed", title: "Combat confirmé", body: `Les deux clubs ont confirmé le combat ${versus(p)}. Vous pourrez saisir le résultat après la rencontre.`, url: `/notifications/${p.id}`, action: "Voir le combat" }
-      : { type: "proposal_confirmed", title: "Combat confirmé par l'autre club", body: `${who} a confirmé le combat ${versus(p)}. Confirmez-le à votre tour.`, url: `/notifications/${p.id}`, action: "Confirmer le combat" },
+    (l) => {
+      const params = { club: who ?? t(l, "L'autre club"), fight: versus(l, p) };
+      return both
+        ? { type: "proposal_confirmed", title: t(l, "Combat confirmé"), body: t(l, "Les deux clubs ont confirmé le combat {fight}. Vous pourrez saisir le résultat après la rencontre.", params), url: `/notifications/${p.id}`, action: t(l, "Voir le combat") }
+        : { type: "proposal_confirmed", title: t(l, "Combat confirmé par l'autre club"), body: t(l, "{club} a confirmé le combat {fight}. Confirmez-le à votre tour.", params), url: `/notifications/${p.id}`, action: t(l, "Confirmer le combat") };
+    },
     p,
   );
 }
 
 const OUTCOME = {
-  FROM: (p: NotifiedProposal) => `victoire de ${name(p.fromFighter)}`,
-  TO: (p: NotifiedProposal) => `victoire de ${name(p.toFighter)}`,
-  DRAW: () => "match nul",
+  FROM: (l: Locale, p: NotifiedProposal) => t(l, "victoire de {name}", { name: name(p.fromFighter) }),
+  TO: (l: Locale, p: NotifiedProposal) => t(l, "victoire de {name}", { name: name(p.toFighter) }),
+  DRAW: (l: Locale) => t(l, "match nul"),
 } as const;
 
 /** Un club enregistre le résultat : l'autre club est prévenu et peut le contester depuis l'écran du combat. */
 export async function notifyResult(p: NotifiedProposal, byClubId: string, winner: keyof typeof OUTCOME) {
   const recorder = p.fromFighter.clubId === byClubId ? p.fromFighter : p.toFighter;
   const other = recorder === p.fromFighter ? p.toFighter : p.fromFighter;
-  const who = await clubLabel(p, recorder, other.clubId).catch(() => "L'autre club");
+  const who = await clubLabel(p, recorder, other.clubId).catch(() => null);
   send(
     other.clubId,
-    {
+    (l) => ({
       type: "proposal_result",
-      title: "Résultat enregistré",
-      body: `${who} a enregistré le résultat de ${versus(p)} : ${OUTCOME[winner](p)}. Le palmarès est mis à jour ; en cas de désaccord, vous pouvez le contester.`,
+      title: t(l, "Résultat enregistré"),
+      body: t(l, "{club} a enregistré le résultat de {fight} : {outcome}. Le palmarès est mis à jour ; en cas de désaccord, vous pouvez le contester.", {
+        club: who ?? t(l, "L'autre club"),
+        fight: versus(l, p),
+        outcome: OUTCOME[winner](l, p),
+      }),
       url: `/notifications/${p.id}`,
-      action: "Voir le résultat",
-    },
+      action: t(l, "Voir le résultat"),
+    }),
     p,
   );
 }

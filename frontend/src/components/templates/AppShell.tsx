@@ -1,22 +1,24 @@
+import LanguageSelect from "../molecules/LanguageSelect";
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../atoms/Buttons";
 import AppLogo from "../atoms/AppLogo";
 import { BellIcon, CalendarIcon, ClipboardIcon, CoinIcon, MegaphoneIcon, ProfileIcon, SearchIcon, UsersIcon } from "../atoms/NavIcons";
+import { t } from "../../i18n";
 
 /** `short` : libellé de la barre d'onglets mobile quand le nom entier ne tient pas dans une colonne. */
 const links: { to: string; label: string; short?: string; icon: ReactNode }[] = [
-  { to: "/profil", label: "Profil", icon: <ProfileIcon /> },
-  { to: "/adversaires", label: "Adversaires", icon: <SearchIcon /> },
-  { to: "/interclubs", label: "Interclubs", icon: <UsersIcon /> },
-  { to: "/annonces", label: "Annonces", icon: <MegaphoneIcon /> },
-  { to: "/evenements", label: "Événements", icon: <CalendarIcon /> },
-  { to: "/notifications", label: "Notifications", short: "Notifs", icon: <BellIcon /> },
-  { to: "/credits", label: "Crédits", icon: <CoinIcon /> },
+  { to: "/profil", label: t("Profil"), icon: <ProfileIcon /> },
+  { to: "/adversaires", label: t("Adversaires"), icon: <SearchIcon /> },
+  { to: "/interclubs", label: t("Interclubs"), icon: <UsersIcon /> },
+  { to: "/annonces", label: t("Annonces"), icon: <MegaphoneIcon /> },
+  { to: "/evenements", label: t("Événements"), icon: <CalendarIcon /> },
+  { to: "/notifications", label: t("Notifications"), short: t("Notifs"), icon: <BellIcon /> },
+  { to: "/credits", label: t("Crédits"), icon: <CoinIcon /> },
 ];
 
 /** Liens de la seule barre latérale : la barre d'onglets mobile est pleine, on y accède depuis « Profil ». */
-const sidebarLinks = [links[0], { to: "/presences", label: "Présences", icon: <ClipboardIcon /> }, ...links.slice(1)];
+const sidebarLinks = [links[0], { to: "/presences", label: t("Présences"), icon: <ClipboardIcon /> }, ...links.slice(1)];
 
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink";
 
@@ -69,7 +71,7 @@ function AppShell({
     <div className="flex h-screen-app flex-col overflow-hidden bg-canvas text-ink min-[900px]:flex-row">
       <aside className="hidden w-65 flex-none flex-col gap-6 border-r border-line bg-surface-raised px-5 py-8 min-[900px]:flex">
         <AppLogo className="pl-3.5 text-[24px]" />
-        <nav className="flex flex-col gap-1.5" aria-label="Navigation principale">
+        <nav className="flex flex-col gap-1.5" aria-label={t("Navigation principale")}>
           {sidebarLinks.map(({ to, label, icon }) => (
             <NavLink
               key={to}
@@ -86,12 +88,13 @@ function AppShell({
         </nav>
         <div className="mt-auto flex flex-col items-start gap-1">
           <NavLink to="/guide" className={`flex min-h-11 items-center px-3.5 text-[15px] font-semibold text-ink underline hover:text-ink ${focus}`}>
-            Guide d'utilisation
+            {t("Guide d'utilisation")}
           </NavLink>
+          <LanguageSelect className="mb-2 ml-3.5" />
           {clubName && <div className="px-3.5 text-[13px] leading-4.5 text-ink-muted">{clubName}</div>}
           {onLogout && (
             <Button variant="ghost" size="sm" onClick={onLogout} className="px-3.5">
-              Se déconnecter
+              {t("Se déconnecter")}
             </Button>
           )}
         </div>
@@ -108,9 +111,10 @@ function AppShell({
           {mobileLogo && <AppLogo className="flex-none text-[22px] min-[900px]:hidden" />}
           {children}
           {onLogout && mobileLogout && (
-            <div className="mt-auto flex flex-none justify-center min-[900px]:hidden">
+            <div className="mt-auto flex flex-none flex-col items-center gap-3 min-[900px]:hidden">
+              <LanguageSelect />
               <Button variant="subtle" onClick={onLogout}>
-                Se déconnecter
+                {t("Se déconnecter")}
               </Button>
             </div>
           )}
@@ -130,7 +134,7 @@ function AppShell({
         {!hideTabs && (
           <nav
             className="flex flex-none border-t border-line bg-surface-raised pb-1 min-[900px]:hidden"
-            aria-label="Navigation principale"
+            aria-label={t("Navigation principale")}
           >
             {links.map(({ to, label, short, icon }) => (
               <NavLink

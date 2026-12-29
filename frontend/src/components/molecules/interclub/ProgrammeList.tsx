@@ -2,6 +2,7 @@ import Pill from "../../atoms/Pill";
 import ExperienceAlert from "./ExperienceAlert";
 import { formatFights, formatGap, formatKg, fullName, shortClubName } from "../../../lib/interclub";
 import type { Boxer, Sparring } from "../../../lib/interclub";
+import { t } from "../../../i18n";
 
 function Side({ boxer, right }: { boxer: Boxer; right?: boolean }) {
   return (
@@ -21,7 +22,7 @@ function ProgrammeList({ sparrings }: { sparrings: Sparring[] }) {
         <li key={s.id} className="flex flex-col gap-2 rounded-lg bg-surface-raised px-3.5 py-3 shadow-soft min-[900px]:px-5.5 min-[900px]:py-4.5">
           <div className="flex items-center gap-3 min-[900px]:gap-4.5">
             <div
-              aria-label={`Sparring ${s.number}`}
+              aria-label={t("Sparring {number}", { number: s.number ?? "" })}
               className="grid h-8.5 w-8.5 flex-none place-items-center rounded-full bg-ink font-display text-[15px] font-black text-canvas min-[900px]:h-11 min-[900px]:w-11 min-[900px]:text-[18px]"
             >
               {s.number}
@@ -36,18 +37,18 @@ function ProgrammeList({ sparrings }: { sparrings: Sparring[] }) {
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pl-11.5 min-[900px]:pl-15.5">
               {s.compatibility.level === "out" && (
                 <>
-                  <Pill tone="red">⚠ Hors seuils</Pill>
+                  <Pill tone="red">{t("⚠ Hors seuils")}</Pill>
                   <span className="text-[12px] text-ink-muted">{formatGap(s.compatibility)}</span>
                 </>
               )}
               {s.compatibility.level === "sex" && (
                 <>
-                  <Pill tone="red">⚠ Sexes différents ou à renseigner</Pill>
+                  <Pill tone="red">{t("⚠ Sexes différents ou à renseigner")}</Pill>
                   <span className="text-[12px] text-ink-muted">{formatGap(s.compatibility)}</span>
                 </>
               )}
               {s.compatibility.experienceAlert && <ExperienceAlert />}
-              {s.coachChoice && <Pill tone="neutral">Choix de l'entraîneur</Pill>}
+              {s.coachChoice && <Pill tone="neutral">{t("Choix de l'entraîneur")}</Pill>}
             </div>
           )}
         </li>

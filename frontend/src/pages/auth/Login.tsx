@@ -1,3 +1,4 @@
+import LanguageSelect from "../../components/molecules/LanguageSelect";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -6,6 +7,7 @@ import Button from "../../components/atoms/Buttons";
 import TextField from "../../components/molecules/form/TextField";
 import { ApiError } from "../../lib/api";
 import { useAuth } from "./useAuth";
+import { t } from "../../i18n";
 
 function Login() {
   const { login } = useAuth();
@@ -26,8 +28,8 @@ function Login() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 401
-          ? "E-mail ou mot de passe incorrect."
-          : "Connexion impossible pour le moment. Réessaie dans un instant.",
+          ? t("E-mail ou mot de passe incorrect.")
+          : t("Connexion impossible pour le moment. Réessaie dans un instant."),
       );
     } finally {
       setBusy(false);
@@ -38,13 +40,13 @@ function Login() {
     <main className="mx-auto flex min-h-screen-app w-full max-w-100 flex-col justify-center gap-6 px-4 py-8">
       <AppLogo />
       <div>
-        <h1 className="m-0 font-display text-[30px] leading-8 font-black tracking-[-0.01em]">Connexion</h1>
-        <p className="mt-1.5 mb-0 text-[14px] leading-5 text-ink-muted">Retrouve les combattants de ton club.</p>
+        <h1 className="m-0 font-display text-[30px] leading-8 font-black tracking-[-0.01em]">{t("Connexion")}</h1>
+        <p className="mt-1.5 mb-0 text-[14px] leading-5 text-ink-muted">{t("Retrouve les combattants de ton club.")}</p>
       </div>
       <form onSubmit={submit} className="flex flex-col gap-3.5">
-        <TextField label="E-mail" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <TextField label={t("E-mail")} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <TextField
-          label="Mot de passe"
+          label={t("Mot de passe")}
           type="password"
           autoComplete="current-password"
           value={password}
@@ -53,12 +55,13 @@ function Login() {
           required
         />
         <Button type="submit" size="lg" disabled={busy}>
-          Se connecter
+          {t("Se connecter")}
         </Button>
       </form>
       <p className="m-0 text-[14px] text-ink-muted">
-        Pas encore de compte ? <Link to="/onboarding/club">Inscris ton club</Link>
+        {t("Pas encore de compte ?")} <Link to="/onboarding/club">{t("Inscris ton club")}</Link>
       </p>
+      <LanguageSelect className="self-start" />
     </main>
   );
 }

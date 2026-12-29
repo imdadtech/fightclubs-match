@@ -1,12 +1,13 @@
 import { useState } from "react";
 import Button from "../atoms/Buttons";
+import { t } from "../../i18n";
 
 /** « 0612345601 » → « 06 12 34 56 78 » (les autres formats sont laissés tels quels). */
 export const formatPhone = (v: string) => (/^0\d{9}$/.test(v) ? v.replace(/(\d{2})(?=\d)/g, "$1 ") : v);
 
 function ContactRow({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
   const [copied, setCopied] = useState(false);
-  const shown = label.startsWith("E-mail") ? value : formatPhone(value);
+  const shown = value.includes("@") ? value : formatPhone(value);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(shown);
@@ -33,7 +34,7 @@ function ContactRow({ label, value, highlight }: { label: string; value: string;
         </div>
       </div>
       <Button size="sm" variant={highlight ? "primary" : "secondary"} flat className="px-3.5 min-[900px]:min-h-12 min-[900px]:px-5 min-[900px]:text-[15px]" onClick={copy}>
-        {copied ? "Copié" : "Copier"}
+        {copied ? t("Copié") : t("Copier")}
       </Button>
     </div>
   );

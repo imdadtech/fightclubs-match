@@ -1,14 +1,15 @@
 import { api } from "./api";
+import { formatNumber, intlLocale, plural, t } from "../i18n";
 
 export type Discipline = "BOXE_ANGLAISE" | "MUAY_THAI" | "KICK_BOXING" | "K1" | "SAVATE_BOXE_FRANCAISE" | "ART_MARTIAL" | "MMA";
 
 export const DISCIPLINES: { value: Discipline; label: string }[] = [
-  { value: "BOXE_ANGLAISE", label: "Boxe anglaise" },
-  { value: "MUAY_THAI", label: "Muay-thaï" },
+  { value: "BOXE_ANGLAISE", label: t("Boxe anglaise") },
+  { value: "MUAY_THAI", label: t("Muay-thaï") },
   { value: "KICK_BOXING", label: "Kick-boxing" },
   { value: "K1", label: "K-1" },
-  { value: "SAVATE_BOXE_FRANCAISE", label: "Savate boxe française" },
-  { value: "ART_MARTIAL", label: "Art martial" },
+  { value: "SAVATE_BOXE_FRANCAISE", label: t("Savate boxe française") },
+  { value: "ART_MARTIAL", label: t("Art martial") },
   { value: "MMA", label: "MMA" },
 ];
 export const disciplineLabel = (d: Discipline) => DISCIPLINES.find((x) => x.value === d)?.label ?? d;
@@ -16,7 +17,7 @@ export const disciplineLabel = (d: Discipline) => DISCIPLINES.find((x) => x.valu
 /** Catégories proposées (indicatives : la grille officielle sera définie avec les organisateurs). */
 export const WEIGHT_CLASSES_KG = [57, 60, 63.5, 67, 71, 75, 81, 86, 91];
 
-export const formatWeight = (kg: number) => `−${String(kg).replace(".", ",")} kg`;
+export const formatWeight = (kg: number) => `−${formatNumber(kg)} kg`;
 export const MIN_WEIGHT_KG = 30;
 export const MAX_WEIGHT_KG = 200;
 
@@ -42,8 +43,8 @@ export interface ClubSummary {
 
 export type Sex = "MALE" | "FEMALE";
 export const SEXES: { value: Sex; label: string }[] = [
-  { value: "MALE", label: "Homme" },
-  { value: "FEMALE", label: "Femme" },
+  { value: "MALE", label: t("Homme") },
+  { value: "FEMALE", label: t("Femme") },
 ];
 
 /** Palmarès d'un combattant dans une discipline. */
@@ -105,13 +106,13 @@ export interface FighterInput {
 export const fighterName = (f: Pick<Fighter, "firstName" | "lastInitial">) => `${f.firstName} ${f.lastInitial}.`;
 export const fighterInitials = (f: Pick<Fighter, "firstName" | "lastInitial">) => `${f.firstName[0]}${f.lastInitial}`;
 /** « 6 ans » ; « — » si non renseigné. */
-export const formatBoxingYears = (years: number | null) => (years === null ? "—" : `${years} an${years > 1 ? "s" : ""}`);
-export const formatHeight = (cm: number | null) => (cm === null ? "—" : `${(cm / 100).toFixed(2).replace(".", ",")} m`);
+export const formatBoxingYears = (years: number | null) => (years === null ? "—" : plural(years, "{n} an", "{n} ans"));
+export const formatHeight = (cm: number | null) => (cm === null ? "—" : `${(cm / 100).toLocaleString(intlLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m`);
 /** « Lyon (69) » */
 export const placeOf = (club: ClubSummary) => `${club.city} (${club.postalCode.slice(0, 2)})`;
 
-const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-export const monthName = (key: string) => MONTHS[Number(key.slice(5, 7)) - 1];
+export const monthName = (key: string) =>
+  new Date(Date.UTC(2000, Number(key.slice(5, 7)) - 1, 1)).toLocaleDateString(intlLocale, { month: "long", timeZone: "UTC" });
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** « Décembre 2026 » */
 export const monthLabel = (key: string) => capitalize(`${monthName(key)} ${key.slice(0, 4)}`);
@@ -126,7 +127,7 @@ export function upcomingMonths(count = 12): string[] {
 }
 
 export type Compatibility = "very" | "ok";
-export const compatibilityLabel = (c: Compatibility) => (c === "very" ? "✓ Très compatible" : "Compatible");
+export const compatibilityLabel = (c: Compatibility) => (c === "very" ? t("✓ Très compatible") : t("Compatible"));
 
 export interface SearchCriteria {
   fighterId: string;
@@ -249,9 +250,9 @@ export const sidesOf = (p: Proposal) =>
 
 export function relativeTime(iso: string, now = Date.now()): string {
   const minutes = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
-  if (minutes < 60) return minutes < 2 ? "À l'instant" : `Il y a ${minutes} min`;
+  if (minutes < 60) return minutes < 2 ? t("À l'instant") : t("Il y a {minutes} min", { minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `Il y a ${hours} h`;
+  if (hours < 24) return t("Il y a {hours} h", { hours });
   const days = Math.round(hours / 24);
-  return days === 1 ? "Hier" : `Il y a ${days} j`;
+  return days === 1 ? t("Hier") : t("Il y a {days} j", { days });
 }

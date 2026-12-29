@@ -1,6 +1,7 @@
 import { api } from "./api";
 import { fighterName, formatWeight } from "./fighters";
 import type { ClubSummary, Discipline, Fighter, ProposalStatus } from "./fighters";
+import { intlLocale, plural, t } from "../i18n";
 
 export type AnnouncementKind = "SEEK" | "OFFER";
 export type CloseReason = "FOUND" | "CANCELLED" | "OTHER" | "EXPIRED";
@@ -127,55 +128,56 @@ export function isUrgentDate(date: string, now = new Date()) {
 }
 
 const dateFormat = (withYear: boolean) =>
-  new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: withYear ? "numeric" : undefined, timeZone: "UTC" });
+  new Intl.DateTimeFormat(intlLocale, { day: "numeric", month: "long", year: withYear ? "numeric" : undefined, timeZone: "UTC" });
 /** « 12 décembre » ou « 12 décembre 2026 » */
 export const formatDay = (iso: string, withYear = false) => dateFormat(withYear).format(new Date(iso.slice(0, 10)));
 
 /** « Yanis M. cherche un −71 kg », « Yanis M. cherchait un −71 kg » (clôturée), « Recherche d'un −75 kg » (sans combattant). */
 export function announcementTitle(a: Pick<Announcement, "kind" | "fighter" | "weightClassKg" | "status">) {
   const weight = formatWeight(a.weightClassKg);
-  const verb = a.status === "CLOSED" ? "cherchait" : "cherche";
-  return a.fighter ? `${fighterName(a.fighter)} ${verb} un ${weight}` : `Recherche d'un ${weight}`;
+  if (!a.fighter) return t("Recherche d'un {weight}", { weight });
+  const params = { name: fighterName(a.fighter), weight };
+  return a.status === "CLOSED" ? t("{name} cherchait un {weight}", params) : t("{name} cherche un {weight}", params);
 }
 
 /** Titre vu par les clubs qui reçoivent l'annonce : « Lyon Fight Academy cherche un −71 kg ». */
-export const receivedTitle = (a: Pick<Announcement, "club" | "weightClassKg">) => `${a.club.name} cherche un ${formatWeight(a.weightClassKg)}`;
+export const receivedTitle = (a: Pick<Announcement, "club" | "weightClassKg">) => t("{name} cherche un {weight}", { name: a.club.name, weight: formatWeight(a.weightClassKg) });
 
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
+const fights = (n: number) => plural(n, "{n} combat", "{n} combats");
 
 /** « 8 combats ou plus · 4 défaites maximum » ; « Sans critère » si rien n'est demandé. */
 export function criteriaLabel(c: Pick<Announcement, "minFights" | "maxFights" | "minWins" | "maxLosses">) {
   const parts: string[] = [];
-  if (c.minFights !== null && c.maxFights !== null) parts.push(`${c.minFights} à ${plural(c.maxFights, "combat")}`);
-  else if (c.minFights !== null) parts.push(`${plural(c.minFights, "combat")} ou plus`);
-  else if (c.maxFights !== null) parts.push(`${plural(c.maxFights, "combat")} maximum`);
-  if (c.minWins !== null) parts.push(`${plural(c.minWins, "victoire")} ou plus`);
-  if (c.maxLosses !== null) parts.push(`${plural(c.maxLosses, "défaite")} maximum`);
-  return parts.length > 0 ? parts.join(" · ") : "Sans critère";
+  if (c.minFights !== null && c.maxFights !== null) parts.push(t("{min} à {max}", { min: c.minFights, max: fights(c.maxFights) }));
+  else if (c.minFights !== null) parts.push(t("{count} ou plus", { count: fights(c.minFights) }));
+  else if (c.maxFights !== null) parts.push(t("{count} maximum", { count: fights(c.maxFights) }));
+  if (c.minWins !== null) parts.push(t("{count} ou plus", { count: plural(c.minWins, "{n} victoire", "{n} victoires") }));
+  if (c.maxLosses !== null) parts.push(t("{count} maximum", { count: plural(c.maxLosses, "{n} défaite", "{n} défaites") }));
+  return parts.length > 0 ? parts.join(" · ") : t("Sans critère");
 }
 
 /** « bourse 150 € » à partir de « 150 € de défraiement » (montant seul s'il est trouvé). */
-export const purseShort = (purse: string) => `bourse ${purse.match(/\d[\d\s.,]*\s?€/)?.[0].trim() ?? purse}`;
+export const purseShort = (purse: string) => t("bourse {amount}", { amount: purse.match(/\d[\d\s.,]*\s?€/)?.[0].trim() ?? purse });
 
 const CLOSED_LABEL: Record<CloseReason, string> = {
-  FOUND: "Clôturée · adversaire trouvé",
-  CANCELLED: "Clôturée · combat annulé",
-  OTHER: "Clôturée",
-  EXPIRED: "Clôturée · date passée",
+  FOUND: t("Clôturée · adversaire trouvé"),
+  CANCELLED: t("Clôturée · combat annulé"),
+  OTHER: t("Clôturée"),
+  EXPIRED: t("Clôturée · date passée"),
 };
 export const closedLabel = (reason: CloseReason | null) => CLOSED_LABEL[reason ?? "OTHER"];
 
 /** « 3 réponses · 2 nouvelles », « 1 réponse », « Aucune réponse » ; `fresh` : il y a des nouvelles réponses. */
 export function responsesLabel(a: Pick<Announcement, "responseCount" | "newResponseCount">) {
-  if (a.responseCount === 0) return { text: "Aucune réponse", fresh: false };
-  const base = plural(a.responseCount, "réponse");
+  if (a.responseCount === 0) return { text: t("Aucune réponse"), fresh: false };
+  const base = plural(a.responseCount, "{n} réponse", "{n} réponses");
   return a.newResponseCount > 0
-    ? { text: `${base} · ${plural(a.newResponseCount, "nouvelle")}`, fresh: true }
+    ? { text: `${base} · ${plural(a.newResponseCount, "{n} nouvelle", "{n} nouvelles")}`, fresh: true }
     : { text: base, fresh: false };
 }
 
 /** « 12 combats · 8 V · 4 D » (palmarès de la discipline de l'annonce). */
-export const recordLabel = (f: Pick<Fighter, "fights" | "wins" | "losses">) => `${plural(f.fights, "combat")} · ${f.wins} V · ${f.losses} D`;
+export const recordLabel = (f: Pick<Fighter, "fights" | "wins" | "losses">) => t("{fights} · {wins} V · {losses} D", { fights: fights(f.fights), wins: f.wins, losses: f.losses });
 
 /** Catégorie du combattant la plus proche de celle de l'annonce (« Karim B. · −71 kg »). */
 export const closestWeight = (f: Pick<Fighter, "weightClassesKg">, target: number) =>

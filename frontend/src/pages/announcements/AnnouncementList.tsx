@@ -7,6 +7,7 @@ import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
 import { listAnnouncements } from "../../lib/announcements";
 import AnnouncementScreen from "./AnnouncementScreen";
+import { t } from "../../i18n";
 
 type Tab = "active" | "closed";
 
@@ -24,51 +25,51 @@ function AnnouncementListPage() {
   const counts = list.status === "done" ? list.data.counts : undefined;
   const publish = (
     <ButtonLink to="/annonces/nouvelle" size="lg" className="w-full px-8 whitespace-nowrap min-[900px]:w-auto">
-      Publier une annonce
+      {t("Publier une annonce")}
     </ButtonLink>
   );
 
   return (
     <AnnouncementScreen mobileActions={publish}>
       <div className="min-[900px]:hidden">
-        <BackLink to="/adversaires">Accueil</BackLink>
+        <BackLink to="/adversaires">{t("Accueil")}</BackLink>
       </div>
       <div className="flex items-end justify-between gap-6">
         <div>
           <h1 className="m-0 font-display text-[28px] leading-7.5 font-black min-[900px]:text-[44px] min-[900px]:leading-11 min-[900px]:tracking-[-0.02em]">
-            Mes annonces
+            {t("Mes annonces")}
           </h1>
           <p className="mt-2 mb-0 text-[15px] leading-5.5 text-ink-muted min-[900px]:text-[17px] min-[900px]:leading-normal">
-            Les annonces que ton club a publiées<span className="hidden min-[900px]:inline"> et les réponses reçues</span>.
+            {t("Les annonces que ton club a publiées")}<span className="hidden min-[900px]:inline"> {t("et les réponses reçues")}</span>.
           </p>
         </div>
         <div className="hidden flex-none min-[900px]:block">{publish}</div>
       </div>
 
-      <div className="flex gap-2" role="tablist" aria-label="Statut des annonces">
-        {(["active", "closed"] as const).map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={tabClass(tab === t)}>
-            {t === "active" ? "Actives" : "Clôturées"}
-            {counts && ` · ${counts[t]}`}
+      <div className="flex gap-2" role="tablist" aria-label={t("Statut des annonces")}>
+        {(["active", "closed"] as const).map((value) => (
+          <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className={tabClass(tab === value)}>
+            {value === "active" ? t("Actives") : t("Clôturées")}
+            {counts && ` · ${counts[value]}`}
           </button>
         ))}
       </div>
 
-      {list.status === "loading" && <StateMessage>Chargement de tes annonces…</StateMessage>}
-      {list.status === "error" && <StateMessage alert>Impossible de charger tes annonces. Recharge la page.</StateMessage>}
+      {list.status === "loading" && <StateMessage>{t("Chargement de tes annonces…")}</StateMessage>}
+      {list.status === "error" && <StateMessage alert>{t("Impossible de charger tes annonces. Recharge la page.")}</StateMessage>}
       {list.status === "done" &&
         (list.data.items.length === 0 ? (
           <StateMessage>
             {tab === "active"
-              ? "Aucune annonce active. Publie une annonce pour trouver un adversaire auprès des clubs compatibles."
-              : "Aucune annonce clôturée."}
+              ? t("Aucune annonce active. Publie une annonce pour trouver un adversaire auprès des clubs compatibles.")
+              : t("Aucune annonce clôturée.")}
           </StateMessage>
         ) : (
           <AnnouncementList announcements={list.data.items} />
         ))}
 
       <p className="m-0 text-[13px] leading-4.75 text-ink-muted min-[900px]:text-[14px] min-[900px]:leading-normal">
-        Les annonces s’arrêtent automatiquement le jour du combat.
+        {t("Les annonces s’arrêtent automatiquement le jour du combat.")}
       </p>
     </AnnouncementScreen>
   );

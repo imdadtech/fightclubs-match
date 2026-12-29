@@ -11,6 +11,7 @@ import { useAsync } from "../../hooks/useAsync";
 import { deleteSession, formatDay, getSheet, listSessions, saveSheet, today } from "../../lib/attendance";
 import type { Sheet, SheetEntry } from "../../lib/attendance";
 import ClubShell from "../search/ClubShell";
+import { plural, t } from "../../i18n";
 
 const fullName = (e: SheetEntry) => `${e.firstName} ${e.lastName}`;
 
@@ -23,12 +24,12 @@ function Roster({ sheet, onSave, saving }: { sheet: Sheet; onSave: (entries: She
   const newcomers = entries.filter((e) => !e.recorded);
   const present = called.filter((e) => e.present).length;
 
-  if (entries.length === 0) return <StateMessage>Aucun adhérent inscrit à ce cours. Inscris-les depuis « Adhérents ».</StateMessage>;
+  if (entries.length === 0) return <StateMessage>{t("Aucun adhérent inscrit à ce cours. Inscris-les depuis « Adhérents ».")}</StateMessage>;
 
   return (
     <>
       <p role="status" className="m-0 text-body-strong">
-        {present} présent{present > 1 ? "s" : ""} · {called.length - present} absent{called.length - present > 1 ? "s" : ""}
+        {plural(present, "{n} présent", "{n} présents")} · {plural(called.length - present, "{n} absent", "{n} absents")}
       </p>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {called.map((e) => (
@@ -36,26 +37,26 @@ function Roster({ sheet, onSave, saving }: { sheet: Sheet; onSave: (entries: She
             <button
               type="button"
               aria-pressed={!e.present}
-              aria-label={`${fullName(e)} : ${e.present ? "présent" : "absent"}`}
+              aria-label={e.present ? t("{name} : présent", { name: fullName(e) }) : t("{name} : absent", { name: fullName(e) })}
               onClick={() => update(e.memberId, { present: !e.present })}
               className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-md bg-transparent px-2 text-left font-sans text-ink focus-visible:outline-3 focus-visible:outline-ink"
             >
               <span className="flex min-w-0 flex-wrap items-center gap-2 text-body-strong">
                 {fullName(e)}
-                {e.isFighter && <Pill tone="red">Combattant</Pill>}
+                {e.isFighter && <Pill tone="red">{t("Combattant")}</Pill>}
               </span>
               <span
                 className={`flex-none rounded-pill border-2 border-ink px-3 py-1 text-[14px] font-bold ${
                   e.present ? "bg-success text-on-success" : "bg-surface-raised text-red-deep"
                 }`}
               >
-                {e.present ? "✓ Présent" : "✕ Absent"}
+                {e.present ? t("✓ Présent") : "✕ Absent"}
               </span>
             </button>
             {!e.present && (
               <TextField
-                label={`Motif d'absence de ${fullName(e)} (facultatif)`}
-                placeholder="Ex. travail, vacances"
+                label={t("Motif d'absence de {e} (facultatif)", { e: fullName(e) })}
+                placeholder={t("Ex. travail, vacances")}
                 maxLength={200}
                 value={e.absenceReason}
                 onChange={(ev) => update(e.memberId, { absenceReason: ev.target.value })}
@@ -66,20 +67,20 @@ function Roster({ sheet, onSave, saving }: { sheet: Sheet; onSave: (entries: She
         ))}
       </ul>
       {entries.some((e) => !e.present) && (
-        <p className="m-0 text-[13px] leading-4 text-ink-muted">Motif visible par ton club seulement. N'y note pas de détails médicaux.</p>
+        <p className="m-0 text-[13px] leading-4 text-ink-muted">{t("Motif visible par ton club seulement. N'y note pas de détails médicaux.")}</p>
       )}
       {newcomers.length > 0 && (
         <div className="flex flex-col gap-1">
-          <p className="m-0 text-[14px] leading-5 text-ink-muted">Inscrits depuis cet appel :</p>
+          <p className="m-0 text-[14px] leading-5 text-ink-muted">{t("Inscrits depuis cet appel :")}</p>
           {newcomers.map((e) => (
             <Button key={e.memberId} variant="subtle" className="min-h-11 self-start" onClick={() => update(e.memberId, { recorded: true })}>
-              Ajouter {fullName(e)}
+              {t("Ajouter {name}", { name: fullName(e) })}
             </Button>
           ))}
         </div>
       )}
       <Button size="lg" className="w-full flex-none min-[900px]:w-auto min-[900px]:self-start min-[900px]:px-8" disabled={saving || called.length === 0} onClick={() => onSave(called)}>
-        {saving ? "Enregistrement…" : sheet.sessionId ? "Corriger l'appel" : "Valider l'appel"}
+        {saving ? t("Enregistrement…") : sheet.sessionId ? t("Corriger l'appel") : t("Valider l'appel")}
       </Button>
     </>
   );
@@ -112,9 +113,9 @@ function RollCall() {
     setError(undefined);
     try {
       await saveSheet(courseId, date, startTime, entries);
-      navigate("/presences", { state: { saved: `Appel du ${formatDay(date)} enregistré.` } });
+      navigate("/presences", { state: { saved: t("Appel du {date} enregistré.", { date: formatDay(date) }) } });
     } catch {
-      setError("L'appel n'a pas été enregistré. Réessaie dans un instant.");
+      setError(t("L'appel n'a pas été enregistré. Réessaie dans un instant."));
       setSaving(false);
     }
   };
@@ -123,34 +124,34 @@ function RollCall() {
     if (!current?.sessionId) return;
     try {
       await deleteSession(current.sessionId);
-      navigate("/presences", { state: { saved: `Appel du ${formatDay(date)} supprimé.` } });
+      navigate("/presences", { state: { saved: t("Appel du {date} supprimé.", { date: formatDay(date) }) } });
     } catch {
       setRemoving(false);
-      setError("La suppression a échoué. Réessaie dans un instant.");
+      setError(t("La suppression a échoué. Réessaie dans un instant."));
     }
   };
 
   return (
     <ClubShell compactTop>
-      <BackLink to="/presences">Présences</BackLink>
-      <PageHeader title="Faire l'appel" subtitle={current?.courseName} />
+      <BackLink to="/presences">{t("Présences")}</BackLink>
+      <PageHeader title={t("Faire l'appel")} subtitle={current?.courseName} />
 
       <div className="flex flex-wrap gap-3">
-        <TextField label="Date" type="date" max={today()} value={date} onChange={(e) => show({ date: e.target.value, heure: startTime })} />
-        <TextField label="Heure (facultatif)" type="time" value={startTime} onChange={(e) => show({ date, heure: e.target.value })} />
+        <TextField label={t("Date")} type="date" max={today()} value={date} onChange={(e) => show({ date: e.target.value, heure: startTime })} />
+        <TextField label={t("Heure (facultatif)")} type="time" value={startTime} onChange={(e) => show({ date, heure: e.target.value })} />
       </div>
 
       {sheet.status === "error" ? (
-        <StateMessage alert>Impossible de charger la liste d'appel. Recharge la page.</StateMessage>
+        <StateMessage alert>{t("Impossible de charger la liste d'appel. Recharge la page.")}</StateMessage>
       ) : !current ? (
-        <StateMessage>Chargement de la liste…</StateMessage>
+        <StateMessage>{t("Chargement de la liste…")}</StateMessage>
       ) : (
         <>
-          {current.sessionId && <StateMessage>L'appel de cette séance est déjà fait : tu peux le corriger.</StateMessage>}
+          {current.sessionId && <StateMessage>{t("L'appel de cette séance est déjà fait : tu peux le corriger.")}</StateMessage>}
           <Roster key={key} sheet={current} saving={saving} onSave={(entries) => void save(entries)} />
           {current.sessionId && (
             <Button variant="subtle" className="min-h-11 flex-none self-start" onClick={() => setRemoving(true)}>
-              Supprimer cet appel
+              {t("Supprimer cet appel")}
             </Button>
           )}
         </>
@@ -159,10 +160,10 @@ function RollCall() {
 
       {sessions.status === "done" && sessions.data.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="m-0 font-display text-[20px] leading-6 font-extrabold">Derniers appels</h2>
+          <h2 className="m-0 font-display text-[20px] leading-6 font-extrabold">{t("Derniers appels")}</h2>
           {sessions.data.map((s) => (
             <Button key={s.id} variant="subtle" className="min-h-11 self-start" onClick={() => show({ date: s.date, heure: s.startTime })}>
-              {formatDay(s.date)} {s.startTime} · {s.present}/{s.total} présents
+              {formatDay(s.date)} {s.startTime} · {t("{present}/{total} présents", { present: s.present, total: s.total })}
             </Button>
           ))}
         </section>
@@ -171,19 +172,19 @@ function RollCall() {
       <Modal
         open={removing}
         onClose={() => setRemoving(false)}
-        title="Supprimer cet appel ?"
+        title={t("Supprimer cet appel ?")}
         footer={
           <>
             <Button variant="subtle" onClick={() => setRemoving(false)}>
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button variant="secondary" onClick={() => void remove()}>
-              Supprimer
+              {t("Supprimer")}
             </Button>
           </>
         }
       >
-        <p className="m-0 text-[15px] leading-5.5">La séance ne comptera plus dans les statistiques.</p>
+        <p className="m-0 text-[15px] leading-5.5">{t("La séance ne comptera plus dans les statistiques.")}</p>
       </Modal>
     </ClubShell>
   );

@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { intlLocale, t } from "../../../i18n";
 
 interface BirthDateFieldProps {
   label: string;
@@ -12,20 +13,9 @@ interface BirthDateFieldProps {
   onChange: (value: string) => void;
 }
 
-const MONTHS = [
-  "janvier",
-  "février",
-  "mars",
-  "avril",
-  "mai",
-  "juin",
-  "juillet",
-  "août",
-  "septembre",
-  "octobre",
-  "novembre",
-  "décembre",
-];
+const MONTHS = Array.from({ length: 12 }, (_, i) =>
+  new Date(Date.UTC(2000, i, 1)).toLocaleDateString(intlLocale, { month: "long", timeZone: "UTC" }),
+);
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const daysIn = (year: number, month: number) => new Date(year, month, 0).getDate();
@@ -79,13 +69,13 @@ function BirthDateField({ label, value, min, max, error, className = "", onChang
       <legend className="mb-1.5 p-0 text-[13px] font-bold text-ink">{label}</legend>
       <div className="grid grid-cols-[1fr_1.6fr_1.2fr] gap-2">
         <select
-          aria-label={`${label} : jour`}
+          aria-label={t("{label} : jour", { label })}
           className={selectClass}
           value={parts.day}
           onChange={(e) => update({ day: e.target.value })}
           {...a11y}
         >
-          <option value="">Jour</option>
+          <option value="">{t("Jour")}</option>
           {Array.from({ length: dayCount }, (_, i) => (
             <option key={i + 1} value={i + 1}>
               {i + 1}
@@ -93,13 +83,13 @@ function BirthDateField({ label, value, min, max, error, className = "", onChang
           ))}
         </select>
         <select
-          aria-label={`${label} : mois`}
+          aria-label={t("{label} : mois", { label })}
           className={selectClass}
           value={parts.month}
           onChange={(e) => update({ month: e.target.value })}
           {...a11y}
         >
-          <option value="">Mois</option>
+          <option value="">{t("Mois")}</option>
           {MONTHS.map((m, i) => (
             <option key={m} value={i + 1}>
               {m}
@@ -107,13 +97,13 @@ function BirthDateField({ label, value, min, max, error, className = "", onChang
           ))}
         </select>
         <select
-          aria-label={`${label} : année`}
+          aria-label={t("{label} : année", { label })}
           className={selectClass}
           value={parts.year}
           onChange={(e) => update({ year: e.target.value })}
           {...a11y}
         >
-          <option value="">Année</option>
+          <option value="">{t("Année")}</option>
           {years.map((y) => (
             <option key={y} value={y}>
               {y}

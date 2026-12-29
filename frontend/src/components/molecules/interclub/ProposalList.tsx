@@ -11,16 +11,17 @@ import {
   shortClubName,
 } from "../../../lib/interclub";
 import type { Boxer, Sparring } from "../../../lib/interclub";
+import { t } from "../../../i18n";
 
 const columns = "grid-cols-[1.3fr_70px_70px_1.3fr_70px_70px_160px_150px]";
 const headers = [
-  "Boxeur 1",
-  "Poids",
-  "Combats",
-  "Boxeur 2",
-  "Poids",
-  "Combats",
-  "Compatibilité",
+  t("Boxeur 1"),
+  t("Poids"),
+  t("Combats"),
+  t("Boxeur 2"),
+  t("Poids"),
+  t("Combats"),
+  t("Compatibilité"),
   "",
 ];
 
@@ -47,20 +48,20 @@ function SparringActions({
   const pair = `${fullName(sparring.boxerA)} contre ${fullName(sparring.boxerB)}`;
   return (
     <span className="flex items-center justify-end gap-2">
-      {sparring.validated && <Pill tone="success">✓ Validé</Pill>}
+      {sparring.validated && <Pill tone="success">{t("✓ Validé")}</Pill>}
       <RadialMenu
-        label={`Actions pour le sparring ${pair}`}
+        label={t("Actions pour le sparring {pair}", { pair })}
         items={[
           {
-            label: sparring.validated ? "Annuler la validation" : "Valider",
-            ariaLabel: `${sparring.validated ? "Annuler la validation du" : "Valider le"} sparring ${pair}`,
+            label: sparring.validated ? t("Annuler la validation") : t("Valider"),
+            ariaLabel: sparring.validated ? t("Annuler la validation du sparring {pair}", { pair }) : t("Valider le sparring {pair}", { pair }),
             onSelect: onToggle,
             disabled: busy,
           },
           {
-            label: "Modifier",
+            label: t("Modifier"),
             to: modifyTo,
-            ariaLabel: `Modifier l'adversaire du sparring ${pair}`,
+            ariaLabel: t("Modifier l'adversaire du sparring {pair}", { pair }),
           },
         ]}
       />
@@ -165,7 +166,7 @@ function ProposalList({
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center rounded-b-lg bg-gradient-to-t from-surface-raised via-surface-raised/80 to-transparent pb-1.5 text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase"
           >
-            Faire défiler ↓
+            {t("Faire défiler ↓")}
           </div>
         )}
       </div>

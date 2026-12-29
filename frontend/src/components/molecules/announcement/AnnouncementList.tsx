@@ -3,9 +3,10 @@ import AnnouncementPills from "./AnnouncementPills";
 import { announcementTitle, formatDay, responsesLabel } from "../../../lib/announcements";
 import type { Announcement } from "../../../lib/announcements";
 import { disciplineLabel } from "../../../lib/fighters";
+import { t } from "../../../i18n";
 
 const columns = "grid-cols-[1fr_170px_200px_150px_70px]";
-const headers = ["Annonce", "Date · lieu", "Statut", "Réponses", ""];
+const headers = [t("Annonce"), t("Date · lieu"), t("Statut"), t("Réponses"), ""];
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink";
 
 function Responses({ announcement, className = "" }: { announcement: Announcement; className?: string }) {
@@ -61,10 +62,10 @@ function AnnouncementList({ announcements }: { announcements: Announcement[] }) 
             <Responses announcement={a} />
             <Link
               to={`/annonces/${a.id}`}
-              aria-label={`Ouvrir l'annonce ${announcementTitle(a)}`}
+              aria-label={t("Ouvrir l'annonce {title}", { title: announcementTitle(a) })}
               className={`inline-flex min-h-11 items-center text-[15px] font-bold text-red-deep underline hover:text-ink ${focus}`}
             >
-              Ouvrir
+              {t("Ouvrir")}
             </Link>
           </div>
         ))}

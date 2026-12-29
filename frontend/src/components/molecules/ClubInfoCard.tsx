@@ -4,8 +4,9 @@ import { useAsync } from "../../hooks/useAsync";
 import { getMyClub } from "../../lib/club";
 import { disciplineLabel } from "../../lib/fighters";
 import StateMessage from "./StateMessage";
+import { t } from "../../i18n";
 
-const shared = (value: boolean) => (value ? "Visible par les autres clubs" : "Non communiqué aux autres clubs");
+const shared = (value: boolean) => (value ? t("Visible par les autres clubs") : t("Non communiqué aux autres clubs"));
 
 function Info({ label, children, note }: { label: string; children: ReactNode; note?: string }) {
   return (
@@ -21,8 +22,8 @@ function Info({ label, children, note }: { label: string; children: ReactNode; n
 function ClubInfoCard() {
   const club = useAsync(getMyClub, "me");
 
-  if (club.status === "loading") return <StateMessage>Chargement des informations du club…</StateMessage>;
-  if (club.status === "error") return <StateMessage alert>Impossible de charger les informations du club. Recharge la page.</StateMessage>;
+  if (club.status === "loading") return <StateMessage>{t("Chargement des informations du club…")}</StateMessage>;
+  if (club.status === "error") return <StateMessage alert>{t("Impossible de charger les informations du club. Recharge la page.")}</StateMessage>;
 
   const c = club.data;
   return (
@@ -35,23 +36,23 @@ function ClubInfoCard() {
           to="/profil/club/modifier"
           className="inline-flex min-h-11 flex-none items-center text-[15px] font-bold text-red-deep underline underline-offset-2 hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
         >
-          Modifier
+          {t("Modifier")}
         </Link>
       </div>
       <dl className="m-0 grid gap-3 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3 min-[900px]:gap-x-6">
-        <Info label="Ville">
+        <Info label={t("Ville")}>
           {c.postalCode} {c.city}
         </Info>
-        <Info label="Disciplines">{c.disciplines.map(disciplineLabel).join(", ")}</Info>
-        <Info label="Fédérations">{c.federations.join(", ")}</Info>
-        <Info label="Contact">
+        <Info label={t("Disciplines")}>{c.disciplines.map(disciplineLabel).join(", ")}</Info>
+        <Info label={t("Fédérations")}>{c.federations.join(", ")}</Info>
+        <Info label={t("Contact")}>
           {c.contactFirstName} {c.contactLastName}
         </Info>
-        <Info label="E-mail" note={shared(c.shareEmail)}>
+        <Info label={t("E-mail")} note={shared(c.shareEmail)}>
           {c.email}
         </Info>
-        <Info label="Téléphone" note={c.contactPhone ? shared(c.sharePhone) : undefined}>
-          {c.contactPhone ? `${c.contactPhone}${c.phoneHasWhatsapp ? " · WhatsApp" : ""}` : "Non renseigné"}
+        <Info label={t("Téléphone")} note={c.contactPhone ? shared(c.sharePhone) : undefined}>
+          {c.contactPhone ? `${c.contactPhone}${c.phoneHasWhatsapp ? " · WhatsApp" : ""}` : t("Non renseigné")}
         </Info>
       </dl>
     </section>

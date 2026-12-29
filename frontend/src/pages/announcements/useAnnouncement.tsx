@@ -6,6 +6,7 @@ import { useAsync } from "../../hooks/useAsync";
 import { ApiError } from "../../lib/api";
 import { getAnnouncement } from "../../lib/announcements";
 import AnnouncementScreen from "./AnnouncementScreen";
+import { t } from "../../i18n";
 
 /** Charge une de mes annonces ; tant qu'elle n'est pas prête, `fallback` est l'écran à afficher (chargement ou erreur). */
 export function useAnnouncement(id: string, back: { to: string; label: string }) {
@@ -17,11 +18,11 @@ export function useAnnouncement(id: string, back: { to: string; label: string })
       <AnnouncementScreen>
         <BackLink to={back.to}>{back.label}</BackLink>
         {state.status === "loading" ? (
-          <StateMessage>Chargement de l'annonce…</StateMessage>
+          <StateMessage>{t("Chargement de l'annonce…")}</StateMessage>
         ) : notFound ? (
-          <EmptyState title="Cette annonce n'existe pas." illustration="missing" />
+          <EmptyState title={t("Cette annonce n'existe pas.")} illustration="missing" />
         ) : (
-          <StateMessage alert>Impossible de charger l'annonce. Réessaie dans un instant.</StateMessage>
+          <StateMessage alert>{t("Impossible de charger l'annonce. Réessaie dans un instant.")}</StateMessage>
         )}
       </AnnouncementScreen>
     );

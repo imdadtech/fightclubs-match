@@ -8,8 +8,9 @@ import type { MyResponse, ReceivedAnnouncement } from "../../lib/announcements";
 import { disciplineLabel, fighterName, formatWeights, isNearWeight, relativeTime } from "../../lib/fighters";
 import type { Fighter } from "../../lib/fighters";
 import { useSearch } from "./useSearch";
+import { plural, t } from "../../i18n";
 
-const STATUS = { PENDING: "en attente", ACCEPTED: "acceptée", DECLINED: "déclinée" } as const;
+const STATUS = { PENDING: t("en attente"), ACCEPTED: t("acceptée"), DECLINED: t("déclinée") } as const;
 const eyebrow = "flex justify-between gap-2 text-[12px] font-bold tracking-[0.08em] uppercase";
 
 const contactTo = (a: ReceivedAnnouncement, r: MyResponse) => (r.proposalId ? `/notifications/${r.proposalId}` : `/annonces/${a.id}/reponses/${r.id}/contact`);
@@ -33,8 +34,8 @@ function RespondForm({ announcement: a, fighters, primary, onResponded }: { anno
     return (
       <p className="m-0 text-[14px] leading-5 text-ink-muted">
         {a.myResponses.length > 0
-          ? "Tous tes combattants de cette discipline ont déjà été proposés."
-          : `Aucun de tes combattants ne pratique la ${disciplineLabel(a.discipline).toLowerCase()} : ajoute-le dans son palmarès pour répondre.`}
+          ? t("Tous tes combattants de cette discipline ont déjà été proposés.")
+          : t("Aucun de tes combattants ne pratique la {v} : ajoute-le dans son palmarès pour répondre.", { v: disciplineLabel(a.discipline).toLowerCase() })}
       </p>
     );
   }
@@ -47,7 +48,7 @@ function RespondForm({ announcement: a, fighters, primary, onResponded }: { anno
     try {
       onResponded(await respondToAnnouncement(a.id, chosen.id));
     } catch {
-      setError("Ta réponse n'a pas pu être envoyée. Réessaie dans un instant.");
+      setError(t("Ta réponse n'a pas pu être envoyée. Réessaie dans un instant."));
     } finally {
       setBusy(false);
     }
@@ -57,20 +58,20 @@ function RespondForm({ announcement: a, fighters, primary, onResponded }: { anno
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-2 min-[560px]:flex-row min-[560px]:items-end">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <label htmlFor={id}>Combattant à proposer</label>
+          <label htmlFor={id}>{t("Combattant à proposer")}</label>
           <select id={id} value={fighterId} onChange={(e) => setFighterId(e.target.value)}>
             {options.map((f) => {
               const record = f.records.find((r) => r.discipline === a.discipline);
               return (
                 <option key={f.id} value={f.id}>
-                  {`${fighterName(f)} · ${formatWeights(f.weightClassesKg)} · ${record?.fights ?? 0} combat${(record?.fights ?? 0) > 1 ? "s" : ""}`}
+                  {`${fighterName(f)} · ${formatWeights(f.weightClassesKg)} · ${plural(record?.fights ?? 0, "{n} combat", "{n} combats")}`}
                 </option>
               );
             })}
           </select>
         </div>
         <Button size="sm" variant={primary ? "primary" : "secondary"} flat disabled={busy} onClick={() => void send()} className="flex-none min-[900px]:min-h-12 min-[900px]:px-6 min-[900px]:text-[15px]">
-          Proposer ce combattant
+          {t("Proposer ce combattant")}
         </Button>
       </div>
       {error && (
@@ -85,10 +86,10 @@ function RespondForm({ announcement: a, fighters, primary, onResponded }: { anno
 /** Onglet « Annonces » des notifications : annonces des autres clubs envoyées au mien, et mes réponses. */
 function ReceivedAnnouncements({ state, onChange }: { state: AsyncState<ReceivedAnnouncement[]>; onChange: (items: ReceivedAnnouncement[]) => void }) {
   const { fighters } = useSearch();
-  if (state.status === "loading") return <StateMessage>Chargement…</StateMessage>;
-  if (state.status === "error") return <StateMessage alert>Impossible de charger les annonces. Recharge la page.</StateMessage>;
+  if (state.status === "loading") return <StateMessage>{t("Chargement…")}</StateMessage>;
+  if (state.status === "error") return <StateMessage alert>{t("Impossible de charger les annonces. Recharge la page.")}</StateMessage>;
   if (state.data.length === 0) {
-    return <StateMessage>Aucune annonce pour le moment. Les annonces des clubs qui cherchent un combattant comme les tiens arrivent ici.</StateMessage>;
+    return <StateMessage>{t("Aucune annonce pour le moment. Les annonces des clubs qui cherchent un combattant comme les tiens arrivent ici.")}</StateMessage>;
   }
 
   const items = state.data;
@@ -109,23 +110,23 @@ function ReceivedAnnouncements({ state, onChange }: { state: AsyncState<Received
             } ${active ? "" : "opacity-75"}`}
           >
             <div className={`${eyebrow} ${active ? "text-corner-blue" : "text-ink-muted"}`}>
-              <span>{active ? "Annonce" : "Annonce clôturée"}</span>
+              <span>{active ? t("Annonce") : t("Annonce clôturée")}</span>
               <span className="text-ink-muted">{relativeTime(a.createdAt)}</span>
             </div>
             {a.urgent && (
               <div>
-                <Pill tone="red">Urgente</Pill>
+                <Pill tone="red">{t("Urgente")}</Pill>
               </div>
             )}
             <div className="font-display text-[18px] leading-5.5 font-extrabold min-[900px]:text-[20px] min-[900px]:leading-6">{receivedTitle(a)}</div>
             <div className="text-[14px] leading-5 text-ink-muted min-[900px]:text-[15px] min-[900px]:leading-5.5">
               {disciplineLabel(a.discipline)} · {formatDay(a.fightDate, true)} · {a.place}
               <br />
-              {a.kind === "SEEK" ? "Adversaire recherché" : "Combattant recherché"} : {details}
+              {a.kind === "SEEK" ? t("Adversaire recherché") : t("Combattant recherché")} : {details}
               {a.fighter && (
                 <>
                   <br />
-                  Leur combattant : {fighterName(a.fighter)} · {a.fighter.fights} combat{a.fighter.fights > 1 ? "s" : ""}
+                  {t("Leur combattant :")} {fighterName(a.fighter)} · {plural(a.fighter.fights, "{n} combat", "{n} combats")}
                 </>
               )}
             </div>
@@ -136,11 +137,11 @@ function ReceivedAnnouncements({ state, onChange }: { state: AsyncState<Received
               return (
                 <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 text-[14px] font-semibold">
                   <span>
-                    Tu as proposé {f ? fighterName(f) : "un combattant"} · {STATUS[r.status]}
+                    {t("Tu as proposé {name}", { name: f ? fighterName(f) : t("un combattant") })} · {STATUS[r.status]}
                   </span>
                   {r.status === "ACCEPTED" && (
                     <ButtonLink to={contactTo(a, r)} size="sm" variant="secondary" flat>
-                      Voir le contact
+                      {t("Voir le contact")}
                     </ButtonLink>
                   )}
                 </div>

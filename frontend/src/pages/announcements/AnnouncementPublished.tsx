@@ -6,6 +6,7 @@ import { announcementTitle, criteriaLabel, formatDay, purseShort } from "../../l
 import { disciplineLabel } from "../../lib/fighters";
 import AnnouncementScreen from "./AnnouncementScreen";
 import { useAnnouncement } from "./useAnnouncement";
+import { plural, t } from "../../i18n";
 
 function CheckIcon() {
   return (
@@ -18,10 +19,10 @@ function CheckIcon() {
 /** Annonce publiée : confirmation, récapitulatif et suite du parcours. */
 function AnnouncementPublished() {
   const { id = "" } = useParams();
-  const { announcement: a, fallback } = useAnnouncement(id, { to: "/annonces", label: "Annonces" });
+  const { announcement: a, fallback } = useAnnouncement(id, { to: "/annonces", label: t("Annonces") });
   if (!a) return fallback;
 
-  const reach = `${a.sentTo} club${a.sentTo > 1 ? "s" : ""} compatible${a.sentTo > 1 ? "s" : ""} l’${a.sentTo > 1 ? "ont" : "a"} reçue dans leurs notifications.`;
+  const reach = plural(a.sentTo, "{n} club compatible l’a reçue dans leurs notifications.", "{n} clubs compatibles l’ont reçue dans leurs notifications.");
   const details = [criteriaLabel(a), a.purse && purseShort(a.purse)].filter(Boolean).join(" · ");
 
   return (
@@ -30,16 +31,16 @@ function AnnouncementPublished() {
       mobileActions={
         <div className="flex gap-2.5">
           <ButtonLink to="/annonces/nouvelle" variant="secondary" size="lg" flat className="flex-none px-5 whitespace-nowrap">
-            Autre annonce
+            {t("Autre annonce")}
           </ButtonLink>
           <ButtonLink to={`/annonces/${a.id}`} size="lg" className="flex-1 px-8">
-            Voir mon annonce
+            {t("Voir mon annonce")}
           </ButtonLink>
         </div>
       }
     >
       <div className="min-[900px]:hidden">
-        <BackLink to="/annonces">Annonces</BackLink>
+        <BackLink to="/annonces">{t("Annonces")}</BackLink>
       </div>
       <div className="flex flex-col gap-3.5 min-[900px]:flex-1 min-[900px]:items-center min-[900px]:justify-center min-[900px]:gap-6">
         <div className="flex flex-col items-center gap-3 pt-2 text-center min-[900px]:gap-6 min-[900px]:pt-0">
@@ -48,7 +49,7 @@ function AnnouncementPublished() {
           </div>
           <div className="flex flex-col gap-3 min-[900px]:gap-2.5">
             <h1 className="m-0 font-display text-[30px] leading-8 font-black min-[900px]:text-[44px] min-[900px]:leading-11 min-[900px]:tracking-[-0.02em]">
-              Annonce publiée
+              {t("Annonce publiée")}
             </h1>
             <p className="m-0 text-[15px] leading-5.5 text-ink-muted min-[900px]:text-[17px] min-[900px]:leading-normal">{reach}</p>
           </div>
@@ -70,17 +71,16 @@ function AnnouncementPublished() {
         </article>
 
         <div className="rounded-2xl border-t-4 border-corner-blue bg-blue-tint px-3.5 py-3 text-[14px] leading-5.25 min-[900px]:box-border min-[900px]:w-140 min-[900px]:px-4.5 min-[900px]:py-3.5 min-[900px]:text-[15px] min-[900px]:leading-5.5">
-          <strong>Et maintenant ?</strong>
-          <br className="min-[900px]:hidden" /> Tu es notifié dès qu’un club répond. Après acceptation, vous échangez par e-mail, téléphone ou
-          WhatsApp.
+          <strong>{t("Et maintenant ?")}</strong>
+          <br className="min-[900px]:hidden" /> {t("Tu es notifié dès qu’un club répond. Après acceptation, vous échangez par e-mail, téléphone ou WhatsApp.")}
         </div>
 
         <div className="hidden gap-3 min-[900px]:flex">
           <ButtonLink to="/annonces/nouvelle" variant="secondary" size="lg" flat className="px-8 whitespace-nowrap">
-            Publier une autre annonce
+            {t("Publier une autre annonce")}
           </ButtonLink>
           <ButtonLink to={`/annonces/${a.id}`} size="lg" className="px-8 whitespace-nowrap">
-            Voir mon annonce
+            {t("Voir mon annonce")}
           </ButtonLink>
         </div>
       </div>

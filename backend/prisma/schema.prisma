@@ -69,6 +69,8 @@ model User {
   email           String       @unique
   passwordHash    String
   termsAcceptedAt DateTime
+  // Langue des e-mails et notifications (« fr », « en », « es »), reprise du site.
+  locale          String       @default("fr") @db.VarChar(2)
   club            Club?        @relation(fields: [clubId], references: [id])
   clubId          String?
   sessions        Session[]

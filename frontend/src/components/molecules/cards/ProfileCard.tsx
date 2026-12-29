@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { RightArrowIcon } from "../../../assets/RightArrowIcon";
+import { t } from "../../../i18n";
 
 export interface ProfileCardProps {
   href: string;
@@ -37,7 +38,7 @@ function ProfileCard({
       </span>
       {comingSoon ? (
         <span className="flex-none rounded-full border-2 border-line-strong px-3 py-1 text-[13px] leading-4 font-bold text-ink-muted">
-          À venir
+          {t("À venir")}
         </span>
       ) : (
         <span className="flex-none">

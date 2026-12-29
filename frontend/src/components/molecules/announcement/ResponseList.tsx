@@ -4,9 +4,10 @@ import Pill from "../../atoms/Pill";
 import { closestWeight, recordLabel } from "../../../lib/announcements";
 import type { AnnouncementResponse } from "../../../lib/announcements";
 import { fighterName, formatWeight, relativeTime } from "../../../lib/fighters";
+import { t } from "../../../i18n";
 
 const columns = "grid-cols-[1.1fr_1.2fr_190px_220px]";
-const headers = ["Club", "Combattant proposé", "Compatibilité", ""];
+const headers = [t("Club"), t("Combattant proposé"), t("Compatibilité"), ""];
 const link = "font-bold text-red-deep underline hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink";
 
 interface ResponseListProps {
@@ -27,22 +28,22 @@ interface ResponseListProps {
   unlockingId: string | null;
 }
 
-const clubName = (r: AnnouncementResponse) => r.club?.name ?? `Club masqué · ${r.clubCity}`;
+const clubName = (r: AnnouncementResponse) => r.club?.name ?? t("Club masqué · {clubCity}", { clubCity: r.clubCity });
 
 const compatibility = (r: AnnouncementResponse) =>
   r.status === "DECLINED" ? (
-    <Pill tone="muted">Déclinée</Pill>
+    <Pill tone="muted">{t("Déclinée")}</Pill>
   ) : r.status === "ACCEPTED" ? (
-    <Pill tone="success">Acceptée</Pill>
+    <Pill tone="success">{t("Acceptée")}</Pill>
   ) : r.compatibility === "very" ? (
-    <Pill tone="success">✓ Très compatible</Pill>
+    <Pill tone="success">{t("✓ Très compatible")}</Pill>
   ) : (
-    <Pill tone="tape">Compatible · à vérifier</Pill>
+    <Pill tone="tape">{t("Compatible · à vérifier")}</Pill>
   );
 
 /** « Déclinée · hier » */
 const handledLabel = (r: AnnouncementResponse) =>
-  `${r.status === "ACCEPTED" ? "Acceptée" : "Déclinée"} · ${relativeTime(r.respondedAt ?? r.createdAt).toLowerCase()}`;
+  `${r.status === "ACCEPTED" ? t("Acceptée") : t("Déclinée")} · ${relativeTime(r.respondedAt ?? r.createdAt).toLowerCase()}`;
 
 /** Réponses reçues : une carte par réponse sur mobile, tableau sur desktop. Une réponse déclinée est à opacité 0,75. */
 function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecline, onViewProfile, contactTo, onUnlock, unlockingId }: ResponseListProps) {
@@ -54,10 +55,10 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
         size="sm"
         disabled={busyId !== null}
         onClick={() => onAccept(r)}
-        aria-label={`Accepter ${fighterName(r.fighter)} (${clubName(r)})`}
+        aria-label={t("Accepter {name} ({club})", { name: fighterName(r.fighter), club: clubName(r) })}
         className={desktop ? "!min-h-10 flex-none !px-4 !text-[16px]" : "flex-1 !px-4.5 !text-[16px]"}
       >
-        Accepter
+        {t("Accepter")}
       </Button>
       <Button
         size="sm"
@@ -65,10 +66,10 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
         flat
         disabled={busyId !== null}
         onClick={() => onDecline(r)}
-        aria-label={`Décliner ${fighterName(r.fighter)} (${clubName(r)})`}
+        aria-label={t("Décliner {v} ({r})", { v: fighterName(r.fighter), r: clubName(r) })}
         className={desktop ? "!min-h-10 flex-none !px-4 !text-[16px]" : "flex-1 !px-4.5 !text-[16px]"}
       >
-        Décliner
+        {t("Décliner")}
       </Button>
     </>
   );
@@ -83,16 +84,16 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
         flat
         disabled={unlockingId !== null}
         onClick={() => onUnlock(r)}
-        aria-label={`Débloquer le club de ${fighterName(r.fighter)}`}
+        aria-label={t("Débloquer le club de {v}", { v: fighterName(r.fighter) })}
         className="self-start !px-3.5 !text-[13px]"
       >
-        {unlockingId === r.id ? "Déblocage…" : "Débloquer le club · 1 crédit"}
+        {unlockingId === r.id ? t("Déblocage…") : t("Débloquer le club · 1 crédit")}
       </Button>
     );
   const contact = (r: AnnouncementResponse, className: string) =>
     r.unlocked ? (
       <Link to={contactTo(r)} className={`${className} ${link}`}>
-        Voir le contact
+        {t("Voir le contact")}
       </Link>
     ) : (
       unlock(r)
@@ -106,7 +107,7 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-bold text-ink-muted">{clubName(r)}</span>
               {r.isNew && r.status === "PENDING" ? (
-                <Pill tone="blue">Nouvelle</Pill>
+                <Pill tone="blue">{t("Nouvelle")}</Pill>
               ) : (
                 <span className="text-[12px] text-ink-muted">{relativeTime(r.respondedAt ?? r.createdAt)}</span>
               )}
@@ -118,7 +119,7 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
             <div>{compatibility(r)}</div>
             {onViewProfile && r.status !== "DECLINED" && (
               <button type="button" onClick={() => onViewProfile(r)} className={`min-h-6 cursor-pointer self-start border-0 bg-transparent p-0 text-[13px] ${link}`}>
-                Voir la fiche
+                {t("Voir la fiche")}
               </button>
             )}
             {pending(r) && <div className="flex gap-2">{actions(r, false)}</div>}
@@ -140,7 +141,7 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
               <strong>{clubName(r)}</strong>
               {r.isNew && r.status === "PENDING" && (
                 <div>
-                  <Pill tone="blue">Nouvelle</Pill>
+                  <Pill tone="blue">{t("Nouvelle")}</Pill>
                 </div>
               )}
             </div>
@@ -149,7 +150,7 @@ function ResponseList({ responses, weightClassKg, open, busyId, onAccept, onDecl
                 <button
                   type="button"
                   onClick={() => onViewProfile(r)}
-                  title="Voir la fiche comparative"
+                  title={t("Voir la fiche comparative")}
                   className="cursor-pointer border-0 bg-transparent p-0 text-left font-sans text-[15px] font-bold text-ink hover:underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
                 >
                   {who(r)}

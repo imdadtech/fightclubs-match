@@ -5,6 +5,7 @@ import { useAsync } from "../../hooks/useAsync";
 import { ApiError } from "../../lib/api";
 import { getInterclub } from "../../lib/interclub";
 import InterclubScreen from "./InterclubScreen";
+import { t } from "../../i18n";
 
 /** Charge un interclub ; tant qu'il n'est pas prêt, `fallback` est l'écran à afficher (chargement ou erreur). */
 export function useInterclub(id: string, back: { to: string; label: string }) {
@@ -16,9 +17,9 @@ export function useInterclub(id: string, back: { to: string; label: string }) {
       <InterclubScreen>
         <BackLink to={back.to}>{back.label}</BackLink>
         {state.status === "loading" ? (
-          <StateMessage>Chargement de l'interclub…</StateMessage>
+          <StateMessage>{t("Chargement de l'interclub…")}</StateMessage>
         ) : (
-          <StateMessage alert>{notFound ? "Cet interclub n'existe pas." : "Impossible de charger l'interclub. Réessaie dans un instant."}</StateMessage>
+          <StateMessage alert>{notFound ? t("Cet interclub n'existe pas.") : t("Impossible de charger l'interclub. Réessaie dans un instant.")}</StateMessage>
         )}
       </InterclubScreen>
     );

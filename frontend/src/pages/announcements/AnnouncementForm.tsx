@@ -28,6 +28,8 @@ import {
 import type { Discipline, Fighter } from "../../lib/fighters";
 import ClubShell from "../search/ClubShell";
 import { useSearch } from "../search/useSearch";
+import { plural, t } from "../../i18n";
+import { tx } from "../../i18n/rich";
 
 const FORM_ID = "announcement-form";
 /** Valeur de « Aucun combattant précis » : l'annonce cherche un combattant sans en représenter un du club. */
@@ -96,7 +98,7 @@ function UrgentBanner({ desktop }: { desktop?: boolean }) {
           : "flex items-center gap-2.5 rounded-md border-l-6 border-tape bg-tape-tint px-3 py-2.5 text-[13px] leading-4.5 font-semibold"
       }
     >
-      Date dans moins de 3 semaines : l'annonce sera marquée urgente.
+      {t("Date dans moins de 3 semaines : l'annonce sera marquée urgente.")}
     </div>
   );
 }
@@ -114,7 +116,7 @@ function ReachBox({ count, desktop }: { count: number | undefined; desktop?: boo
         {count ?? "–"}
       </span>
       <span className="text-[14px] leading-5 font-semibold">
-        {count === 1 ? "club compatible recevra" : "clubs compatibles recevront"} ton annonce dans leurs notifications.
+        {t(count === 1 ? "club compatible recevra ton annonce dans leurs notifications." : "clubs compatibles recevront ton annonce dans leurs notifications.")}
       </span>
     </div>
   );
@@ -152,12 +154,12 @@ function Form() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const next: Record<string, string> = {};
-    if (seek && !fighter) next.fighterId = "Choisis ton combattant, ou « Aucun combattant précis ».";
-    if (!form.fightDate) next.fightDate = "Choisis la date du combat.";
-    else if (form.fightDate < tomorrow()) next.fightDate = "La date du combat doit être à venir.";
-    if (!form.place.trim()) next.place = "Indique le lieu du combat.";
+    if (seek && !fighter) next.fighterId = t("Choisis ton combattant, ou « Aucun combattant précis ».");
+    if (!form.fightDate) next.fightDate = t("Choisis la date du combat.");
+    else if (form.fightDate < tomorrow()) next.fightDate = t("La date du combat doit être à venir.");
+    if (!form.place.trim()) next.place = t("Indique le lieu du combat.");
     if (criteria.minFights !== null && criteria.maxFights !== null && criteria.minFights > criteria.maxFights)
-      next.maxFights = "Le maximum doit être au moins égal au minimum.";
+      next.maxFights = t("Le maximum doit être au moins égal au minimum.");
     setErrors(next);
     setFailed(undefined);
     if (Object.keys(next).length > 0) return;
@@ -178,15 +180,15 @@ function Form() {
     } catch (err) {
       setFailed(
         err instanceof ApiError && err.code === "date_passed"
-          ? "La date du combat doit être à venir."
-          : "L'annonce n'a pas pu être enregistrée. Réessaie dans un instant.",
+          ? t("La date du combat doit être à venir.")
+          : t("L'annonce n'a pas pu être enregistrée. Réessaie dans un instant."),
       );
       setSubmitting(false);
     }
   };
 
-  const title = "Nouvelle annonce";
-  const submitLabel = submitting ? "Envoi…" : "Publier l'annonce";
+  const title = t("Nouvelle annonce");
+  const submitLabel = submitting ? t("Envoi…") : t("Publier l'annonce");
   const cancelTo = "/annonces";
   const errorText = failed && (
     <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">
@@ -213,7 +215,7 @@ function Form() {
         to={cancelTo}
         className="inline-flex min-h-11 w-14 items-center text-[15px] font-bold text-ink no-underline hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
       >
-        Annuler
+        {t("Annuler")}
       </Link>
       <span className="font-display text-[17px] font-extrabold">{title}</span>
       <span className="w-14" />
@@ -248,36 +250,38 @@ function Form() {
         >
             <div className="flex flex-col gap-1.5">
               <SelectField
-                label="Ton combattant"
+                label={t("Ton combattant")}
                 value={form.fighterId}
                 onChange={(e) => {
                   const f = fighters.find((x) => x.id === e.target.value);
                   update(f ? defaultsFor(f) : { fighterId: NO_FIGHTER });
                 }}
               >
-                <option value={NO_FIGHTER}>Aucun combattant précis</option>
+                <option value={NO_FIGHTER}>{t("Aucun combattant précis")}</option>
                 {fighters.map((f) => (
                   <option key={f.id} value={f.id}>
-                    {`${fighterName(f)} · ${formatWeights(f.weightClassesKg)} · ${f.fights} combat${f.fights > 1 ? "s" : ""}`}
+                    {`${fighterName(f)} · ${formatWeights(f.weightClassesKg)} · ${plural(f.fights, "{n} combat", "{n} combats")}`}
                   </option>
                 ))}
               </SelectField>
               <span className="text-[12px] leading-4 text-ink-muted">
                 {fighters.length === 0 ? (
                   <>
-                    Ton club n'a pas encore de combattant : l'annonce cherche un combattant pour un combat. <Link to="/profil/combattants/nouveau">Ajoute un combattant</Link> pour chercher un adversaire à l'un d'eux.
+                    {tx("Ton club n'a pas encore de combattant : l'annonce cherche un combattant pour un combat. <a>Ajoute un combattant</a> pour chercher un adversaire à l'un d'eux.", {
+                      a: (c) => <Link to="/profil/combattants/nouveau">{c}</Link>,
+                    })}
                   </>
                 ) : seek ? (
-                  "L'annonce cherche un adversaire pour ce combattant."
+                  t("L'annonce cherche un adversaire pour ce combattant.")
                 ) : (
-                  "Sans combattant précis, l'annonce cherche un combattant pour un combat (gala, tournoi…)."
+                  t("Sans combattant précis, l'annonce cherche un combattant pour un combat (gala, tournoi…).")
                 )}
               </span>
               {errors.fighterId && <p role="alert" className="m-0 text-[14px] leading-5 font-bold text-red-deep">{errors.fighterId}</p>}
             </div>
 
           <div className={row}>
-            <SelectField label="Discipline" className="flex-1" value={form.discipline} onChange={(e) => update({ discipline: e.target.value as Discipline })}>
+            <SelectField label={t("Discipline")} className="flex-1" value={form.discipline} onChange={(e) => update({ discipline: e.target.value as Discipline })}>
               {disciplineOptions.map((d) => (
                 <option key={d.value} value={d.value}>
                   {disciplineLabel(d.value)}
@@ -285,7 +289,7 @@ function Form() {
               ))}
             </SelectField>
             <SelectField
-              label="Catégorie de poids"
+              label={t("Catégorie de poids")}
               className="flex-1"
               value={String(form.weightClassKg)}
               onChange={(e) => update({ weightClassKg: Number(e.target.value) })}
@@ -301,7 +305,7 @@ function Form() {
           <div className={row}>
             <TextField
               className="flex-1"
-              label="Date"
+              label={t("Date")}
               type="date"
               min={tomorrow()}
               value={form.fightDate}
@@ -310,39 +314,39 @@ function Form() {
             />
             <PlaceField
               className="flex-1"
-              label="Lieu"
+              label={t("Lieu")}
               value={form.place}
               maxLength={80}
-              placeholder="Paris (75)"
+              placeholder={t("Paris (75)")}
               error={errors.place}
               onChange={(e) => update({ place: e.target.value })}
             />
           </div>
 
           <span className="mt-0.5 text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase">
-            {seek ? "Adversaire recherché" : "Combattant recherché"}
+            {seek ? t("Adversaire recherché") : t("Combattant recherché")}
           </span>
           <div className={row}>
-            {numberField("minFights", "Combats minimum", "Peu importe")}
-            {numberField("maxFights", "Combats maximum", "Sans limite")}
+            {numberField("minFights", t("Combats minimum"), t("Peu importe"))}
+            {numberField("maxFights", t("Combats maximum"), t("Sans limite"))}
           </div>
           <div className={row}>
-            {numberField("minWins", "Victoires minimum", "Peu importe")}
-            {numberField("maxLosses", "Défaites maximum", "Peu importe")}
+            {numberField("minWins", t("Victoires minimum"), t("Peu importe"))}
+            {numberField("maxLosses", t("Défaites maximum"), t("Peu importe"))}
           </div>
 
           <TextField
             label={
               <>
-                Bourse <span className="font-medium text-ink-muted">(facultatif)</span>
+                {t("Bourse")} <span className="font-medium text-ink-muted">{t("(facultatif)")}</span>
               </>
             }
             value={form.purse}
             maxLength={80}
-            placeholder="150 € de défraiement"
+            placeholder={t("150 € de défraiement")}
             onChange={(e) => update({ purse: e.target.value })}
           />
-          <TextArea label="Message aux clubs" value={form.message} onChange={(message) => update({ message })} />
+          <TextArea label={t("Message aux clubs")} value={form.message} onChange={(message) => update({ message })} />
 
           <div className="flex flex-col gap-3 min-[900px]:hidden">
             {urgent && <UrgentBanner />}
@@ -360,7 +364,7 @@ function Form() {
               {submitLabel}
             </Button>
             <ButtonLink to={cancelTo} variant="secondary" size="lg" flat className="!min-h-12 px-6">
-              Annuler
+              {t("Annuler")}
             </ButtonLink>
           </div>
         </div>
@@ -375,7 +379,7 @@ function AnnouncementForm() {
   if (load.status === "loading") {
     return (
       <ClubShell hideTabs>
-        <StateMessage>Chargement…</StateMessage>
+        <StateMessage>{t("Chargement…")}</StateMessage>
       </ClubShell>
     );
   }

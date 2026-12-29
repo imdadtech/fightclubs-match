@@ -3,16 +3,17 @@ import ExperienceAlert from "./ExperienceAlert";
 import Verdict from "./Verdict";
 import { formatFights, formatGap, formatKg, fullName, shortClubName, sexLabel } from "../../../lib/interclub";
 import type { Candidate, CandidateStatus } from "../../../lib/interclub";
+import { plural, t } from "../../../i18n";
 
 const columns = "grid-cols-[40px_1.4fr_80px_90px_190px_190px]";
-const headers = ["", "Adversaire possible", "Poids", "Combats", "Compatibilité", "Statut"];
+const headers = ["", t("Adversaire possible"), t("Poids"), t("Combats"), t("Compatibilité"), t("Statut")];
 
 const statusLabel = (c: Candidate) =>
   ({
-    FREE: "Sans adversaire",
-    CURRENT: "Sparring actuel",
-    PAIRED: "Déjà opposés",
-    BUSY: `Déjà ${c.sparringCount} sparring${c.sparringCount > 1 ? "s" : ""}`,
+    FREE: t("Sans adversaire"),
+    CURRENT: t("Sparring actuel"),
+    PAIRED: t("Déjà opposés"),
+    BUSY: plural(c.sparringCount, "Déjà {n} sparring", "Déjà {n} sparrings"),
   })[c.status satisfies CandidateStatus];
 
 function Radio({ checked }: { checked: boolean }) {
@@ -49,7 +50,7 @@ function CandidateList({ candidates, selectedId, onSelect }: CandidateListProps)
   const statusPill = (c: Candidate) => <Pill tone={c.status === "PAIRED" ? "muted" : "neutral"}>{statusLabel(c)}</Pill>;
 
   return (
-    <div role="radiogroup" aria-label="Adversaire possible">
+    <div role="radiogroup" aria-label={t("Adversaire possible")}>
       <div className="hidden overflow-hidden rounded-lg bg-surface-raised shadow-soft min-[900px]:block">
         <div
           aria-hidden="true"

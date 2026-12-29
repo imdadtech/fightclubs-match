@@ -16,6 +16,7 @@ import { DISCIPLINES, disciplineLabel } from "../../lib/fighters";
 import type { Discipline } from "../../lib/fighters";
 import { FEDERATIONS, disciplinesOf } from "../onboarding/club/clubForm";
 import ClubShell from "../search/ClubShell";
+import { t } from "../../i18n";
 
 const PHONE_CHARS = /^\+?[\d\s.\-()]+$/;
 const toDiscipline = (label: string) => DISCIPLINES.find((d) => d.label === label)!.value;
@@ -27,11 +28,11 @@ function EditClub() {
   if (club.status !== "done") {
     return (
       <ClubShell compactTop>
-        <BackLink to="/profil">Mon club</BackLink>
+        <BackLink to="/profil">{t("Mon club")}</BackLink>
         {club.status === "loading" ? (
-          <StateMessage>Chargement des informations du club…</StateMessage>
+          <StateMessage>{t("Chargement des informations du club…")}</StateMessage>
         ) : (
-          <StateMessage alert>Impossible de charger les informations du club. Réessaie dans un instant.</StateMessage>
+          <StateMessage alert>{t("Impossible de charger les informations du club. Réessaie dans un instant.")}</StateMessage>
         )}
       </ClubShell>
     );
@@ -61,16 +62,16 @@ function EditClubForm({ club }: { club: MyClub }) {
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (name.trim().length < 2) e.name = "Le nom du club doit faire au moins 2 caractères.";
-    if (!city.trim()) e.city = "Indique ta ville.";
-    if (!/^\d{5}$/.test(postalCode)) e.postalCode = "Le code postal doit contenir 5 chiffres.";
-    if (federations.length === 0) e.federations = "Choisis au moins une fédération.";
-    else if (disciplines.length === 0) e.disciplines = "Choisis au moins une discipline.";
-    if (!firstName.trim()) e.firstName = "Indique ton prénom.";
-    if (!lastName.trim()) e.lastName = "Indique ton nom.";
+    if (name.trim().length < 2) e.name = t("Le nom du club doit faire au moins 2 caractères.");
+    if (!city.trim()) e.city = t("Indique ta ville.");
+    if (!/^\d{5}$/.test(postalCode)) e.postalCode = t("Le code postal doit contenir 5 chiffres.");
+    if (federations.length === 0) e.federations = t("Choisis au moins une fédération.");
+    else if (disciplines.length === 0) e.disciplines = t("Choisis au moins une discipline.");
+    if (!firstName.trim()) e.firstName = t("Indique ton prénom.");
+    if (!lastName.trim()) e.lastName = t("Indique ton nom.");
     const digits = phone.replace(/\D/g, "").length;
-    if (hasPhone && !(PHONE_CHARS.test(phone.trim()) && digits >= 9 && digits <= 15)) e.phone = "Ce numéro de téléphone n'est pas valide.";
-    if (!shareEmail && !(sharePhone && hasPhone)) e.contacts = "Garde au moins un moyen de contact actif : sans lui, l'autre club ne pourrait pas te joindre.";
+    if (hasPhone && !(PHONE_CHARS.test(phone.trim()) && digits >= 9 && digits <= 15)) e.phone = t("Ce numéro de téléphone n'est pas valide.");
+    if (!shareEmail && !(sharePhone && hasPhone)) e.contacts = t("Garde au moins un moyen de contact actif : sans lui, l'autre club ne pourrait pas te joindre.");
     return e;
   };
 
@@ -102,8 +103,8 @@ function EditClubForm({ club }: { club: MyClub }) {
     } catch (error) {
       setFailed(
         error instanceof ApiError && error.status === 400
-          ? "Certaines informations ne sont pas valides. Vérifie le formulaire."
-          : "L'enregistrement a échoué. Réessaie dans un instant.",
+          ? t("Certaines informations ne sont pas valides. Vérifie le formulaire.")
+          : t("L'enregistrement a échoué. Réessaie dans un instant."),
       );
       setSubmitting(false);
     }
@@ -111,13 +112,13 @@ function EditClubForm({ club }: { club: MyClub }) {
 
   return (
     <ClubShell compactTop>
-      <BackLink to="/profil">Mon club</BackLink>
-      <PageHeader title="Modifier mon club" subtitle={`Ton e-mail de connexion (${club.email}) ne change pas.`} />
+      <BackLink to="/profil">{t("Mon club")}</BackLink>
+      <PageHeader title={t("Modifier mon club")} subtitle={t("Ton e-mail de connexion ({email}) ne change pas.", { email: club.email })} />
       <form noValidate onSubmit={(e) => void submit(e)} className="grid max-w-2xl grid-cols-2 gap-4">
-        <TextField className="col-span-2" label="Nom du club" type="text" value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
-        <TextField label="Ville" type="text" value={city} error={errors.city} onChange={(e) => setCity(e.target.value)} />
+        <TextField className="col-span-2" label={t("Nom du club")} type="text" value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
+        <TextField label={t("Ville")} type="text" value={city} error={errors.city} onChange={(e) => setCity(e.target.value)} />
         <TextField
-          label="Code postal"
+          label={t("Code postal")}
           type="text"
           inputMode="numeric"
           autoComplete="postal-code"
@@ -127,8 +128,8 @@ function EditClubForm({ club }: { club: MyClub }) {
         />
         <ChipGroup
           className="col-span-2"
-          label="Fédérations"
-          hint="(plusieurs choix possibles)"
+          label={t("Fédérations")}
+          hint={t("(plusieurs choix possibles)")}
           options={FEDERATIONS}
           value={federations}
           error={errors.federations}
@@ -140,14 +141,14 @@ function EditClubForm({ club }: { club: MyClub }) {
           }}
         />
         {available.length > 0 && (
-          <ChipGroup className="col-span-2" label="Disciplines enseignées" hint="(plusieurs choix possibles)" options={available} value={disciplines} error={errors.disciplines} onChange={setDisciplines} />
+          <ChipGroup className="col-span-2" label={t("Disciplines enseignées")} hint={t("(plusieurs choix possibles)")} options={available} value={disciplines} error={errors.disciplines} onChange={setDisciplines} />
         )}
 
-        <TextField label="Prénom du contact" type="text" value={firstName} error={errors.firstName} onChange={(e) => setFirstName(e.target.value)} />
-        <TextField label="Nom du contact" type="text" value={lastName} error={errors.lastName} onChange={(e) => setLastName(e.target.value)} />
+        <TextField label={t("Prénom du contact")} type="text" value={firstName} error={errors.firstName} onChange={(e) => setFirstName(e.target.value)} />
+        <TextField label={t("Nom du contact")} type="text" value={lastName} error={errors.lastName} onChange={(e) => setLastName(e.target.value)} />
         <TextField
           className="col-span-2"
-          label="Numéro de téléphone"
+          label={t("Numéro de téléphone")}
           type="tel"
           inputMode="tel"
           autoComplete="tel"
@@ -164,13 +165,13 @@ function EditClubForm({ club }: { club: MyClub }) {
         />
         <label className="col-span-2 flex min-h-11 cursor-pointer items-center gap-3 text-[14px] leading-5 font-medium">
           <input type="checkbox" checked={whatsapp} disabled={!hasPhone} onChange={(e) => setWhatsapp(e.target.checked)} className="m-0 size-6 min-h-6 flex-none p-0 accent-corner-red" />
-          <span>Ce numéro a un compte WhatsApp</span>
+          <span>{t("Ce numéro a un compte WhatsApp")}</span>
         </label>
-        <ToggleRow className="col-span-2 min-[900px]:col-span-1" title="E-mail" subtitle={club.email} checked={shareEmail} onChange={setShareEmail} />
+        <ToggleRow className="col-span-2 min-[900px]:col-span-1" title={t("E-mail")} subtitle={club.email} checked={shareEmail} onChange={setShareEmail} />
         <ToggleRow
           className="col-span-2 min-[900px]:col-span-1"
-          title="Téléphone"
-          subtitle={hasPhone ? `${phone}${whatsapp ? " · aussi sur WhatsApp" : ""}` : "Indique un numéro"}
+          title={t("Téléphone")}
+          subtitle={hasPhone ? `${phone}${whatsapp ? t(" · aussi sur WhatsApp") : ""}` : t("Indique un numéro")}
           disabled={!hasPhone}
           checked={sharePhone && hasPhone}
           onChange={setSharePhone}
@@ -188,10 +189,10 @@ function EditClubForm({ club }: { club: MyClub }) {
         )}
         <div className="col-span-2 flex items-center gap-4">
           <Button type="submit" size="lg" disabled={submitting}>
-            {submitting ? "Enregistrement…" : "Enregistrer"}
+            {submitting ? t("Enregistrement…") : t("Enregistrer")}
           </Button>
           <Button variant="subtle" type="button" onClick={() => navigate("/profil")}>
-            Annuler
+            {t("Annuler")}
           </Button>
         </div>
       </form>
