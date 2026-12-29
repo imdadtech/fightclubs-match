@@ -48,4 +48,6 @@ export const createSparringSchema = z
   .object({ boxerAId: z.uuid(), boxerBId: z.uuid() })
   .refine((v) => v.boxerAId !== v.boxerBId, "Choisis deux boxeurs différents.");
 
+export const validateSparringsSchema = z.object({ ids: z.array(z.uuid()).min(1).max(500) });
+
 export const searchClubsSchema = z.object({ q: z.string().trim().max(80).optional() });

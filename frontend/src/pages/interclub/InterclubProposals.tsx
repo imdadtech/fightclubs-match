@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ButtonLink } from "../../components/atoms/Buttons";
+import Button, { ButtonLink } from "../../components/atoms/Buttons";
 import BackLink from "../../components/molecules/interclub/InterclubBack";
 import ProposalList from "../../components/molecules/interclub/ProposalList";
 import ScreenTitle from "../../components/molecules/interclub/ScreenTitle";
 import StateMessage from "../../components/molecules/StateMessage";
-import { fullName, joinNames, refreshSparrings, shortClubName, updateSparring } from "../../lib/interclub";
+import { fullName, joinNames, refreshSparrings, shortClubName, updateSparring, validateSparrings } from "../../lib/interclub";
 import type { Sparring, SparringList } from "../../lib/interclub";
 import InterclubScreen from "./InterclubScreen";
 import { formatNumber, plural, t } from "../../i18n";
@@ -27,6 +27,9 @@ function InterclubProposals() {
   const [state, setState] = useState<State>({ status: "loading" });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
+
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [validating, setValidating] = useState(false);
 
   useEffect(() => {
     let current = true;
@@ -57,16 +60,45 @@ function InterclubProposals() {
   const list = state.status === "ready" ? state.list : null;
   const { maxWeightGapKg } = list?.thresholds ?? { maxWeightGapKg: 0 };
   const unmatched = list?.unmatched ?? [];
+  const pending = list?.sparrings.filter((s) => !s.validated) ?? [];
+  // Un sparring validé ou disparu entre-temps sort de la sélection.
+  const selected = new Set(pending.filter((s) => picked.has(s.id)).map((s) => s.id));
+  const select = (sparringId: string, checked: boolean) =>
+    setPicked((previous) => {
+      const next = new Set(previous);
+      if (checked) next.add(sparringId);
+      else next.delete(sparringId);
+      return next;
+    });
+  const validateSelected = async () => {
+    setValidating(true);
+    setSaveFailed(false);
+    try {
+      setState({ status: "ready", list: await validateSparrings(id, [...selected]) });
+      setPicked(new Set());
+    } catch {
+      setSaveFailed(true);
+    } finally {
+      setValidating(false);
+    }
+  };
+  // Une seule action principale : valider tant qu'il y a une sélection, sinon voir le programme.
+  const mainAction = (className: string) =>
+    selected.size > 0 ? (
+      <Button size="lg" className={className} disabled={validating} onClick={() => void validateSelected()}>
+        {validating ? t("Enregistrement…") : plural(selected.size, "Valider {n} combat", "Valider {n} combats")}
+      </Button>
+    ) : (
+      <ButtonLink to={programmeTo} size="lg" className={className}>
+        {t("Voir le programme")}
+      </ButtonLink>
+    );
   const names = (withClub: boolean) =>
     joinNames(unmatched.map((b) => (withClub ? `${fullName(b)} (${shortClubName(b.clubName)})` : fullName(b))));
 
   return (
     <InterclubScreen
-      mobileActions={
-        <ButtonLink to={programmeTo} size="lg" className="w-full px-8">
-          {t("Voir le programme")}
-        </ButtonLink>
-      }
+      mobileActions={mainAction("w-full px-8")}
     >
       <BackLink to={`/interclubs/${id}/boxeurs`}>{t("Boxeurs")}</BackLink>
       <div className="min-[900px]:flex min-[900px]:items-end min-[900px]:justify-between min-[900px]:gap-6">
@@ -77,9 +109,7 @@ function InterclubProposals() {
           desktopSubtitle={t("Entre les clubs de l'interclub · même sexe, âge et poids proches.")}
         />
         <div className="hidden flex-none min-[900px]:block">
-          <ButtonLink to={programmeTo} size="lg" className="px-8 whitespace-nowrap">
-            {t("Voir le programme")}
-          </ButtonLink>
+          {mainAction("px-8 whitespace-nowrap")}
         </div>
       </div>
 
@@ -97,7 +127,21 @@ function InterclubProposals() {
           {t("Élargir le mariage")}
         </ButtonLink>
       )}
-      {list && list.sparrings.length > 0 && <ProposalList interclubId={id} sparrings={list.sparrings} busyId={busyId} onToggle={(s) => void toggle(s)} />}
+      {pending.length > 1 && (
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 self-start px-3.5 text-[14px] font-bold min-[900px]:px-6">
+          <input
+            type="checkbox"
+            className="size-5 cursor-pointer accent-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
+            checked={selected.size === pending.length}
+            disabled={validating}
+            onChange={(e) => setPicked(new Set(e.target.checked ? pending.map((s) => s.id) : []))}
+          />
+          {t("Tout sélectionner ({count})", { count: pending.length })}
+        </label>
+      )}
+      {list && list.sparrings.length > 0 && (
+        <ProposalList interclubId={id} sparrings={list.sparrings} busyId={busyId} onToggle={(s) => void toggle(s)} selected={selected} onSelect={select} saving={validating} />
+      )}
 
       {list && list.sparrings.length > 0 && (
         <>

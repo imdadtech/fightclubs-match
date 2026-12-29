@@ -932,6 +932,11 @@ const en: Record<string, string> = {
   "À l'enregistrement, les boxeurs de ton club et leurs sparrings seront retirés.": "When you save, your club's boxers and their sparring bouts will be removed.",
   "Sans ton club, invite au moins deux clubs.": "Without your club, invite at least two clubs.",
   "Prépare les sparrings entre les clubs participants.": "Prepare sparring between the participating clubs.",
+  "Valider {n} combat": "Confirm {n} bout",
+  "Valider {n} combats": "Confirm {n} bouts",
+  "Tout sélectionner ({count})": "Select all ({count})",
+  "Sélectionner le sparring {pair}": "Select the sparring bout {pair}",
+  "{first} contre {second}": "{first} vs {second}",
 };
 
 export default en;

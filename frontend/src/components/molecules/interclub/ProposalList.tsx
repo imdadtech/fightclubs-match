@@ -13,8 +13,9 @@ import {
 import type { Boxer, Sparring } from "../../../lib/interclub";
 import { t } from "../../../i18n";
 
-const columns = "grid-cols-[1.3fr_70px_70px_1.3fr_70px_70px_160px_150px]";
+const columns = "grid-cols-[24px_1.3fr_70px_70px_1.3fr_70px_70px_160px_150px]";
 const headers = [
+  "",
   t("Boxeur 1"),
   t("Poids"),
   t("Combats"),
@@ -31,7 +32,31 @@ interface ProposalListProps {
   /** Id du sparring dont la validation est en cours d'enregistrement. */
   busyId: string | null;
   onToggle: (sparring: Sparring) => void;
+  /** Sparrings cochés pour être validés ensemble. */
+  selected: Set<string>;
+  onSelect: (id: string, checked: boolean) => void;
+  /** Validation groupée en cours : plus rien n'est modifiable. */
+  saving: boolean;
 }
+
+/** Case à cocher d'un sparring à valider ; place vide s'il l'est déjà. */
+function SelectBox({ sparring, selected, onSelect, disabled }: { sparring: Sparring; selected: boolean; onSelect: (id: string, checked: boolean) => void; disabled: boolean }) {
+  if (sparring.validated) return <span className="w-6 flex-none" />;
+  return (
+    <label className="-m-2.5 flex flex-none cursor-pointer p-2.5">
+      <input
+        type="checkbox"
+        className="size-5 cursor-pointer accent-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
+        aria-label={t("Sélectionner le sparring {pair}", { pair: pairName(sparring) })}
+        checked={selected}
+        disabled={disabled}
+        onChange={(e) => onSelect(sparring.id, e.target.checked)}
+      />
+    </label>
+  );
+}
+
+const pairName = (s: Sparring) => t("{first} contre {second}", { first: fullName(s.boxerA), second: fullName(s.boxerB) });
 
 /** Actions d'un sparring (valider ou annuler la validation, modifier) dans un menu en demi-cercle ; le statut reste visible à côté. */
 function SparringActions({
@@ -45,7 +70,7 @@ function SparringActions({
   onToggle: () => void;
   modifyTo: string;
 }) {
-  const pair = `${fullName(sparring.boxerA)} contre ${fullName(sparring.boxerB)}`;
+  const pair = pairName(sparring);
   return (
     <span className="flex items-center justify-end gap-2">
       {sparring.validated && <Pill tone="success">{t("✓ Validé")}</Pill>}
@@ -100,6 +125,9 @@ function ProposalList({
   sparrings,
   busyId,
   onToggle,
+  selected,
+  onSelect,
+  saving,
 }: ProposalListProps) {
   const modifyTo = (s: Sparring) =>
     `/interclubs/${interclubId}/propositions/${s.id}/modifier`;
@@ -135,6 +163,7 @@ function ProposalList({
               key={s.id}
               className={`grid ${columns} min-h-17.5 items-center gap-3 border-b border-line px-6 py-2 text-[15px] last:border-b-0`}
             >
+              <SelectBox sparring={s} selected={selected.has(s.id)} onSelect={onSelect} disabled={saving} />
               {cell(s.boxerA)}
               <span className="font-semibold">
                 {formatKg(s.boxerA.weightKg)}
@@ -154,7 +183,7 @@ function ProposalList({
               </span>
               <SparringActions
                 sparring={s}
-                busy={busyId === s.id}
+                busy={saving || busyId === s.id}
                 onToggle={() => onToggle(s)}
                 modifyTo={modifyTo(s)}
               />
@@ -175,8 +204,12 @@ function ProposalList({
         {sparrings.map((s) => (
           <li
             key={s.id}
-            className="flex flex-col gap-2 rounded-lg bg-surface-raised px-3.5 py-3 shadow-soft"
+            className="flex gap-3 rounded-lg bg-surface-raised px-3.5 py-3 shadow-soft"
           >
+            <div className="flex items-center">
+              <SelectBox sparring={s} selected={selected.has(s.id)} onSelect={onSelect} disabled={saving} />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
             <div className="flex items-center gap-2">
               <Fighter boxer={s.boxerA} />
               <span className="flex-none rounded-pill bg-ink px-2.25 py-1 text-[11px] font-extrabold text-canvas">
@@ -191,10 +224,11 @@ function ProposalList({
               </span>
               <SparringActions
                 sparring={s}
-                busy={busyId === s.id}
+                busy={saving || busyId === s.id}
                 onToggle={() => onToggle(s)}
                 modifyTo={modifyTo(s)}
               />
+            </div>
             </div>
           </li>
         ))}
