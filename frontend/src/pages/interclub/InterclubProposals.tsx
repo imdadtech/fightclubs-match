@@ -8,6 +8,8 @@ import StateMessage from "../../components/molecules/StateMessage";
 import { fullName, joinNames, refreshSparrings, shortClubName, updateSparring } from "../../lib/interclub";
 import type { Sparring, SparringList } from "../../lib/interclub";
 import InterclubScreen from "./InterclubScreen";
+import { formatNumber, plural, t } from "../../i18n";
+import { tx } from "../../i18n/rich";
 
 type State = { status: "loading" } | { status: "error" } | { status: "ready"; list: SparringList };
 
@@ -62,38 +64,37 @@ function InterclubProposals() {
     <InterclubScreen
       mobileActions={
         <ButtonLink to={programmeTo} size="lg" className="w-full px-8">
-          Voir le programme
+          {t("Voir le programme")}
         </ButtonLink>
       }
     >
-      <BackLink to={`/interclubs/${id}/boxeurs`}>Boxeurs</BackLink>
+      <BackLink to={`/interclubs/${id}/boxeurs`}>{t("Boxeurs")}</BackLink>
       <div className="min-[900px]:flex min-[900px]:items-end min-[900px]:justify-between min-[900px]:gap-6">
         <ScreenTitle
-          title="Propositions"
-          desktopTitle="Propositions de sparring"
-          subtitle="Même sexe, même âge, poids proches."
-          desktopSubtitle="Entre les clubs de l'interclub · même sexe, âge et poids proches."
+          title={t("Propositions")}
+          desktopTitle={t("Propositions de sparring")}
+          subtitle={t("Même sexe, même âge, poids proches.")}
+          desktopSubtitle={t("Entre les clubs de l'interclub · même sexe, âge et poids proches.")}
         />
         <div className="hidden flex-none min-[900px]:block">
           <ButtonLink to={programmeTo} size="lg" className="px-8 whitespace-nowrap">
-            Voir le programme
+            {t("Voir le programme")}
           </ButtonLink>
         </div>
       </div>
 
-      {state.status === "loading" && <StateMessage>Calcul des propositions…</StateMessage>}
-      {state.status === "error" && <StateMessage alert>Impossible de calculer les propositions. Recharge la page.</StateMessage>}
-      {saveFailed && <StateMessage alert>L'enregistrement a échoué. Réessaie dans un instant.</StateMessage>}
+      {state.status === "loading" && <StateMessage>{t("Calcul des propositions…")}</StateMessage>}
+      {state.status === "error" && <StateMessage alert>{t("Impossible de calculer les propositions. Recharge la page.")}</StateMessage>}
+      {saveFailed && <StateMessage alert>{t("L'enregistrement a échoué. Réessaie dans un instant.")}</StateMessage>}
 
       {list && list.sparrings.length === 0 && (
         <StateMessage>
-          Aucune proposition : il faut au moins deux boxeurs de clubs différents, de même sexe, d'âge proche et dans l'écart de poids maximum.
-          Ajoute des boxeurs ou élargis le mariage pour obtenir des propositions.
+          {t("Aucune proposition : il faut au moins deux boxeurs de clubs différents, de même sexe, d'âge proche et dans l'écart de poids maximum. Ajoute des boxeurs ou élargis le mariage pour obtenir des propositions.")}
         </StateMessage>
       )}
       {list && (
         <ButtonLink to={`/interclubs/${id}/modifier`} variant="secondary" className="self-start">
-          Élargir le mariage
+          {t("Élargir le mariage")}
         </ButtonLink>
       )}
       {list && list.sparrings.length > 0 && <ProposalList interclubId={id} sparrings={list.sparrings} busyId={busyId} onToggle={(s) => void toggle(s)} />}
@@ -101,27 +102,28 @@ function InterclubProposals() {
       {list && list.sparrings.length > 0 && (
         <>
           <div className="rounded-xl border-l-4 border-tape bg-tape-tint px-3 py-2.5 text-[13px] leading-4.5 min-[900px]:px-4 min-[900px]:py-3 min-[900px]:text-[14px] min-[900px]:leading-5">
-            <strong>À vérifier par l’entraîneur :</strong>{" "}
-            <span className="min-[900px]:hidden">compare le niveau et le nombre de combats.</span>
+            <strong>{t("À vérifier par l’entraîneur :")}</strong>{" "}
+            <span className="min-[900px]:hidden">{t("compare le niveau et le nombre de combats.")}</span>
             <span className="hidden min-[900px]:inline">
-              le niveau technique n'est pas pris en compte et le nombre de combats n'exclut aucun appariement. Un débutant face à un boxeur expérimenté est signalé « Écart d'expérience ». Écart de poids maximum :{" "}
-              {String(maxWeightGapKg).replace(".", ",")} kg.
+              {t("le niveau technique n'est pas pris en compte et le nombre de combats n'exclut aucun appariement. Un débutant face à un boxeur expérimenté est signalé « Écart d'expérience ». Écart de poids maximum : {gap} kg.", { gap: formatNumber(maxWeightGapKg) })}
             </span>
           </div>
         </>
       )}
       {list && list.sparrings.length > 0 && (
         <p className="m-0 text-[13px] leading-4.5 min-[900px]:text-[14px] min-[900px]:leading-5">
-          Un boxeur peut rencontrer plusieurs adversaires : ouvre le menu « ⋯ » à côté de son nom dans la{" "}
-          <Link to={`/interclubs/${id}/boxeurs`} className="font-bold text-red-deep underline hover:text-ink">
-            liste des boxeurs
-          </Link>{" "}
-          puis choisis « Opposer ».
+          {tx("Un boxeur peut rencontrer plusieurs adversaires : ouvre le menu « ⋯ » à côté de son nom dans la <a>liste des boxeurs</a> puis choisis « Opposer ».", {
+            a: (c) => (
+              <Link to={`/interclubs/${id}/boxeurs`} className="font-bold text-red-deep underline hover:text-ink">
+                {c}
+              </Link>
+            ),
+          })}
         </p>
       )}
       {unmatched.length > 0 && (
         <div className="text-[13px] text-ink-muted min-[900px]:text-[14px]">
-          {unmatched.length} boxeur{unmatched.length > 1 ? "s" : ""} sans adversaire :{" "}
+          {plural(unmatched.length, "{n} boxeur sans adversaire :", "{n} boxeurs sans adversaire :")}{" "}
           <span className="min-[900px]:hidden">{names(false)}.</span>
           <span className="hidden min-[900px]:inline">{names(true)}.</span>
         </div>

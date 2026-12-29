@@ -18,6 +18,7 @@ import {
 } from "../../lib/fighters";
 import ClubShell from "./ClubShell";
 import { useSearch } from "./useSearch";
+import { plural, t } from "../../i18n";
 
 const label = "text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase";
 
@@ -71,21 +72,20 @@ function Results() {
 
   const ownSummary = own && (
     <>
-      <strong>{fighterName(own)}</strong> · {formatWeights(own.weightClassesKg)} · {own.age} ans · {own.fights} combat
-      {own.fights > 1 ? "s" : ""}
+      <strong>{fighterName(own)}</strong> · {formatWeights(own.weightClassesKg)} · {plural(own.age, "{n} an", "{n} ans")} · {plural(own.fights, "{n} combat", "{n} combats")}
     </>
   );
 
   return (
     <ClubShell>
-      <PageHeader title="Trouver un adversaire" subtitle="Les combattants des autres clubs qui peuvent boxer contre le tien." subtitleDesktopOnly />
+      <PageHeader title={t("Trouver un adversaire")} subtitle={t("Les combattants des autres clubs qui peuvent boxer contre le tien.")} subtitleDesktopOnly />
 
       <div className="flex flex-col gap-3.5 min-[900px]:flex-row min-[900px]:items-start min-[900px]:gap-7">
         {/* Mobile : bloc « Pour ton combattant » puis filtres en défilement horizontal */}
         <div className="flex flex-col gap-3.5 min-[900px]:box-border min-[900px]:w-62.5 min-[900px]:flex-none min-[900px]:gap-5 min-[900px]:rounded-lg min-[900px]:bg-surface-raised min-[900px]:p-5 min-[900px]:shadow-soft">
           <div className="flex items-center gap-2.5 rounded-md border-t-4 border-corner-red bg-red-tint px-3 py-2.5 min-[900px]:flex-col min-[900px]:items-stretch min-[900px]:gap-1.5 min-[900px]:px-3.5 min-[900px]:py-3">
             <div className="min-w-0 text-[14px] leading-5">
-              <span className="text-[12px] font-bold tracking-[0.08em] text-red-deep uppercase min-[900px]:block">Pour ton combattant</span>
+              <span className="text-[12px] font-bold tracking-[0.08em] text-red-deep uppercase min-[900px]:block">{t("Pour ton combattant")}</span>
               <br className="min-[900px]:hidden" />
               {ownSummary}
             </div>
@@ -93,36 +93,38 @@ function Results() {
               to="/adversaires"
               className="ml-auto inline-flex min-h-11 flex-none items-center text-[14px] font-bold text-red-deep underline min-[900px]:hidden"
             >
-              Modifier la recherche
+              {t("Modifier la recherche")}
             </Link>
           </div>
 
           <div className="flex flex-col gap-2 min-[900px]:gap-5">
-            <FilterRow title="Disciplines">{disciplineChips}</FilterRow>
-            <FilterRow title="Catégorie de poids" mobileTitle="Catégorie de poids et disponibilité" extraMobile={monthChips}>
+            <FilterRow title={t("Disciplines")}>{disciplineChips}</FilterRow>
+            <FilterRow title={t("Catégorie de poids")} mobileTitle={t("Catégorie de poids et disponibilité")} extraMobile={monthChips}>
               {weightChips}
             </FilterRow>
-            <FilterRow title="Disponibilité" desktopOnly>{monthChips}</FilterRow>
+            <FilterRow title={t("Disponibilité")} desktopOnly>{monthChips}</FilterRow>
           </div>
           <Link
             to="/adversaires"
             className="hidden min-h-11 items-center text-[15px] font-bold text-red-deep no-underline min-[900px]:inline-flex"
           >
-            Modifier la recherche
+            {t("Modifier la recherche")}
           </Link>
         </div>
 
         <div className="flex min-w-0 flex-col gap-3 min-[900px]:flex-1 min-[900px]:gap-3.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[15px] font-bold min-[900px]:text-[17px]">
-              {total === undefined ? "Recherche en cours…" : `${total} combattant${total > 1 ? "s" : ""} compatible${total > 1 ? "s" : ""}`}
+              {total === undefined ? t("Recherche en cours…") : plural(total, "{n} combattant compatible", "{n} combattants compatibles")}
             </span>
-            <span className="text-[12px] font-medium text-ink-muted min-[900px]:text-[13px]">Triés par compatibilité</span>
+            <span className="text-[12px] font-medium text-ink-muted min-[900px]:text-[13px]">{t("Triés par compatibilité")}</span>
           </div>
-          {search.status === "error" && <StateMessage alert>Impossible de charger les résultats. Réessaie dans un instant.</StateMessage>}
+          {search.status === "error" && <StateMessage alert>{t("Impossible de charger les résultats. Réessaie dans un instant.")}</StateMessage>}
           {search.status === "done" && search.data.total === 0 && (
             <StateMessage>
-              {`Aucun combattant ne correspond${criteria.month ? ` pour ${monthLabel(criteria.month)}` : ""}. Modifie la recherche pour élargir tes critères.`}
+              {criteria.month
+                ? t("Aucun combattant ne correspond pour {month}. Modifie la recherche pour élargir tes critères.", { month: monthLabel(criteria.month) })
+                : t("Aucun combattant ne correspond. Modifie la recherche pour élargir tes critères.")}
             </StateMessage>
           )}
           {search.status === "done" &&

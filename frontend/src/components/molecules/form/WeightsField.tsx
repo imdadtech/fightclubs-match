@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import Button from "../../atoms/Buttons";
 import Chip from "../../atoms/Chip";
 import { MAX_WEIGHT_KG, MIN_WEIGHT_KG, formatWeight, parseWeight } from "../../../lib/fighters";
+import { t } from "../../../i18n";
 
 const MAX_WEIGHTS = 12;
 
@@ -25,11 +26,11 @@ function WeightsField({ label, hint, value, onChange, error, className = "" }: W
     if (!input.trim()) return;
     const kg = parseWeight(input);
     if (kg === null) {
-      setInputError(`Indique un poids entre ${MIN_WEIGHT_KG} et ${MAX_WEIGHT_KG} kg.`);
+      setInputError(t("Indique un poids entre {MIN_WEIGHT_KG} et {MAX_WEIGHT_KG} kg.", { MIN_WEIGHT_KG, MAX_WEIGHT_KG }));
       return;
     }
     if (value.length >= MAX_WEIGHTS && !value.includes(kg)) {
-      setInputError(`${MAX_WEIGHTS} poids au maximum.`);
+      setInputError(t("{MAX_WEIGHTS} poids au maximum.", { MAX_WEIGHTS }));
       return;
     }
     onChange([...new Set([...value, kg])].sort((a, b) => a - b));
@@ -53,7 +54,7 @@ function WeightsField({ label, hint, value, onChange, error, className = "" }: W
           min={MIN_WEIGHT_KG}
           max={MAX_WEIGHT_KG}
           step="0.1"
-          placeholder="Ex. 71"
+          placeholder={t("Ex. 71")}
           value={input}
           aria-invalid={!!shownError}
           className="min-w-0 flex-1"
@@ -70,13 +71,13 @@ function WeightsField({ label, hint, value, onChange, error, className = "" }: W
           }}
         />
         <Button variant="secondary" className="flex-none px-5" onClick={add}>
-          Ajouter
+          {t("Ajouter")}
         </Button>
       </div>
       {value.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {value.map((kg) => (
-            <Chip key={kg} active aria-label={`Retirer ${formatWeight(kg)}`} onClick={() => onChange(value.filter((w) => w !== kg))}>
+            <Chip key={kg} active aria-label={t("Retirer {name}", { name: formatWeight(kg) })} onClick={() => onChange(value.filter((w) => w !== kg))}>
               {formatWeight(kg)} ×
             </Chip>
           ))}

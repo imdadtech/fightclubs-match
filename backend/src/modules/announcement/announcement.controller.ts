@@ -4,6 +4,7 @@ import { prisma } from "../../db/prisma.js";
 import { isOpponentUnlocked, unlockedFighterIds } from "../credit/credit.service.js";
 import { toFighterDto, withLockedClub, withRelations } from "../fighter/fighter.dto.js";
 import { mailClub } from "../notification/mail.js";
+import { formatDate, formatKg, t } from "../../lib/i18n.js";
 import { notifyClub } from "../notification/push.js";
 import {
   announcementInputSchema,
@@ -68,15 +69,17 @@ async function toData(req: Request, res: Response, input: AnnouncementInput) {
 /** E-mail « nouvelle annonce » envoyé aux comptes d'un club ciblé. */
 function mailAnnouncement(clubId: string, a: { id: string; weightClassKg: number; fightDate: Date; place: string }, clubName: string) {
   const origin = process.env.FRONTEND_URL ?? "http://localhost:5173";
-  const title = pushTitle(a, clubName);
-  return mailClub(clubId, {
-    subject: `Nouvelle annonce : ${title}`,
-    title,
-    intro: "Une annonce correspond à vos combattants. Consultez-la et répondez si vous avez un combattant à proposer.",
-    details: [`Date du combat : ${a.fightDate.toLocaleDateString("fr-FR", { timeZone: "UTC" })}`, `Lieu : ${a.place}`],
-    action: "Voir l'annonce",
-    url: `${origin}/annonces/${a.id}`,
-    footer: "Vous recevez cet e-mail parce que votre club a des combattants qui correspondent à cette annonce sur FightClubs.",
+  return mailClub(clubId, (l) => {
+    const title = pushTitle(l, a, clubName);
+    return {
+      subject: t(l, "Nouvelle annonce : {title}", { title }),
+      title,
+      intro: t(l, "Une annonce correspond à vos combattants. Consultez-la et répondez si vous avez un combattant à proposer."),
+      details: [t(l, "Date du combat : {date}", { date: formatDate(l, a.fightDate) }), t(l, "Lieu : {place}", { place: a.place })],
+      action: t(l, "Voir l'annonce"),
+      url: `${origin}/annonces/${a.id}`,
+      footer: t(l, "Vous recevez cet e-mail parce que votre club a des combattants qui correspondent à cette annonce sur FightClubs."),
+    };
   });
 }
 
@@ -87,19 +90,19 @@ function mailResponse(
 ) {
   const origin = process.env.FRONTEND_URL ?? "http://localhost:5173";
   const name = `${fighter.firstName} ${fighter.lastName.charAt(0)}.`;
-  return mailClub(a.clubId, {
-    subject: `Nouvelle réponse à votre annonce : ${name}`,
-    title: "Un club vous propose un combat",
-    intro: "Un club répond à votre annonce en vous proposant un combattant. Consultez son profil, puis acceptez ou déclinez. Le club et ses coordonnées se débloquent avec 1 crédit.",
+  return mailClub(a.clubId, (l) => ({
+    subject: t(l, "Nouvelle réponse à votre annonce : {name}", { name }),
+    title: t(l, "Un club vous propose un combat"),
+    intro: t(l, "Un club répond à votre annonce en vous proposant un combattant. Consultez son profil, puis acceptez ou déclinez. Le club et ses coordonnées se débloquent avec 1 crédit."),
     details: [
-      `Combattant proposé : ${name} (${fighter.weightClassesKg.map((kg) => `−${String(kg).replace(".", ",")} kg`).join(" / ")})`,
-      `Date du combat : ${a.fightDate.toLocaleDateString("fr-FR", { timeZone: "UTC" })}`,
-      `Lieu : ${a.place}`,
+      t(l, "Combattant proposé : {name} ({weights})", { name, weights: fighter.weightClassesKg.map((kg) => formatKg(l, kg)).join(" / ") }),
+      t(l, "Date du combat : {date}", { date: formatDate(l, a.fightDate) }),
+      t(l, "Lieu : {place}", { place: a.place }),
     ],
-    action: "Voir la réponse",
+    action: t(l, "Voir la réponse"),
     url: `${origin}/annonces/${a.id}`,
-    footer: "Vous recevez cet e-mail parce qu'un club a répondu à votre annonce sur FightClubs.",
-  });
+    footer: t(l, "Vous recevez cet e-mail parce qu'un club a répondu à votre annonce sur FightClubs."),
+  }));
 }
 
 /** Prévient chaque club ciblé (sans attendre : l'envoi ne doit pas retarder la réponse). */
@@ -112,7 +115,7 @@ function notifyTargets(
     void mailAnnouncement(clubId, a, clubName);
     void notifyClub(
       clubId,
-      { title: "Nouvelle annonce", body: pushTitle(a, clubName) },
+      (l) => ({ title: t(l, "Nouvelle annonce"), body: pushTitle(l, a, clubName) }),
       { type: "announcement_received", announcementId: a.id, url: "/notifications?boite=annonces" },
     );
   }
@@ -204,7 +207,7 @@ export async function closeAnnouncement(req: Request, res: Response) {
     prisma.announcement.update({ where: { id: a.id }, data: { status: "CLOSED", closeReason: parsed.data.reason, closedAt: now } }),
   ]);
   for (const clubId of new Set(a.responses.map((r) => r.clubId))) {
-    void notifyClub(clubId, { title: "Annonce clôturée", body: pushTitle(a, a.club.name) }, { type: "announcement_closed", announcementId: a.id, url: "/notifications?boite=annonces" });
+    void notifyClub(clubId, (l) => ({ title: t(l, "Annonce clôturée"), body: pushTitle(l, a, a.club.name) }), { type: "announcement_closed", announcementId: a.id, url: "/notifications?boite=annonces" });
   }
   res.json({ ok: true });
 }
@@ -264,11 +267,11 @@ export async function acceptResponse(req: Request, res: Response) {
 
   void notifyClub(
     r.clubId,
-    { title: "Réponse acceptée", body: `${a.club.name} a accepté ${r.fighter.firstName} ${r.fighter.lastName.charAt(0)}. : le contact est débloqué.` },
+    (l) => ({ title: t(l, "Réponse acceptée"), body: t(l, "{club} a accepté {name} : le contact est débloqué.", { club: a.club.name, name: `${r.fighter.firstName} ${r.fighter.lastName.charAt(0)}.` }) }),
     { type: "announcement_accepted", announcementId: a.id, url: proposalId ? `/notifications/${proposalId}` : "/notifications?boite=annonces" },
   );
   for (const clubId of new Set(a.responses.filter((x) => x.clubId !== r.clubId).map((x) => x.clubId))) {
-    void notifyClub(clubId, { title: "Annonce clôturée", body: pushTitle(a, a.club.name) }, { type: "announcement_closed", announcementId: a.id, url: "/notifications?boite=annonces" });
+    void notifyClub(clubId, (l) => ({ title: t(l, "Annonce clôturée"), body: pushTitle(l, a, a.club.name) }), { type: "announcement_closed", announcementId: a.id, url: "/notifications?boite=annonces" });
   }
   res.json({ responseId: r.id, proposalId });
 }
@@ -278,7 +281,7 @@ export async function declineResponse(req: Request, res: Response) {
   if (!loaded) return;
   const { a, r } = loaded;
   await prisma.announcementResponse.update({ where: { id: r.id }, data: { status: "DECLINED", respondedAt: new Date() } });
-  void notifyClub(r.clubId, { title: "Réponse déclinée", body: pushTitle(a, a.club.name) }, { type: "announcement_declined", announcementId: a.id, url: "/notifications?boite=annonces" });
+  void notifyClub(r.clubId, (l) => ({ title: t(l, "Réponse déclinée"), body: pushTitle(l, a, a.club.name) }), { type: "announcement_declined", announcementId: a.id, url: "/notifications?boite=annonces" });
   res.json({ ok: true });
 }
 
@@ -365,7 +368,7 @@ export async function respond(req: Request, res: Response) {
   void mailResponse(a, fighter);
   void notifyClub(
     a.clubId,
-    { title: "Nouvelle réponse à ton annonce", body: `${fighter.firstName} ${fighter.lastName.charAt(0)}. · ${pushTitle(a, a.club.name)}` },
+    (l) => ({ title: t(l, "Nouvelle réponse à ton annonce"), body: `${fighter.firstName} ${fighter.lastName.charAt(0)}. · ${pushTitle(l, a, a.club.name)}` }),
     { type: "announcement_response", announcementId: a.id, url: `/annonces/${a.id}` },
   );
   res.status(201).json({ id: created.id, status: created.status, fighterId: created.fighterId, proposalId: null, createdAt: created.createdAt, respondedAt: null });

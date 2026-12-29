@@ -19,9 +19,10 @@ import {
   updateSparring,
 } from "../../lib/interclub";
 import InterclubScreen from "./InterclubScreen";
+import { t } from "../../i18n";
 
 const note =
-  "Un boxeur peut rencontrer plusieurs adversaires. Tu peux choisir un adversaire hors seuils ou de l'autre sexe : un avertissement apparaît alors dans le programme.";
+  t("Un boxeur peut rencontrer plusieurs adversaires. Tu peux choisir un adversaire hors seuils ou de l'autre sexe : un avertissement apparaît alors dans le programme.");
 
 /**
  * Choix d'un adversaire, même hors seuils ou de l'autre sexe. Avec `sparringId` : remplace l'adversaire d'une proposition (validée ou
@@ -33,7 +34,7 @@ function InterclubModify() {
   const navigate = useNavigate();
   const proposalsTo = `/interclubs/${id}/propositions`;
   const backTo = adding ? `/interclubs/${id}/boxeurs` : proposalsTo;
-  const backLabel = adding ? "Boxeurs" : "Propositions";
+  const backLabel = adding ? t("Boxeurs") : t("Propositions");
   const data = useAsync(() => (adding ? getBoxerCandidates(id, boxerId) : getCandidates(id, sparringId)), `${id}/${sparringId ?? boxerId}`);
   const [picked, setPicked] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -45,9 +46,9 @@ function InterclubModify() {
       <InterclubScreen>
         <BackLink to={backTo}>{backLabel}</BackLink>
         {data.status === "loading" ? (
-          <StateMessage>Chargement des adversaires…</StateMessage>
+          <StateMessage>{t("Chargement des adversaires…")}</StateMessage>
         ) : (
-          <StateMessage alert>{notFound ? (adding ? "Ce boxeur n'est plus dans l'interclub." : "Ce sparring n'existe plus.") : "Impossible de charger les adversaires. Réessaie dans un instant."}</StateMessage>
+          <StateMessage alert>{notFound ? (adding ? t("Ce boxeur n'est plus dans l'interclub.") : t("Ce sparring n'existe plus.")) : t("Impossible de charger les adversaires. Réessaie dans un instant.")}</StateMessage>
         )}
       </InterclubScreen>
     );
@@ -68,8 +69,8 @@ function InterclubModify() {
     } catch (error) {
       setFailed(
         error instanceof ApiError && error.status === 409
-          ? `${fullName(subject)} affronte déjà ce boxeur. Choisis-en un autre.`
-          : "L'enregistrement a échoué. Réessaie dans un instant.",
+          ? t("{subject} affronte déjà ce boxeur. Choisis-en un autre.", { subject: fullName(subject) })
+          : t("L'enregistrement a échoué. Réessaie dans un instant."),
       );
       setSaving(false);
     }
@@ -78,10 +79,10 @@ function InterclubModify() {
   const buttons = (
     <>
       <ButtonLink to={backTo} variant="secondary" size="lg" flat className="flex-none px-5.5 whitespace-nowrap min-[900px]:px-7">
-        Annuler
+        {t("Annuler")}
       </ButtonLink>
       <Button size="lg" disabled={saving || !selected} onClick={() => void save()} className="flex-1 px-8 whitespace-nowrap min-[900px]:flex-none">
-        {saving ? "Enregistrement…" : adding ? "Ajouter le sparring" : "Enregistrer"}
+        {saving ? t("Enregistrement…") : adding ? t("Ajouter le sparring") : t("Enregistrer")}
       </Button>
     </>
   );
@@ -90,12 +91,12 @@ function InterclubModify() {
     <InterclubScreen mobileActions={<div className="flex gap-2.5">{buttons}</div>}>
       <BackLink to={backTo}>{backLabel}</BackLink>
       <ScreenTitle
-        title={adding ? "Ajouter un sparring" : "Modifier le sparring"}
-        subtitle={`${adding ? "Nouvel" : "Autre"} adversaire pour ${fullName(subject)} (${shortClubName(subject.clubName)} · ${formatKg(subject.weightKg)} · ${formatFights(subject.fights)}).`}
+        title={adding ? t("Ajouter un sparring") : t("Modifier le sparring")}
+        subtitle={t(adding ? "Nouvel adversaire pour {name} ({details})." : "Autre adversaire pour {name} ({details}).", { name: fullName(subject), details: `${shortClubName(subject.clubName)} · ${formatKg(subject.weightKg)} · ${formatFights(subject.fights)}` })}
         desktopSubtitle={
           adding
-            ? `Choisis un adversaire de plus pour ${fullName(subject)}. Ses autres sparrings sont conservés.`
-            : `Choisis un autre adversaire pour ${fullName(subject)}.`
+            ? t("Choisis un adversaire de plus pour {subject}. Ses autres sparrings sont conservés.", { subject: fullName(subject) })
+            : t("Choisis un autre adversaire pour {subject}.", { subject: fullName(subject) })
         }
       />
 
@@ -112,7 +113,7 @@ function InterclubModify() {
       </div>
 
       {candidates.length === 0 ? (
-        <StateMessage>Aucun adversaire possible : il faut un boxeur d'un autre club, d'un âge proche.</StateMessage>
+        <StateMessage>{t("Aucun adversaire possible : il faut un boxeur d'un autre club, d'un âge proche.")}</StateMessage>
       ) : (
         <CandidateList candidates={candidates} selectedId={selected} onSelect={setPicked} />
       )}

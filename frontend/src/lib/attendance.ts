@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { intlLocale } from "../i18n";
 
 export interface Course {
   id: string;
@@ -118,4 +119,4 @@ export function periodStart(period: Period, today = new Date()): string | undefi
 export const today = () => new Date().toLocaleDateString("sv-SE");
 
 export const formatDay = (date: string) =>
-  new Date(`${date}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" });
+  new Date(`${date}T12:00:00`).toLocaleDateString(intlLocale, { weekday: "short", day: "numeric", month: "long" });

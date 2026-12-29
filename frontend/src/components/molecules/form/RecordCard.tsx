@@ -1,4 +1,5 @@
 import TextField from "./TextField";
+import { t } from "../../../i18n";
 
 interface RecordCardProps {
   /** Nom de la discipline, ex. « Boxe anglaise ». */
@@ -22,20 +23,20 @@ function RecordCard({ discipline, fights, wins, koWins, tkoWins, onChange, winsE
   return (
     <div
       role="group"
-      aria-label={`Palmarès ${discipline}`}
+      aria-label={t("Palmarès {discipline}", { discipline: t(discipline) })}
       className={`flex flex-col gap-2.5 rounded-2xl border border-line bg-surface-raised p-3.5 ${className}`}
     >
-      <span className="font-display text-[16px] leading-5 font-extrabold">Palmarès · {discipline}</span>
+      <span className="font-display text-[16px] leading-5 font-extrabold">{t("Palmarès · {discipline}", { discipline: t(discipline) })}</span>
       <div className="grid grid-cols-2 gap-x-2.5 gap-y-3 min-[900px]:gap-x-4">
         <TextField
-          label="Combats amateurs"
+          label={t("Combats amateurs")}
           type="text"
           inputMode="numeric"
           value={fights}
           onChange={(e) => onChange({ fights: digits(e.target.value) })}
         />
         <TextField
-          label="Victoires"
+          label={t("Victoires")}
           type="text"
           inputMode="numeric"
           value={wins}
@@ -43,7 +44,7 @@ function RecordCard({ discipline, fights, wins, koWins, tkoWins, onChange, winsE
           onChange={(e) => onChange({ wins: digits(e.target.value) })}
         />
         <TextField
-          label="Victoires par KO"
+          label={t("Victoires par KO")}
           type="text"
           inputMode="numeric"
           value={koWins}
@@ -51,7 +52,7 @@ function RecordCard({ discipline, fights, wins, koWins, tkoWins, onChange, winsE
           onChange={(e) => onChange({ koWins: digits(e.target.value) })}
         />
         <TextField
-          label="Victoires par TKO"
+          label={t("Victoires par TKO")}
           type="text"
           inputMode="numeric"
           value={tkoWins}

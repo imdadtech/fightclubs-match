@@ -2,6 +2,7 @@ import { useState } from "react";
 import Button from "../../../components/atoms/Buttons";
 import Modal from "../../../components/molecules/Modal";
 import { PrivacyText, TermsText } from "./LegalTexts";
+import { t } from "../../../i18n";
 
 export type LegalDoc = "terms" | "privacy";
 
@@ -13,8 +14,8 @@ interface TermsModalProps {
 }
 
 const TABS: { id: LegalDoc; label: string }[] = [
-  { id: "terms", label: "Conditions d'utilisation" },
-  { id: "privacy", label: "Politique de confidentialité" },
+  { id: "terms", label: t("Conditions d'utilisation") },
+  { id: "privacy", label: t("Politique de confidentialité") },
 ];
 
 function TermsModal({ open, onClose, onAccept }: TermsModalProps) {
@@ -30,13 +31,13 @@ function TermsModal({ open, onClose, onAccept }: TermsModalProps) {
     <Modal
       open={open !== null}
       onClose={onClose}
-      title="Conditions et confidentialité"
+      title={t("Conditions et confidentialité")}
       footer={
         <>
           <Button variant="subtle" onClick={onClose}>
-            Fermer
+            {t("Fermer")}
           </Button>
-          <Button onClick={onAccept}>Accepter</Button>
+          <Button onClick={onAccept}>{t("Accepter")}</Button>
         </>
       }
     >

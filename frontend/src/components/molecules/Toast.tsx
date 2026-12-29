@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { t } from "../../i18n";
 
 type ToastProps = {
   message: string;
@@ -26,7 +27,7 @@ function Toast({ message, onClose, duration = 5000 }: ToastProps) {
           onClick={onClose}
           className="min-h-11 cursor-pointer bg-transparent p-0 text-[14px] font-bold text-red-deep underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
         >
-          Fermer
+          {t("Fermer")}
         </button>
       </div>
     </div>

@@ -1,3 +1,5 @@
+import { t } from "../../../i18n";
+
 interface ToggleRowProps {
   title: string;
   subtitle: string;
@@ -21,7 +23,7 @@ function ToggleRow({ title, subtitle, checked, onChange, className = "", disable
         role="switch"
         disabled={disabled}
         aria-checked={checked}
-        aria-label={`${title} : ${checked ? "activé" : "désactivé"}`}
+        aria-label={`${title} : ${checked ? t("activé") : t("désactivé")}`}
         onClick={() => onChange(!checked)}
         className={
           "relative h-7 w-12 flex-none cursor-pointer disabled:cursor-not-allowed rounded-pill " +

@@ -11,6 +11,7 @@ import StateMessage from "../../components/molecules/StateMessage";
 import { joinNames, searchClubs } from "../../lib/interclub";
 import type { GuestClub, InterclubDetail, InterclubInput } from "../../lib/interclub";
 import InterclubScreen from "./InterclubScreen";
+import { t } from "../../i18n";
 
 const FORM_ID = "interclub-form";
 const MANUAL = "__manual__";
@@ -86,11 +87,11 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
     event.preventDefault();
     const maxWeightGapKg = parseNumber(weightGap);
     const next: Record<string, string> = {};
-    if (!name.trim()) next.name = "Donne un nom à l'interclub.";
-    if (!date) next.date = "Choisis la date de l'interclub.";
-    if (!edit && guests.length === 0) next.guests = "Invite au moins un club.";
+    if (!name.trim()) next.name = t("Donne un nom à l'interclub.");
+    if (!date) next.date = t("Choisis la date de l'interclub.");
+    if (!edit && guests.length === 0) next.guests = t("Invite au moins un club.");
     if (maxWeightGapKg === null)
-      next.weight = "Indique un écart en kg (0 ou plus).";
+      next.weight = t("Indique un écart en kg (0 ou plus).");
     setErrors(next);
     setFailed(false);
     if (Object.keys(next).length > 0 || maxWeightGapKg === null) return;
@@ -113,8 +114,8 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
   };
 
   const submitLabel = edit
-    ? submitting ? "Enregistrement…" : "Enregistrer"
-    : submitting ? "Création…" : "Créer l’interclub";
+    ? submitting ? t("Enregistrement…") : t("Enregistrer")
+    : submitting ? t("Création…") : t("Créer l’interclub");
   const back = interclub ? `/interclubs/${interclub.id}/boxeurs` : "/interclubs";
 
   return (
@@ -131,11 +132,11 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
         </Button>
       }
     >
-      <BackLink to={back}>Retour</BackLink>
+      <BackLink to={back}>{t("Retour")}</BackLink>
       <ScreenTitle
-        title={edit ? "Modifier l’interclub" : "Nouvel interclub"}
-        subtitle={edit ? "Élargis l’écart de poids ou invite d’autres clubs." : "Prépare les sparrings avec les clubs invités."}
-        desktopSubtitle={edit ? "Élargis l’écart de poids ou invite d’autres clubs pour obtenir plus de sparrings." : "Prépare les sparrings entre ton club et les clubs invités."}
+        title={edit ? t("Modifier l’interclub") : t("Nouvel interclub")}
+        subtitle={edit ? t("Élargis l’écart de poids ou invite d’autres clubs.") : t("Prépare les sparrings avec les clubs invités.")}
+        desktopSubtitle={edit ? t("Élargis l’écart de poids ou invite d’autres clubs pour obtenir plus de sparrings.") : t("Prépare les sparrings entre ton club et les clubs invités.")}
       />
       <div className="flex flex-col gap-3.5 min-[900px]:flex-row min-[900px]:items-start min-[900px]:gap-7">
         <FormCard
@@ -145,14 +146,14 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
         >
           <div className="flex flex-col gap-3.5 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-4">
             <TextField
-              label="Nom de l'interclub"
+              label={t("Nom de l'interclub")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               error={errors.name}
               autoComplete="off"
             />
             <TextField
-              label="Date"
+              label={t("Date")}
               type="date"
               min={edit ? undefined : today()}
               value={date}
@@ -163,14 +164,14 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
 
           <div className="flex flex-col gap-2 min-[900px]:gap-2.5">
             <span className="text-[13px] font-bold">
-              Clubs invités{" "}
+              {t("Clubs invités")}{" "}
               <span className="font-medium text-ink-muted">
-                (un ou plusieurs)
+                {t("(un ou plusieurs)")}
               </span>
             </span>
             {invited.length > 0 && (
               <p className="m-0 text-[14px] leading-5">
-                Déjà invités : <strong>{joinNames(invited.map((c) => c.name))}</strong>
+                {t("Déjà invités :")} <strong>{joinNames(invited.map((c) => c.name))}</strong>
               </p>
             )}
             {guests.length > 0 && (
@@ -179,7 +180,7 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
                   <Chip
                     key={g.key}
                     active
-                    aria-label={`Retirer ${g.name}`}
+                    aria-label={t("Retirer {name}", { name: g.name })}
                     onClick={() =>
                       setGuests((all) => all.filter((x) => x.key !== g.key))
                     }
@@ -192,24 +193,24 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
             <div className="flex flex-col gap-1.5">
               <select
                 ref={picker}
-                aria-label="Rechercher un club"
+                aria-label={t("Rechercher un club")}
                 value=""
                 onChange={(e) => pick(e.target.value)}
               >
-                <option value="">Rechercher un club…</option>
+                <option value="">{t("Rechercher un club…")}</option>
                 {available.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name} · {c.city}
                   </option>
                 ))}
                 <option value={MANUAL}>
-                  Saisie manuelle (club hors FightClubs)…
+                  {t("Saisie manuelle (club hors FightClubs)…")}
                 </option>
               </select>
               {manual && (
                 <div className="flex items-end gap-2">
                   <TextField
-                    label="Nom du club"
+                    label={t("Nom du club")}
                     value={manualName}
                     onChange={(e) => setManualName(e.target.value)}
                     onKeyDown={(e) => {
@@ -228,19 +229,16 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
                     onClick={addManual}
                     className="mb-0.5 flex-none"
                   >
-                    Ajouter
+                    {t("Ajouter")}
                   </Button>
                 </div>
               )}
               <span className="text-[12px] leading-4 text-ink-muted">
                 <span className="min-[900px]:hidden">
-                  Les boxeurs des clubs FightClubs sont repris automatiquement.
-                  Club hors FightClubs : saisie manuelle.
+                  {t("Les boxeurs des clubs FightClubs sont repris automatiquement. Club hors FightClubs : saisie manuelle.")}
                 </span>
                 <span className="hidden min-[900px]:inline">
-                  Les combattants des clubs présents sur FightClubs sont repris
-                  automatiquement. Pour un club hors FightClubs, choisis «
-                  Saisie manuelle » et ajoute ses boxeurs toi-même.
+                  {t("Les combattants des clubs présents sur FightClubs sont repris automatiquement. Pour un club hors FightClubs, choisis « Saisie manuelle » et ajoute ses boxeurs toi-même.")}
                 </span>
               </span>
               {errors.guests && (
@@ -259,10 +257,10 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
               label={
                 <>
                   <span className="min-[900px]:hidden">
-                    Écart de poids max (kg)
+                    {t("Écart de poids max (kg)")}
                   </span>
                   <span className="hidden min-[900px]:inline">
-                    Écart de poids maximum (kg)
+                    {t("Écart de poids maximum (kg)")}
                   </span>
                 </>
               }
@@ -274,12 +272,12 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
           </div>
 
           <ChoiceGroup
-            label="Écart d'âge toléré"
-            hint="entre deux boxeurs d'un mariage"
+            label={t("Écart d'âge toléré")}
+            hint={t("entre deux boxeurs d'un mariage")}
             options={[
-              { value: "0", label: "Même tranche d'âge" },
-              { value: "1", label: "± 1 tranche" },
-              { value: "2", label: "± 2 tranches" },
+              { value: "0", label: t("Même tranche d'âge") },
+              { value: "1", label: t("± 1 tranche") },
+              { value: "2", label: t("± 2 tranches") },
             ]}
             value={ageGap}
             onChange={setAgeGap}
@@ -287,7 +285,7 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
 
           {failed && (
             <StateMessage alert>
-              {`${edit ? "L’enregistrement" : "La création"} a échoué. Réessaie dans un instant.`}
+              {edit ? t("L’enregistrement a échoué. Réessaie dans un instant.") : t("La création a échoué. Réessaie dans un instant.")}
             </StateMessage>
           )}
           <div className="hidden justify-end min-[900px]:flex">
@@ -304,17 +302,16 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
 
         <aside className="hidden w-75 flex-none flex-col gap-3.5 min-[900px]:flex">
           <div className="rounded-2xl border-t-4 border-corner-blue bg-blue-tint p-4.5 text-[14px] leading-5.25">
-            <strong>Comment ça marche</strong>
+            <strong>{t("Comment ça marche")}</strong>
             <br />
-            1. Réunis les boxeurs de tous les clubs.
+            {t("1. Réunis les boxeurs de tous les clubs.")}
             <br />
-            2. Reçois des propositions de sparrings.
+            {t("2. Reçois des propositions de sparrings.")}
             <br />
-            3. Valide, puis partage le programme.
+            {t("3. Valide, puis partage le programme.")}
           </div>
           <div className="text-[13px] leading-4.75 text-ink-muted">
-            L'écart de poids maximum sert à repérer les appariements trop
-            éloignés : c'est toujours l'entraîneur qui décide.
+            {t("L'écart de poids maximum sert à repérer les appariements trop éloignés : c'est toujours l'entraîneur qui décide.")}
           </div>
         </aside>
       </div>

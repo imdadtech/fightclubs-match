@@ -4,6 +4,8 @@ import { useSeenOnce } from "../../hooks/useSeenOnce";
 import { getInstallState, isIos, isStandalone, promptInstall, subscribeInstall } from "../../lib/install";
 import Button from "../atoms/Buttons";
 import Modal from "./Modal";
+import { t } from "../../i18n";
+import { tx } from "../../i18n/rich";
 
 const STORAGE_KEY = "fightclubs:install-prompt-seen";
 
@@ -59,52 +61,49 @@ function InstallPrompt() {
         className="flex h-11 items-center justify-center border-b border-line bg-surface-raised px-4"
       >
         <Button variant="subtle" onClick={() => setRequested(true)}>
-          Installer l'application
+          {t("Installer l'application")}
         </Button>
       </div>
       <Modal
         open={open}
         onClose={close}
-        title="Installer FightClubs"
+        title={t("Installer FightClubs")}
         footer={
           state !== "ready" ? (
             <Button variant="secondary" onClick={close}>
-              J'ai compris
+              {t("J'ai compris")}
             </Button>
           ) : (
             <>
               <Button variant="subtle" onClick={close}>
-                Plus tard
+                {t("Plus tard")}
               </Button>
-              <Button onClick={install}>Installer l'application</Button>
+              <Button onClick={install}>{t("Installer l'application")}</Button>
             </>
           )
         }
       >
-        <p className="m-0 text-body">Ajoute FightClubs à ton appareil pour l'ouvrir d'un geste, comme une application.</p>
+        <p className="m-0 text-body">{t("Ajoute FightClubs à ton appareil pour l'ouvrir d'un geste, comme une application.")}</p>
         {!ios && state === "used" && (
           <p className="mt-4 mb-0 text-body">
-            Ouvre le menu de ton navigateur et choisis <strong>« Installer l'application »</strong> ou{" "}
-            <strong>« Ajouter à l'écran d'accueil »</strong>.
+            {tx("Ouvre le menu de ton navigateur et choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.", { b: (c) => <strong>{c}</strong> })}
           </p>
         )}
         {ios && (
           <>
             <ol className="mt-4 mb-0 flex list-decimal flex-col gap-3 pl-5 text-body">
               <li>
-                Touche le bouton <strong>Partager</strong> <ShareIcon /> de ton navigateur. S'il n'est pas visible, touche
-                d'abord <strong>•••</strong>.
+                {tx("Touche le bouton <b>Partager</b> {icon} de ton navigateur. S'il n'est pas visible, touche d'abord <b>•••</b>.", { b: (c) => <strong>{c}</strong>, icon: <ShareIcon /> })}
               </li>
               <li>
-                Fais défiler la liste et choisis <strong>« Sur l'écran d'accueil »</strong>.
+                {tx("Fais défiler la liste et choisis <b>« Sur l'écran d'accueil »</b>.", { b: (c) => <strong>{c}</strong> })}
               </li>
               <li>
-                Touche <strong>« Ajouter »</strong>, puis ouvre FightClubs depuis son icône.
+                {tx("Touche <b>« Ajouter »</b>, puis ouvre FightClubs depuis son icône.", { b: (c) => <strong>{c}</strong> })}
               </li>
             </ol>
             <p className="mt-4 mb-0 text-[13px] leading-5 text-ink-muted">
-              Tu ne trouves pas « Sur l'écran d'accueil » ? Ouvre cette page dans Safari. L'installation permet aussi de
-              recevoir les notifications.
+              {t("Tu ne trouves pas « Sur l'écran d'accueil » ? Ouvre cette page dans Safari. L'installation permet aussi de recevoir les notifications.")}
             </p>
           </>
         )}

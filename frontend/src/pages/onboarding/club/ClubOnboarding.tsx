@@ -17,24 +17,25 @@ import type { ClubForm } from "./clubForm";
 import { STEP_FIELDS, STEP_SCHEMAS } from "./clubSchemas";
 import { signupClub } from "./signupClub";
 import { useKeyboardInset } from "../../../hooks/useKeyboardInset";
+import { t } from "../../../i18n";
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
 const STEPS = [
   {
-    title: "Ton club",
+    title: t("Ton club"),
     subtitle:
-      "Crée la page de ton club pour recevoir les annonces des autres clubs.",
+      t("Crée la page de ton club pour recevoir les annonces des autres clubs."),
     Component: ClubStepClub,
   },
   {
-    title: "Responsable du compte",
-    subtitle: "La personne qui gère le compte du club.",
+    title: t("Responsable du compte"),
+    subtitle: t("La personne qui gère le compte du club."),
     Component: ClubStepManager,
   },
   {
-    title: "Contact pour organiser le combat",
-    subtitle: "Choisis comment l'autre club te joint.",
+    title: t("Contact pour organiser le combat"),
+    subtitle: t("Choisis comment l'autre club te joint."),
     Component: ClubStepContact,
   },
 ];
@@ -93,10 +94,10 @@ function ClubOnboarding() {
           goToStep(2);
         } else if (error instanceof ApiError && error.status === 400) {
           setSubmitError(
-            "Certaines informations ne sont pas valides. Reviens sur les étapes précédentes pour les vérifier.",
+            t("Certaines informations ne sont pas valides. Reviens sur les étapes précédentes pour les vérifier."),
           );
         } else {
-          setToast("Une erreur s'est produite. Réessaie dans un instant.");
+          setToast(t("Une erreur s'est produite. Réessaie dans un instant."));
         }
       }
     },
@@ -127,7 +128,7 @@ function ClubOnboarding() {
     takenEmail !== null &&
     normalizeEmail(form.email) === takenEmail
   ) {
-    visibleErrors.email = "Un compte existe déjà avec cette adresse e-mail.";
+    visibleErrors.email = t("Un compte existe déjà avec cette adresse e-mail.");
   }
 
   const { title, subtitle, Component } = STEPS[step - 1];
@@ -169,7 +170,7 @@ function ClubOnboarding() {
           {isFirst ? (
             <Link to="/onboarding" className={backClasses}>
               <BackIcon />
-              Retour
+              {t("Retour")}
             </Link>
           ) : (
             <button
@@ -178,7 +179,7 @@ function ClubOnboarding() {
               onClick={() => goToStep(step - 1)}
             >
               <BackIcon />
-              Retour
+              {t("Retour")}
             </button>
           )}
         </div>
@@ -230,7 +231,7 @@ function ClubOnboarding() {
                   className="flex-none px-[22px] min-[900px]:px-7"
                   onClick={() => goToStep(step - 1)}
                 >
-                  Précédent
+                  {t("Précédent")}
                 </Button>
               )}
               <Button
@@ -240,20 +241,20 @@ function ClubOnboarding() {
                 onClick={handleNext}
               >
                 {formik.isSubmitting
-                  ? "Création du compte…"
+                  ? t("Création du compte…")
                   : isLast
-                    ? "Créer le compte du club"
-                    : "Suivant"}
+                    ? t("Créer le compte du club")
+                    : t("Suivant")}
               </Button>
             </div>
             {isFirst && (
               <span className="text-center text-[14px] text-ink-muted min-[900px]:hidden">
-                Tu as déjà un compte ?{" "}
+                {t("Tu as déjà un compte ?")}{" "}
                 <Link
                   to="/login"
                   className="font-bold text-red-deep underline hover:text-ink"
                 >
-                  Se connecter
+                  {t("Se connecter")}
                 </Link>
               </span>
             )}

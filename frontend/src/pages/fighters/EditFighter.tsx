@@ -8,6 +8,7 @@ import ClubShell from "../search/ClubShell";
 import { useSearch } from "../search/useSearch";
 import FighterFormFlow from "./FighterFormFlow";
 import { formFromFighter } from "./fighterForm";
+import { t } from "../../i18n";
 
 /** Le club modifie la fiche d'un de ses combattants, puis revient à la liste. */
 function EditFighter() {
@@ -19,14 +20,14 @@ function EditFighter() {
   if (fighter.status !== "done") {
     return (
       <ClubShell compactTop>
-        <BackLink to="/profil">Mes combattants</BackLink>
+        <BackLink to="/profil">{t("Mes combattants")}</BackLink>
         {fighter.status === "loading" ? (
-          <StateMessage>Chargement de la fiche…</StateMessage>
+          <StateMessage>{t("Chargement de la fiche…")}</StateMessage>
         ) : (
           <StateMessage alert>
             {fighter.error instanceof ApiError && fighter.error.status === 404
-              ? "Ce combattant n'existe pas."
-              : "Impossible de charger la fiche. Réessaie dans un instant."}
+              ? t("Ce combattant n'existe pas.")
+              : t("Impossible de charger la fiche. Réessaie dans un instant.")}
           </StateMessage>
         )}
       </ClubShell>

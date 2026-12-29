@@ -1,8 +1,10 @@
+import LanguageSelect from "./LanguageSelect";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import AppLogo from "../atoms/AppLogo";
 import Button, { ButtonLink } from "../atoms/Buttons";
 import { CloseIcon, MenuIcon } from "../atoms/NavIcons";
+import { t } from "../../i18n";
 
 export interface MenuItem {
   to: string;
@@ -70,7 +72,7 @@ function HamburgerMenu({
         variant="secondary"
         size="sm"
         flat
-        aria-label="Ouvrir le menu"
+        aria-label={t("Ouvrir le menu")}
         aria-haspopup="dialog"
         aria-expanded={open}
         className="px-3"
@@ -92,7 +94,7 @@ function HamburgerMenu({
               variant="secondary"
               size="sm"
               flat
-              aria-label="Fermer le menu"
+              aria-label={t("Fermer le menu")}
               className="px-3"
               onClick={close}
             >
@@ -104,7 +106,7 @@ function HamburgerMenu({
             className="flex flex-1 flex-col items-center justify-center gap-4 px-8 pb-16"
           >
             <h2 id={titleId} className="sr-only">
-              Menu
+              {t("Menu")}
             </h2>
             {items.map((item) =>
               item.primary ? (
@@ -128,6 +130,7 @@ function HamburgerMenu({
                 </Link>
               ),
             )}
+            <LanguageSelect className="mt-4" />
           </nav>
         </div>
       )}

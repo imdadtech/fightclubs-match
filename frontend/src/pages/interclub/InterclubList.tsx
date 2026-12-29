@@ -6,6 +6,7 @@ import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
 import { formatDate, listInterclubs } from "../../lib/interclub";
 import InterclubScreen from "./InterclubScreen";
+import { plural, t } from "../../i18n";
 
 /** Les interclubs organisés par le club : point d'entrée de la barre latérale. */
 function InterclubList() {
@@ -15,23 +16,23 @@ function InterclubList() {
     <InterclubScreen
       mobileActions={
         <ButtonLink to="/interclubs/nouveau" size="lg" className="w-full px-8">
-          Nouvel interclub
+          {t("Nouvel interclub")}
         </ButtonLink>
       }
     >
       <div className="min-[900px]:flex min-[900px]:items-end min-[900px]:justify-between min-[900px]:gap-6">
-        <ScreenTitle title="Interclubs" subtitle="Réunis les boxeurs de plusieurs clubs et valide des sparrings équilibrés." />
+        <ScreenTitle title={t("Interclubs")} subtitle={t("Réunis les boxeurs de plusieurs clubs et valide des sparrings équilibrés.")} />
         <div className="hidden flex-none min-[900px]:block">
           <ButtonLink to="/interclubs/nouveau" size="lg" className="px-8 whitespace-nowrap">
-            Nouvel interclub
+            {t("Nouvel interclub")}
           </ButtonLink>
         </div>
       </div>
 
-      {list.status === "loading" && <StateMessage>Chargement de tes interclubs…</StateMessage>}
-      {list.status === "error" && <StateMessage alert>Impossible de charger tes interclubs. Recharge la page.</StateMessage>}
+      {list.status === "loading" && <StateMessage>{t("Chargement de tes interclubs…")}</StateMessage>}
+      {list.status === "error" && <StateMessage alert>{t("Impossible de charger tes interclubs. Recharge la page.")}</StateMessage>}
       {list.status === "done" && list.data.length === 0 && (
-        <EmptyState title="Aucun interclub">Crée ton premier interclub pour préparer des sparrings avec d'autres clubs.</EmptyState>
+        <EmptyState title={t("Aucun interclub")}>{t("Crée ton premier interclub pour préparer des sparrings avec d'autres clubs.")}</EmptyState>
       )}
       {list.status === "done" && list.data.length > 0 && (
         <ul className="m-0 flex list-none flex-col gap-3.5 p-0 min-[900px]:max-w-190 min-[900px]:gap-3">
@@ -44,10 +45,10 @@ function InterclubList() {
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-[17px] leading-5.5 font-extrabold min-[900px]:text-[19px]">{i.name}</span>
                   <span className="block text-[13px] text-ink-muted">
-                    {formatDate(i.date)} · {i.clubs.length} clubs · {i.clubs.reduce((n, c) => n + c.boxerCount, 0)} boxeurs
+                    {formatDate(i.date)} · {plural(i.clubs.length, "{n} club", "{n} clubs")} · {plural(i.clubs.reduce((n, c) => n + c.boxerCount, 0), "{n} boxeur", "{n} boxeurs")}
                   </span>
                 </span>
-                <span className="flex-none text-[13px] font-bold text-red-deep">Ouvrir</span>
+                <span className="flex-none text-[13px] font-bold text-red-deep">{t("Ouvrir")}</span>
               </Link>
             </li>
           ))}

@@ -13,19 +13,20 @@ import { criteriaForFighter, disciplineLabel, fighterName, formatWeight } from "
 import { useSearch } from "../search/useSearch";
 import AnnouncementScreen from "./AnnouncementScreen";
 import { useAnnouncement } from "./useAnnouncement";
+import { plural, t } from "../../i18n";
 
 const eyebrow = "text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase";
 
 /** Récapitulatif : lignes libellé / valeur sur mobile, grille de 4 colonnes sur desktop. */
 function Summary({ a }: { a: Detail }) {
   const items: [string, string][] = [
-    ...(a.kind === "SEEK" && a.fighter ? [["Combattant", `${fighterName(a.fighter)} · ${a.fighter.fights} combat${a.fighter.fights > 1 ? "s" : ""}`] as [string, string]] : []),
-    ["Discipline", disciplineLabel(a.discipline)],
-    ["Catégorie", formatWeight(a.weightClassKg)],
-    ["Date", formatDay(a.fightDate, true)],
-    ["Lieu", a.place],
-    [a.kind === "SEEK" ? "Adversaire recherché" : "Combattant recherché", criteriaLabel(a)],
-    ...(a.purse ? [["Bourse", a.purse] as [string, string]] : []),
+    ...(a.kind === "SEEK" && a.fighter ? [[t("Combattant"), `${fighterName(a.fighter)} · ${plural(a.fighter.fights, "{n} combat", "{n} combats")}`] as [string, string]] : []),
+    [t("Discipline"), disciplineLabel(a.discipline)],
+    [t("Catégorie"), formatWeight(a.weightClassKg)],
+    [t("Date"), formatDay(a.fightDate, true)],
+    [t("Lieu"), a.place],
+    [a.kind === "SEEK" ? t("Adversaire recherché") : t("Combattant recherché"), criteriaLabel(a)],
+    ...(a.purse ? [[t("Bourse"), a.purse] as [string, string]] : []),
   ];
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-surface-raised p-3.5 shadow-soft min-[900px]:box-border min-[900px]:grid min-[900px]:grid-cols-4 min-[900px]:gap-x-6 min-[900px]:gap-y-4 min-[900px]:px-6 min-[900px]:py-5">
@@ -37,7 +38,7 @@ function Summary({ a }: { a: Detail }) {
       ))}
       {a.message && (
         <div className="flex flex-col gap-0.5 border-t border-line pt-2 text-[13px] leading-4.5 min-[900px]:col-span-4 min-[900px]:pt-4 min-[900px]:leading-normal">
-          <span className="text-ink-muted min-[900px]:text-[12px]">Message aux clubs</span>
+          <span className="text-ink-muted min-[900px]:text-[12px]">{t("Message aux clubs")}</span>
           <span className="whitespace-pre-line min-[900px]:text-[15px]">{a.message}</span>
         </div>
       )}
@@ -50,7 +51,7 @@ function AnnouncementDetail() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const { fighters, setCriteria } = useSearch();
-  const { announcement: a, fallback, reload } = useAnnouncement(id, { to: "/annonces", label: "Mes annonces" });
+  const { announcement: a, fallback, reload } = useAnnouncement(id, { to: "/annonces", label: t("Mes annonces") });
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string>();
   const [unlockingId, setUnlockingId] = useState<string | null>(null);
@@ -78,7 +79,7 @@ function AnnouncementDetail() {
         navigate("/annonces");
       }
     } catch {
-      setError("Ta réponse n'a pas pu être enregistrée. Recharge la page et réessaie.");
+      setError(t("Ta réponse n'a pas pu être enregistrée. Recharge la page et réessaie."));
       setBusyId(null);
     }
   };
@@ -93,7 +94,7 @@ function AnnouncementDetail() {
     } catch (err) {
       const short = err instanceof ApiError && err.code === "insufficient_credits";
       setNeedCredits(short);
-      setError(short ? "Tu n'as pas assez de crédits pour débloquer ce club." : "Le déblocage a échoué. Réessaie dans un instant.");
+      setError(short ? t("Tu n'as pas assez de crédits pour débloquer ce club.") : t("Le déblocage a échoué. Réessaie dans un instant."));
     }
     setUnlockingId(null);
   };
@@ -101,12 +102,12 @@ function AnnouncementDetail() {
   const viewProfile = own
     ? (r: AnnouncementResponse) => {
         setCriteria({ ...criteriaForFighter(own), disciplines: [a.discipline], weights: [a.weightClassKg] });
-        navigate(`/adversaires/${r.fighter.id}`, { state: { back: { to: `/annonces/${a.id}`, label: "Mon annonce" } } });
+        navigate(`/adversaires/${r.fighter.id}`, { state: { back: { to: `/annonces/${a.id}`, label: t("Mon annonce") } } });
       }
     : undefined;
 
-  const published = `Publiée le ${formatDay(a.createdAt)} · envoyée à ${a.sentTo} club${a.sentTo > 1 ? "s" : ""}`;
-  const closed = a.closedAt ? ` · clôturée le ${formatDay(a.closedAt)}` : "";
+  const published = `${t("Publiée le {date}", { date: formatDay(a.createdAt) })} · ${plural(a.sentTo, "envoyée à {n} club", "envoyée à {n} clubs")}`;
+  const closed = a.closedAt ? t(" · clôturée le {v}", { v: formatDay(a.closedAt) }) : "";
 
   return (
     <AnnouncementScreen
@@ -114,18 +115,18 @@ function AnnouncementDetail() {
         active ? (
           <div className="flex gap-2.5">
             <ButtonLink to={`/annonces/${a.id}/cloturer`} size="lg" className="flex-1 px-8">
-              Clôturer
+              {t("Clôturer")}
             </ButtonLink>
           </div>
         ) : undefined
       }
     >
-      <BackLink to="/annonces">Mes annonces</BackLink>
+      <BackLink to="/annonces">{t("Mes annonces")}</BackLink>
       {active && (
         <p className="m-0 rounded-md bg-red-tint px-4 py-3 text-[14px] leading-5 min-[900px]:text-[15px]">
-          Une annonce publiée ne se modifie pas. Pour changer la date, le lieu ou les critères, clôture-la puis publie-en une nouvelle.{" "}
+          {t("Une annonce publiée ne se modifie pas. Pour changer la date, le lieu ou les critères, clôture-la puis publie-en une nouvelle.")}{" "}
           <Link to="/guide#annonces" className="font-bold text-red-deep underline">
-            Voir le guide
+            {t("Voir le guide")}
           </Link>
         </p>
       )}
@@ -143,7 +144,7 @@ function AnnouncementDetail() {
         {active && (
           <div className="hidden flex-none gap-3 min-[900px]:flex">
             <ButtonLink to={`/annonces/${a.id}/cloturer`} size="lg" className="px-6 whitespace-nowrap">
-              Clôturer l’annonce
+              {t("Clôturer l’annonce")}
             </ButtonLink>
           </div>
         )}
@@ -152,16 +153,16 @@ function AnnouncementDetail() {
       <Summary a={a} />
 
       <div className="flex flex-col gap-3.5 min-[900px]:gap-3">
-        <span className={eyebrow}>Réponses reçues · {a.responses.length}</span>
+        <span className={eyebrow}>{t("Réponses reçues")} · {a.responses.length}</span>
         {error && <StateMessage alert>{error}</StateMessage>}
         {needCredits && (
           <ButtonLink to="/credits/tarifs" size="sm" variant="secondary" flat className="self-start">
-            Acheter des crédits
+            {t("Acheter des crédits")}
           </ButtonLink>
         )}
         {a.responses.length === 0 ? (
           <StateMessage>
-            {active ? "Aucune réponse pour l'instant. Tu es notifié dès qu'un club propose un combattant." : "Aucun club n'a répondu à cette annonce."}
+            {active ? t("Aucune réponse pour l'instant. Tu es notifié dès qu'un club propose un combattant.") : t("Aucun club n'a répondu à cette annonce.")}
           </StateMessage>
         ) : (
           <ResponseList

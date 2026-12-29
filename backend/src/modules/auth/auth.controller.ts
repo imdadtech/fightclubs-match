@@ -4,6 +4,7 @@ import { z } from "zod";
 import { clubSignupSchema, loginSchema } from "./auth.schemas.js";
 import { endSession, startSession } from "./session.js";
 import { prisma } from "../../db/prisma.js";
+import { toLocale } from "../../lib/i18n.js";
 import { logger } from "../../lib/logger.js";
 import { Prisma } from "../../generated/prisma/client.js";
 
@@ -37,6 +38,7 @@ export async function signupClub(req: Request, res: Response) {
             email: manager.email,
             passwordHash: await bcrypt.hash(manager.password, BCRYPT_ROUNDS),
             termsAcceptedAt: now,
+            locale: toLocale(req.get("X-Locale")),
           },
         },
       },

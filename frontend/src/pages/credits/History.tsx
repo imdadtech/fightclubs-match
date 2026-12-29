@@ -4,17 +4,18 @@ import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
 import { formatPrice, getHistory, REASON_LABEL } from "../../lib/credits";
 import ClubShell from "../search/ClubShell";
+import { intlLocale, t } from "../../i18n";
 
 function History() {
   const history = useAsync(getHistory, "history");
 
   return (
     <ClubShell compactTop>
-      <BackLink to="/credits">Crédits</BackLink>
-      <PageHeader title="Historique" subtitle="Tes achats et tes dépenses de crédits (100 derniers mouvements)." />
-      {history.status === "loading" && <StateMessage>Chargement…</StateMessage>}
-      {history.status === "error" && <StateMessage alert>Impossible de charger l'historique. Recharge la page.</StateMessage>}
-      {history.status === "done" && history.data.length === 0 && <StateMessage>Aucun mouvement pour le moment.</StateMessage>}
+      <BackLink to="/credits">{t("Crédits")}</BackLink>
+      <PageHeader title={t("Historique")} subtitle={t("Tes achats et tes dépenses de crédits (100 derniers mouvements).")} />
+      {history.status === "loading" && <StateMessage>{t("Chargement…")}</StateMessage>}
+      {history.status === "error" && <StateMessage alert>{t("Impossible de charger l'historique. Recharge la page.")}</StateMessage>}
+      {history.status === "done" && history.data.length === 0 && <StateMessage>{t("Aucun mouvement pour le moment.")}</StateMessage>}
       {history.status === "done" && history.data.length > 0 && (
         <ul className="m-0 flex list-none flex-col overflow-hidden rounded-lg border border-line bg-surface-raised p-0">
           {history.data.map((t, i) => (
@@ -22,7 +23,7 @@ function History() {
               <div className="min-w-0">
                 <div className="text-[15px] font-bold">{REASON_LABEL[t.reason]}</div>
                 <div className="text-[13px] text-ink-muted">
-                  {new Date(t.createdAt).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}
+                  {new Date(t.createdAt).toLocaleString(intlLocale, { dateStyle: "medium", timeStyle: "short" })}
                   {t.paidCents !== null && ` · ${formatPrice(t.paidCents)}`}
                 </div>
               </div>

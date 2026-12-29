@@ -1,4 +1,5 @@
 import { api } from "./api";
+import { intlLocale, plural, t } from "../i18n";
 
 export interface CreditPack {
   id: string;
@@ -23,8 +24,8 @@ export interface CreditTransaction {
 }
 
 export const REASON_LABEL: Record<CreditTransaction["reason"], string> = {
-  PURCHASE: "Achat de crédits",
-  OPPONENT_DETAIL: "Fiche adversaire débloquée",
+  PURCHASE: t("Achat de crédits"),
+  OPPONENT_DETAIL: t("Fiche adversaire débloquée"),
 };
 
 export const getHistory = () => api<CreditTransaction[]>("/credits/history");
@@ -37,5 +38,5 @@ export const confirmCheckout = (sessionId: string) =>
 /** Débloque la fiche d'un adversaire (1 crédit, une seule fois). */
 export const unlockOpponent = (id: string) => api<{ charged: boolean; balance: number }>(`/opponents/${id}/unlock`, { method: "POST" });
 
-export const formatPrice = (cents: number) => `${(cents / 100).toFixed(2).replace(".", ",").replace(",00", "")} €`;
-export const formatCredits = (n: number) => `${n} crédit${n > 1 ? "s" : ""}`;
+export const formatPrice = (cents: number) => new Intl.NumberFormat(intlLocale, { style: "currency", currency: "EUR", minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
+export const formatCredits = (n: number) => plural(n, "{n} crédit", "{n} crédits");

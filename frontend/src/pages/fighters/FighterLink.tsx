@@ -5,6 +5,7 @@ import { ApiError } from "../../lib/api";
 import { getInvite, submitInvite } from "../../lib/fighters";
 import FighterFormFlow from "./FighterFormFlow";
 import PublicMessage from "./PublicMessage";
+import { t } from "../../i18n";
 
 /** Page publique (sans compte) : le combattant remplit sa fiche via le lien envoyé par son club. */
 function FighterLink() {
@@ -14,15 +15,15 @@ function FighterLink() {
 
   if (sent) {
     return (
-      <PublicMessage tone="success" title={`Merci ${sent.firstName}, ta fiche est envoyée`}>
-        {sent.clubName} la reçoit et pourra te proposer des combats. Tu peux fermer cette page.
+      <PublicMessage tone="success" title={t("Merci {name}, ta fiche est envoyée", { name: sent.firstName })}>
+        {t("{club} la reçoit et pourra te proposer des combats. Tu peux fermer cette page.", { club: sent.clubName })}
       </PublicMessage>
     );
   }
   if (invite.status === "loading") {
     return (
-      <PublicMessage tone="neutral" title="Un instant…">
-        Chargement de ta fiche.
+      <PublicMessage tone="neutral" title={t("Un instant…")}>
+        {t("Chargement de ta fiche.")}
       </PublicMessage>
     );
   }
@@ -30,21 +31,21 @@ function FighterLink() {
     const status = invite.error instanceof ApiError ? invite.error.status : 0;
     if (status === 404) {
       return (
-        <PublicMessage tone="neutral" title="Ce lien n'existe pas">
-          Vérifie l'adresse, ou demande un nouveau lien à ton club.
+        <PublicMessage tone="neutral" title={t("Ce lien n'existe pas")}>
+          {t("Vérifie l'adresse, ou demande un nouveau lien à ton club.")}
         </PublicMessage>
       );
     }
     if (status === 410) {
       return (
-        <PublicMessage tone="neutral" title="Ce lien n'est plus valable">
-          Il a déjà été utilisé ou il a expiré. Demande un nouveau lien à ton club.
+        <PublicMessage tone="neutral" title={t("Ce lien n'est plus valable")}>
+          {t("Il a déjà été utilisé ou il a expiré. Demande un nouveau lien à ton club.")}
         </PublicMessage>
       );
     }
     return (
-      <PublicMessage tone="neutral" title="Impossible de charger la page">
-        Réessaie dans un instant.
+      <PublicMessage tone="neutral" title={t("Impossible de charger la page")}>
+        {t("Réessaie dans un instant.")}
       </PublicMessage>
     );
   }

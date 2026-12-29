@@ -9,6 +9,7 @@ import { useAsync } from "../../hooks/useAsync";
 import { HIGHLIGHT_DAYS, NO_EVENT_FILTER, deleteEvent, filterEvents, listMyEvents } from "../../lib/events";
 import type { ClubEvent, EventFilter } from "../../lib/events";
 import EventScreen from "./EventScreen";
+import { t } from "../../i18n";
 
 /** Mes événements : programmés, mis en avant, puis terminés. Le club publie, modifie ou supprime les siens. */
 function EventList() {
@@ -38,7 +39,7 @@ function EventList() {
       size="lg"
       className="w-full px-8 whitespace-nowrap min-[900px]:w-auto"
     >
-      Publier un événement
+      {t("Publier un événement")}
     </ButtonLink>
   );
 
@@ -47,35 +48,32 @@ function EventList() {
       <div className="flex items-end justify-between gap-6">
         <div>
           <h1 className="m-0 font-display text-[28px] leading-7.5 font-black min-[900px]:text-[44px] min-[900px]:leading-11 min-[900px]:tracking-[-0.02em]">
-            Événements
+            {t("Événements")}
           </h1>
           <p className="mt-2 mb-0 text-[15px] leading-5.5 text-ink-muted min-[900px]:text-[17px] min-[900px]:leading-normal">
-            Les événements de ton club. Un gala ou un tournoi est mis en avant
-            sur la page d'accueil du site {HIGHLIGHT_DAYS} jours avant sa date,
-            un stage dès sa publication.
+            {t("Les événements de ton club. Un gala ou un tournoi est mis en avant sur la page d'accueil du site {days} jours avant sa date, un stage dès sa publication.", { days: HIGHLIGHT_DAYS })}
           </p>
         </div>
         <div className="hidden flex-none min-[900px]:block">{publish}</div>
       </div>
 
       {list.status === "loading" && (
-        <StateMessage>Chargement de tes événements…</StateMessage>
+        <StateMessage>{t("Chargement de tes événements…")}</StateMessage>
       )}
       {list.status === "error" && (
         <StateMessage alert>
-          Impossible de charger tes événements. Recharge la page.
+          {t("Impossible de charger tes événements. Recharge la page.")}
         </StateMessage>
       )}
       {list.status === "done" && list.data.length > 0 && <EventFilters value={filter} onChange={setFilter} />}
       {list.status === "done" &&
         (list.data.length === 0 ? (
-          <EmptyState title="Aucun événement publié" illustration="calendar">
-            Publie un gala, un tournoi ou un stage pour le faire connaître sur
-            la page d'accueil.
+          <EmptyState title={t("Aucun événement publié")} illustration="calendar">
+            {t("Publie un gala, un tournoi ou un stage pour le faire connaître sur la page d'accueil.")}
           </EmptyState>
         ) : filterEvents(list.data, filter).length === 0 ? (
-          <EmptyState title="Aucun événement ne correspond" illustration="calendar">
-            Change ou réinitialise les filtres pour revoir tous tes événements.
+          <EmptyState title={t("Aucun événement ne correspond")} illustration="calendar">
+            {t("Change ou réinitialise les filtres pour revoir tous tes événements.")}
           </EmptyState>
         ) : (
           <div className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[900px]:gap-6 min-[1200px]:grid-cols-3">
@@ -91,7 +89,7 @@ function EventList() {
                       size="sm"
                       onClick={() => setRemoving(e)}
                     >
-                      Supprimer
+                      {t("Supprimer")}
                     </Button>
                   ) : (
                     <>
@@ -101,14 +99,14 @@ function EventList() {
                         size="sm"
                         flat
                       >
-                        Modifier
+                        {t("Modifier")}
                       </ButtonLink>
                       <Button
                         variant="subtle"
                         size="sm"
                         onClick={() => setRemoving(e)}
                       >
-                        Supprimer
+                        {t("Supprimer")}
                       </Button>
                     </>
                   )
@@ -121,7 +119,7 @@ function EventList() {
       <Modal
         open={removing !== null}
         onClose={() => (busy ? undefined : setRemoving(null))}
-        title="Supprimer cet événement ?"
+        title={t("Supprimer cet événement ?")}
         footer={
           <>
             <Button
@@ -129,26 +127,25 @@ function EventList() {
               disabled={busy}
               onClick={() => setRemoving(null)}
             >
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button
               variant="secondary"
               disabled={busy}
               onClick={() => void remove()}
             >
-              {busy ? "Suppression…" : "Supprimer"}
+              {busy ? t("Suppression…") : t("Supprimer")}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-3">
           <p className="m-0 text-[15px] leading-5.5">
-            <strong>{removing?.title}</strong> ne sera plus affiché nulle part.
-            Cette opération est irréversible.
+            <strong>{removing?.title}</strong> {t("ne sera plus affiché nulle part. Cette opération est irréversible.")}
           </p>
           {failed && (
             <StateMessage alert>
-              La suppression a échoué. Réessaie dans un instant.
+              {t("La suppression a échoué. Réessaie dans un instant.")}
             </StateMessage>
           )}
         </div>

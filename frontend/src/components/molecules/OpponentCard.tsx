@@ -2,6 +2,7 @@ import { ButtonLink } from "../atoms/Buttons";
 import { compatibilityLabel, fighterInitials, fighterName, formatWeight } from "../../lib/fighters";
 import type { OpponentResult } from "../../lib/fighters";
 import { regionOf } from "../../lib/regions";
+import { plural, t } from "../../i18n";
 
 /** Carte d'un combattant dans les résultats. `featured` : bouton rouge (meilleur résultat). */
 function OpponentCard({ result, featured }: { result: OpponentResult; featured: boolean }) {
@@ -17,7 +18,7 @@ function OpponentCard({ result, featured }: { result: OpponentResult; featured: 
     </>
   );
   const region = regionOf(fighter.club.postalCode);
-  const age = `${fighter.age} ans · ${fighter.fights} combat${fighter.fights > 1 ? "s" : ""}`;
+  const age = `${plural(fighter.age, "{n} an", "{n} ans")} · ${plural(fighter.fights, "{n} combat", "{n} combats")}`;
   const button = (
     <ButtonLink
       to={`/adversaires/${fighter.id}`}
@@ -25,7 +26,7 @@ function OpponentCard({ result, featured }: { result: OpponentResult; featured: 
       variant={featured ? "primary" : "secondary"}
       className="flex-none min-[900px]:min-h-12 min-[900px]:px-5.5 min-[900px]:text-[15px]"
     >
-      Voir la fiche
+      {t("Voir la fiche")}
     </ButtonLink>
   );
 

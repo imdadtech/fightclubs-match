@@ -1,9 +1,11 @@
+import LanguageSelect from "../../components/molecules/LanguageSelect";
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import AppLogo from "../../components/atoms/AppLogo";
 import { ButtonLink } from "../../components/atoms/Buttons";
 import { useAuth } from "../auth/useAuth";
 import { GUIDE_SECTIONS } from "./guideContent";
+import { t } from "../../i18n";
 
 /** Guide utilisateur, public : pas besoin de compte pour le lire. Les sections ont une ancre (`/guide#annonces`). */
 function Guide() {
@@ -25,30 +27,32 @@ function Guide() {
         <Link to="/" className="text-ink no-underline hover:text-ink">
           <AppLogo className="text-[22px] sm:text-[26px]" />
         </Link>
+        <div className="flex items-center gap-3">
+          <LanguageSelect />
         {auth.status !== "loading" && (
           <ButtonLink
             to={signedIn ? "/profil" : "/onboarding"}
             size="sm"
             className="px-3.5 whitespace-nowrap"
           >
-            {signedIn ? "Mon espace" : "S'inscrire"}
+            {signedIn ? t("Mon espace") : t("S'inscrire")}
           </ButtonLink>
         )}
+        </div>
       </header>
 
       <main className="mx-auto flex max-w-4xl flex-col gap-6 px-4 pt-3 pb-16 sm:px-8 min-[900px]:gap-8 min-[900px]:pt-8">
         <div>
           <h1 className="m-0 font-display text-[clamp(32px,8vw,52px)] leading-[1.05] font-black tracking-[-0.02em] text-balance">
-            Guide d'utilisation
+            {t("Guide d'utilisation")}
           </h1>
           <p className="mt-2 mb-0 max-w-150 text-[16px] leading-6 text-ink-muted min-[900px]:text-[18px] min-[900px]:leading-7">
-            Tout ce qu'il faut savoir pour trouver des adversaires, publier une
-            annonce et organiser tes combats.
+            {t("Tout ce qu'il faut savoir pour trouver des adversaires, publier une annonce et organiser tes combats.")}
           </p>
         </div>
 
         <nav
-          aria-label="Sommaire"
+          aria-label={t("Sommaire")}
           className="rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:p-5"
         >
           <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
@@ -111,7 +115,7 @@ function Guide() {
             </ol>
             {s.tips && (
               <div className="flex flex-col gap-1.5 rounded-md bg-red-tint px-4 py-3 text-[15px] leading-5.5">
-                <strong>À retenir</strong>
+                <strong>{t("À retenir")}</strong>
                 <ul className="m-0 flex flex-col gap-1.5 pl-5">
                   {s.tips.map((tip) => (
                     <li key={tip}>{tip}</li>

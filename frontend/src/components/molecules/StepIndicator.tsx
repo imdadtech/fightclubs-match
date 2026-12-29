@@ -1,10 +1,12 @@
+import { t } from "../../i18n";
+
 interface StepIndicatorProps {
   step: number;
   total?: number;
 }
 
 function StepIndicator({ step, total = 3 }: StepIndicatorProps) {
-  const label = `Étape ${step} sur ${total}`;
+  const label = t("Étape {step} sur {total}", { step, total });
   return (
     <div className="flex w-full flex-col gap-2 min-[900px]:w-70">
       <div className="text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase">

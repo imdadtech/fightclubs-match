@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { CookieOptions, NextFunction, Request, Response } from "express";
 import { prisma } from "../../db/prisma.js";
+import { isLocale } from "../../lib/i18n.js";
 
 // `__session` : seul cookie que Firebase Hosting transmet à Cloud Run.
 export const SESSION_COOKIE = "__session";
@@ -52,6 +53,12 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       res.clearCookie(SESSION_COOKIE, cookieOptions);
       res.status(401).json({ error: "unauthenticated" });
       return;
+    }
+    // La langue choisie sur le site suit le compte : elle sert aux e-mails et notifications.
+    const locale = req.get("X-Locale");
+    if (isLocale(locale) && locale !== session.user.locale) {
+      await prisma.user.update({ where: { id: session.userId }, data: { locale } });
+      session.user.locale = locale;
     }
     req.user = session.user;
     next();

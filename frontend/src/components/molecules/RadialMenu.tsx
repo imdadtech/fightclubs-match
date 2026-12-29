@@ -3,6 +3,7 @@ import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { buttonClasses } from "../atoms/buttonClasses";
+import { t } from "../../i18n";
 
 export interface RadialMenuItem {
   label: string;
@@ -182,7 +183,7 @@ function RadialMenu({ items, label, text }: RadialMenuProps) {
             <div className="fixed z-50" style={{ left: anchor.x, top: anchor.y, transform: "translate(-50%, -50%)" }}>
               <button
                 type="button"
-                aria-label="Fermer les actions"
+                aria-label={t("Fermer les actions")}
                 onClick={() => close(true)}
                 className={`${triggerClass} !bg-ink !text-on-ink ${open ? "" : "pointer-events-none"}`}
               >

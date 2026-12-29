@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
 import type { Discipline } from "../../generated/prisma/enums.js";
+import { t } from "../../lib/i18n.js";
 import { notifyClub } from "../notification/push.js";
 import { notifyAnswered, notifyConfirmed, notifyResult } from "./proposal.notifications.js";
 import { isOpponentUnlocked, unlockedFighterIds } from "../credit/credit.service.js";
@@ -89,10 +90,10 @@ export async function createProposal(req: Request, res: Response) {
   // Sans attendre : l'envoi du push ne doit pas retarder la réponse.
   void notifyClub(
     to.clubId,
-    {
-      title: "Nouvelle proposition de combat",
-      body: `${from.firstName} ${from.lastName} contre ${to.firstName} ${to.lastName}`,
-    },
+    (l) => ({
+      title: t(l, "Nouvelle proposition de combat"),
+      body: t(l, "{first} contre {second}", { first: `${from.firstName} ${from.lastName}`, second: `${to.firstName} ${to.lastName}` }),
+    }),
     { type: "proposal_received", proposalId: created.id, url: "/notifications" },
   );
   res.status(201).json(toProposalDto(created, req.clubId!));

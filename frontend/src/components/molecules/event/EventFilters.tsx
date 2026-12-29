@@ -3,6 +3,7 @@ import ChipGroup from "../form/ChipGroup";
 import { EVENT_TYPES, NO_EVENT_FILTER, isFiltering } from "../../../lib/events";
 import type { EventFilter } from "../../../lib/events";
 import { DISCIPLINES } from "../../../lib/fighters";
+import { t } from "../../../i18n";
 
 interface EventFiltersProps {
   value: EventFilter;
@@ -15,10 +16,10 @@ function EventFilters({ value, onChange }: EventFiltersProps) {
     <div
       className="flex flex-col gap-3 rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:p-5"
       role="group"
-      aria-label="Filtrer les événements"
+      aria-label={t("Filtrer les événements")}
     >
       <ChipGroup
-        label="Type"
+        label={t("Type")}
         options={EVENT_TYPES.map((t) => t.label)}
         value={value.types.map(
           (t) => EVENT_TYPES.find((x) => x.value === t)!.label,
@@ -33,7 +34,7 @@ function EventFilters({ value, onChange }: EventFiltersProps) {
         }
       />
       <ChipGroup
-        label="Discipline"
+        label={t("Discipline")}
         options={DISCIPLINES.map((d) => d.label)}
         value={value.disciplines.map(
           (d) => DISCIPLINES.find((x) => x.value === d)!.label,
@@ -54,7 +55,7 @@ function EventFilters({ value, onChange }: EventFiltersProps) {
           className="self-start px-0"
           onClick={() => onChange(NO_EVENT_FILTER)}
         >
-          Réinitialiser les filtres
+          {t("Réinitialiser les filtres")}
         </Button>
       )}
     </div>

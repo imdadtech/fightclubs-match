@@ -1,6 +1,7 @@
 import { api } from "./api";
 import { SEXES } from "./fighters";
 import type { Sex } from "./fighters";
+import { formatNumber, intlLocale, plural, t } from "../i18n";
 
 export type Compatibility = "very" | "check" | "out" | "sex";
 
@@ -137,12 +138,12 @@ export const getBoxerCandidates = (id: string, boxerId: string) => api<Candidate
 
 // --- Formatage -------------------------------------------------------------------------------------------------
 
-const num = (n: number) => String(n).replace(".", ",");
+const num = formatNumber;
 export const formatKg = (kg: number) => `${num(kg)} kg`;
-export const formatFights = (n: number) => `${n} combat${n > 1 ? "s" : ""}`;
+export const formatFights = (n: number) => plural(n, "{n} combat", "{n} combats");
 export const fullName = (b: Pick<Boxer, "firstName" | "lastName">) => `${b.firstName} ${b.lastName}`;
-export const sexLabel = (sex: Sex | null) => SEXES.find((s) => s.value === sex)?.label ?? "Sexe à renseigner";
-export const formatGap = (g: Gap) => `Écart ${formatKg(g.weightGapKg)} · ${formatFights(g.fightGap)}`;
+export const sexLabel = (sex: Sex | null) => SEXES.find((s) => s.value === sex)?.label ?? t("Sexe à renseigner");
+export const formatGap = (g: Gap) => t("Écart {v} · {v2}", { v: formatKg(g.weightGapKg), v2: formatFights(g.fightGap) });
 
 const NOISE = new Set(["boxing", "club", "fight", "academy", "team", "gym", "fighting", "de", "du", "la", "le", "des"]);
 /** « Boxing Club Belleville » → « Belleville » ; garde le nom entier s'il ne reste rien. */
@@ -152,7 +153,7 @@ export function shortClubName(name: string) {
 }
 
 export function formatDate(iso: string, withYear = true) {
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", ...(withYear && { year: "numeric" }), timeZone: "UTC" }).format(
+  return new Intl.DateTimeFormat(intlLocale, { day: "numeric", month: "long", ...(withYear && { year: "numeric" }), timeZone: "UTC" }).format(
     new Date(`${iso}T00:00:00Z`),
   );
 }
@@ -166,5 +167,5 @@ export function programmeText(interclub: { name: string; date: string }, sparrin
 
 /** « A », « A et B », « A, B et C ». */
 export function joinNames(names: string[]) {
-  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} et ${names[names.length - 1]}`;
+  return names.length < 2 ? names.join("") : t("{list} et {last}", { list: names.slice(0, -1).join(", "), last: names[names.length - 1] });
 }

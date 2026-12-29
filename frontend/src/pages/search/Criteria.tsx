@@ -23,8 +23,8 @@ import {
 import type { Discipline, Fighter, SearchCriteria } from "../../lib/fighters";
 import ClubShell from "./ClubShell";
 import { useSearch } from "./useSearch";
+import { plural, t } from "../../i18n";
 
-const plural = (n: number) => `${n} combattant${n > 1 ? "s" : ""}`;
 const months = upcomingMonths();
 const FIELD = "min-[900px]:gap-2";
 
@@ -40,16 +40,16 @@ function Criteria() {
   if (load.status !== "ready" || !criteria) {
     return (
       <ClubShell>
-        <PageHeader title="Trouver un adversaire" />
+        <PageHeader title={t("Trouver un adversaire")} />
         {load.status === "ready" ? (
-          <EmptyState title="Ton ring est vide">
-            Ton club n'a pas encore de combattant. Ajoutes-en un pour chercher un adversaire.
+          <EmptyState title={t("Ton ring est vide")}>
+            {t("Ton club n'a pas encore de combattant. Ajoutes-en un pour chercher un adversaire.")}
           </EmptyState>
         ) : (
           <StateMessage alert={load.status === "error"}>
             {load.status === "loading"
-              ? "Chargement de tes combattants…"
-              : "Impossible de charger tes combattants. Recharge la page."}
+              ? t("Chargement de tes combattants…")
+              : t("Impossible de charger tes combattants. Recharge la page.")}
           </StateMessage>
         )}
       </ClubShell>
@@ -58,7 +58,7 @@ function Criteria() {
 
   const update = (patch: Partial<SearchCriteria>) => setCriteria({ ...criteria, ...patch });
   const count = search.status === "done" && search.data ? search.data.total : undefined;
-  const disabledReason = count === 0 ? "Aucun combattant ne correspond : élargis tes critères." : undefined;
+  const disabledReason = count === 0 ? t("Aucun combattant ne correspond : élargis tes critères.") : undefined;
   const canSearch = count !== undefined && count > 0;
   const submit = () => navigate("/adversaires/resultats");
   const weightOptions = [...new Set([...WEIGHT_CLASSES_KG, ...criteria.weights])].sort((a, b) => a - b);
@@ -69,18 +69,18 @@ function Criteria() {
       mobileActions={
         <div className="flex flex-col gap-1.5">
           <Button size="lg" disabled={!canSearch} onClick={submit}>
-            {count === undefined ? "Voir les combattants" : `Voir ${plural(count)}`}
+            {count === undefined ? t("Voir les combattants") : plural(count, "Voir {n} combattant", "Voir {n} combattants")}
           </Button>
           {disabledReason && <p className="m-0 text-center text-[12px] leading-4 text-ink-muted">{disabledReason}</p>}
         </div>
       }
     >
       <PageHeader
-        title="Trouver un adversaire"
+        title={t("Trouver un adversaire")}
         subtitle={
           <>
-            Décris le combat que tu cherches.
-            <span className="hidden min-[900px]:inline"> On te montre les combattants des autres clubs qui correspondent.</span>
+            {t("Décris le combat que tu cherches.")}
+            <span className="hidden min-[900px]:inline"> {t("On te montre les combattants des autres clubs qui correspondent.")}</span>
           </>
         }
       />
@@ -94,7 +94,7 @@ function Criteria() {
           }
         >
           <SelectField
-            label="Ton combattant"
+            label={t("Ton combattant")}
             className={`${FIELD} min-[900px]:col-span-2`}
             value={criteria.fighterId}
             onChange={(e) => {
@@ -104,7 +104,7 @@ function Criteria() {
           >
             {fighters.map((f) => (
               <option key={f.id} value={f.id}>
-                {`${fighterName(f)} · ${formatWeights(f.weightClassesKg)} · ${f.fights} combat${f.fights > 1 ? "s" : ""}`}
+                {`${fighterName(f)} · ${formatWeights(f.weightClassesKg)} · ${plural(f.fights, "{n} combat", "{n} combats")}`}
               </option>
             ))}
           </SelectField>
@@ -119,8 +119,8 @@ function Criteria() {
           <ChipGroup
             className="min-[900px]:col-span-2"
             labelGap="gap-1.5 min-[900px]:gap-2"
-            label="Catégories de poids"
-            hint="(plusieurs choix)"
+            label={t("Catégories de poids")}
+            hint={t("(plusieurs choix)")}
             options={weightOptions.map(formatWeight)}
             value={criteria.weights.map(formatWeight)}
             onChange={(labels) => {
@@ -130,12 +130,12 @@ function Criteria() {
           />
 
           <SelectField
-            label="Date souhaitée"
+            label={t("Date souhaitée")}
             className={`${FIELD} min-[900px]:col-span-2`}
             value={criteria.month}
             onChange={(e) => update({ month: e.target.value })}
           >
-            <option value="">Peu importe</option>
+            <option value="">{t("Peu importe")}</option>
             {months.map((m) => (
               <option key={m} value={m}>
                 {monthLabel(m)}
@@ -144,9 +144,9 @@ function Criteria() {
           </SelectField>
 
           <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5 min-[900px]:col-span-2 min-[900px]:grid-cols-subgrid min-[900px]:gap-x-4 min-[900px]:gap-y-5">
-            <TextField className={`${FIELD} col-span-2`} label="Combats maximum" inputMode="numeric" value={criteria.maxFights} placeholder="Sans limite" onChange={(e) => update({ maxFights: e.target.value })} />
-            <TextField className={FIELD} label="Victoires minimum" inputMode="numeric" value={criteria.minWins} onChange={(e) => update({ minWins: e.target.value })} />
-            <TextField className={FIELD} label="Défaites maximum" inputMode="numeric" value={criteria.maxLosses} placeholder="Peu importe" onChange={(e) => update({ maxLosses: e.target.value })} />
+            <TextField className={`${FIELD} col-span-2`} label={t("Combats maximum")} inputMode="numeric" value={criteria.maxFights} placeholder={t("Sans limite")} onChange={(e) => update({ maxFights: e.target.value })} />
+            <TextField className={FIELD} label={t("Victoires minimum")} inputMode="numeric" value={criteria.minWins} onChange={(e) => update({ minWins: e.target.value })} />
+            <TextField className={FIELD} label={t("Défaites maximum")} inputMode="numeric" value={criteria.maxLosses} placeholder={t("Peu importe")} onChange={(e) => update({ maxLosses: e.target.value })} />
           </div>
         </form>
 
@@ -154,17 +154,17 @@ function Criteria() {
           <div className="flex items-center gap-3.5 rounded-2xl border-t-4 border-corner-blue bg-blue-tint p-4">
             <span className="font-display text-[40px] leading-10 font-black text-corner-blue">{count ?? "–"}</span>
             <span className="text-[14px] leading-5 font-semibold">
-              {count === 1 ? "combattant compatible" : "combattants compatibles"} avec ces critères.
+              {t(count === 1 ? "combattant compatible avec ces critères." : "combattants compatibles avec ces critères.")}
             </span>
           </div>
           <div className="mt-2 flex flex-col gap-2.5">
             <Button size="lg" className="min-h-14 px-8" disabled={!canSearch} onClick={submit}>
-              Rechercher
+              {t("Rechercher")}
             </Button>
             {disabledReason && <p className="m-0 text-[13px] leading-4.5 font-bold text-red-deep">{disabledReason}</p>}
           </div>
           <p className="m-0 text-[13px] leading-4.5 text-ink-muted">
-            Les adversaires sont proposés à ±2 kg des poids choisis.
+            {t("Les adversaires sont proposés à ±2 kg des poids choisis.")}
           </p>
         </aside>
       </div>
@@ -189,8 +189,8 @@ function DisciplineChips({
     <ChipGroup
       className={className}
       labelGap="gap-1.5 min-[900px]:gap-2"
-      label="Disciplines"
-      hint={options.length > 1 ? "(plusieurs choix, parmi celles de ton combattant)" : undefined}
+      label={t("Disciplines")}
+      hint={options.length > 1 ? t("(plusieurs choix, parmi celles de ton combattant)") : undefined}
       options={options.map((d) => d.label)}
       value={options.filter((d) => value.includes(d.value)).map((d) => d.label)}
       onChange={(labels) => {

@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
+import { t } from "../../../i18n";
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: ReactNode;
@@ -57,7 +58,7 @@ function TextField({ label, className = "", type, onChange, error, ...props }: T
           <button
             type="button"
             onClick={() => setVisible((v) => !v)}
-            aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            aria-label={visible ? t("Masquer le mot de passe") : t("Afficher le mot de passe")}
             aria-pressed={visible}
             className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center bg-transparent p-0 text-ink-muted hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-ink"
           >

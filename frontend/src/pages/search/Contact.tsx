@@ -20,8 +20,9 @@ import type { ContactInfo, Proposal } from "../../lib/fighters";
 import ContactRow from "../../components/molecules/ContactRow";
 import ClubShell from "./ClubShell";
 import FightResult from "./FightResult";
+import { t } from "../../i18n";
 
-const CAPTION = "Le combat est confirmé quand les deux clubs l'ont déclaré.";
+const CAPTION = t("Le combat est confirmé quand les deux clubs l'ont déclaré.");
 
 function Contact() {
   const { id = "" } = useParams();
@@ -34,17 +35,17 @@ function Contact() {
   if (info.status !== "done") {
     return (
       <ClubShell compactTop>
-        <BackLink to="/notifications">Notifications</BackLink>
-        <PageHeader title="Contact" desktopOnly />
+        <BackLink to="/notifications">{t("Notifications")}</BackLink>
+        <PageHeader title={t("Contact")} desktopOnly />
         {info.status === "loading" ? (
-          <StateMessage>Chargement…</StateMessage>
+          <StateMessage>{t("Chargement…")}</StateMessage>
         ) : (
           <StateMessage alert>
             {info.error instanceof ApiError && info.error.code === "locked"
-              ? "Ce club est masqué : débloque-le depuis ton annonce (1 crédit) pour voir ses coordonnées."
+              ? t("Ce club est masqué : débloque-le depuis ton annonce (1 crédit) pour voir ses coordonnées.")
               : info.error instanceof ApiError && info.error.status === 403
-              ? "Les coordonnées sont débloquées quand le combat est accepté."
-              : "Impossible de charger les coordonnées. Réessaie dans un instant."}
+              ? t("Les coordonnées sont débloquées quand le combat est accepté.")
+              : t("Impossible de charger les coordonnées. Réessaie dans un instant.")}
           </StateMessage>
         )}
       </ClubShell>
@@ -63,12 +64,12 @@ function Contact() {
     try {
       setConfirmed(await confirmProposal(proposal.id));
     } catch {
-      setError("La confirmation n'a pas pu être envoyée. Réessaie dans un instant.");
+      setError(t("La confirmation n'a pas pu être envoyée. Réessaie dans un instant."));
     } finally {
       setBusy(false);
     }
   };
-  const confirmLabel = both ? "Combat confirmé" : confirmation.mine ? "Tu as confirmé" : "Confirmer le combat";
+  const confirmLabel = both ? t("Combat confirmé") : confirmation.mine ? t("Tu as confirmé") : t("Confirmer le combat");
   const confirmButton = (
     <Button variant="confirm" size="lg" disabled={busy || confirmation.mine} onClick={confirm} className="min-[900px]:px-9">
       {confirmLabel}
@@ -96,13 +97,13 @@ function Contact() {
         </>
       }
     >
-      <BackLink to="/notifications">Notifications</BackLink>
+      <BackLink to="/notifications">{t("Notifications")}</BackLink>
       <div className="flex items-center gap-3 rounded-2xl border-t-4 border-success bg-success-tint p-3.5 min-[900px]:-mt-2 min-[900px]:gap-4 min-[900px]:px-5.5 min-[900px]:py-4.5">
         <span className="grid size-8 flex-none place-items-center rounded-full bg-success text-[18px] font-extrabold text-on-success min-[900px]:size-10 min-[900px]:text-[22px]" aria-hidden="true">
           ✓
         </span>
         <div>
-          <h1 className="m-0 font-display text-[20px] leading-6 font-black min-[900px]:text-[28px] min-[900px]:leading-8">Combat accepté</h1>
+          <h1 className="m-0 font-display text-[20px] leading-6 font-black min-[900px]:text-[28px] min-[900px]:leading-8">{t("Combat accepté")}</h1>
         </div>
       </div>
 
@@ -121,22 +122,22 @@ function Contact() {
             </div>
           </div>
           <div className="flex flex-col gap-1.5 rounded-2xl border-l-[6px] border-tape bg-tape-tint px-3.5 py-3 min-[900px]:px-5 min-[900px]:py-4">
-            <div className="text-[14px] font-bold min-[900px]:text-[15px]">Confirmation des deux clubs</div>
+            <div className="text-[14px] font-bold min-[900px]:text-[15px]">{t("Confirmation des deux clubs")}</div>
             <div className="text-[13px] leading-4.5 min-[900px]:text-[14px] min-[900px]:leading-5.5">
-              <strong>{mine.club.name}</strong> : {state(confirmation.mine, "déclaré", "à confirmer")}
+              <strong>{mine.club.name}</strong> : {state(confirmation.mine, t("déclaré"), t("à confirmer"))}
               <br />
-              <strong>{club.name}</strong> : {state(confirmation.theirs, "déclaré", "en attente")}
+              <strong>{club.name}</strong> : {state(confirmation.theirs, t("déclaré"), t("en attente"))}
             </div>
           </div>
         </div>
 
         <div className="flex min-w-0 flex-col gap-2.5 min-[900px]:flex-1 min-[900px]:gap-3">
           {noContact && (
-            <StateMessage>Ce club n'a partagé aucune coordonnée. Reviens plus tard ou passe par ta fédération.</StateMessage>
+            <StateMessage>{t("Ce club n'a partagé aucune coordonnée. Reviens plus tard ou passe par ta fédération.")}</StateMessage>
           )}
-          {contact.whatsapp && <ContactRow highlight label="WhatsApp · préféré" value={contact.whatsapp} />}
-          {contact.email && <ContactRow label="E-mail" value={contact.email} />}
-          {contact.phone && <ContactRow label="Téléphone" value={contact.phone} />}
+          {contact.whatsapp && <ContactRow highlight label={t("WhatsApp · préféré")} value={contact.whatsapp} />}
+          {contact.email && <ContactRow label={t("E-mail")} value={contact.email} />}
+          {contact.phone && <ContactRow label={t("Téléphone")} value={contact.phone} />}
         </div>
       </div>
       <FightResult proposal={proposal} confirmed={both} onChange={setRecorded} />

@@ -1,15 +1,16 @@
 import { API_URL, api } from "./api";
 import { formatDay } from "./announcements";
 import type { Discipline } from "./fighters";
+import { plural, t } from "../i18n";
 
 export type EventType = "GALA" | "TOURNAMENT" | "STAGE";
 /** « scheduled » : pas encore mis en avant · « live » : mis en avant · « past » : date passée. */
 export type EventPhase = "scheduled" | "live" | "past";
 
 export const EVENT_TYPES: { value: EventType; label: string }[] = [
-  { value: "GALA", label: "Gala" },
-  { value: "TOURNAMENT", label: "Tournoi" },
-  { value: "STAGE", label: "Stage" },
+  { value: "GALA", label: t("Gala") },
+  { value: "TOURNAMENT", label: t("Tournoi") },
+  { value: "STAGE", label: t("Stage") },
 ];
 export const eventTypeLabel = (type: EventType) => EVENT_TYPES.find((t) => t.value === type)?.label ?? type;
 
@@ -72,15 +73,15 @@ export function daysUntil(date: string, now = new Date()) {
 export function countdown(date: string, now = new Date()) {
   const days = daysUntil(date, now);
   if (days < 0) return "";
-  if (days === 0) return "Aujourd'hui";
-  return days === 1 ? "Demain" : `Dans ${days} jours`;
+  if (days === 0) return t("Aujourd'hui");
+  return days === 1 ? t("Demain") : t("Dans {days} jours", { days });
 }
 
 /** Statut vu par le club qui a publié l'événement. */
 export function phaseLabel(e: Pick<ClubEvent, "phase" | "visibleFrom">) {
-  if (e.phase === "live") return "Mis en avant";
-  if (e.phase === "past") return "Terminé";
-  return `Programmé · dès le ${formatDay(e.visibleFrom)}`;
+  if (e.phase === "live") return t("Mis en avant");
+  if (e.phase === "past") return t("Terminé");
+  return t("Programmé · dès le {v}", { v: formatDay(e.visibleFrom) });
 }
 
 /** Premier jour de mise en avant d'un gala ou d'un tournoi (« 2026-12-12 » → « 2026-12-05 »). */
@@ -91,7 +92,7 @@ export function visibleFromDate(date: string) {
 }
 
 /** « 0 impression », « 1 impression », « 12 impressions ». */
-export const impressionsLabel = (n: number) => `${n} impression${n > 1 ? "s" : ""}`;
+export const impressionsLabel = (n: number) => plural(n, "{n} impression", "{n} impressions");
 
 const SEEN_KEY = "events:impressions";
 

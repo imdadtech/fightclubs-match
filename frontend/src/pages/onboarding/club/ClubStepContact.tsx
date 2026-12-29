@@ -5,6 +5,8 @@ import TermsModal from "./TermsModal";
 import type { LegalDoc } from "./TermsModal";
 import ContactToggleTutorial from "./ContactToggleTutorial";
 import type { StepProps } from "./types";
+import { t } from "../../../i18n";
+import { tx } from "../../../i18n/rich";
 
 const linkClasses =
   "cursor-pointer bg-transparent p-0 font-sans text-[14px] font-bold text-red-deep underline underline-offset-2 " +
@@ -29,15 +31,15 @@ function ClubStepContact({ form, update, errors }: StepProps) {
       <ContactToggleTutorial className="col-span-2" />
       <ToggleRow
         className="col-span-2 min-[900px]:col-span-1"
-        title="E-mail"
-        subtitle={form.email || "Non communiqué"}
+        title={t("E-mail")}
+        subtitle={form.email || t("Non communiqué")}
         checked={form.contacts.email}
         onChange={(v) => setContact("email", v)}
       />
       <ToggleRow
         className="col-span-2 min-[900px]:col-span-1"
-        title="Téléphone"
-        subtitle={hasPhone ? `${form.phone}${form.phoneHasWhatsapp ? " · aussi sur WhatsApp" : ""}` : "Indique un numéro"}
+        title={t("Téléphone")}
+        subtitle={hasPhone ? `${form.phone}${form.phoneHasWhatsapp ? t(" · aussi sur WhatsApp") : ""}` : t("Indique un numéro")}
         disabled={!hasPhone}
         checked={form.contacts.phone}
         onChange={(v) => setContact("phone", v)}
@@ -62,15 +64,18 @@ function ClubStepContact({ form, update, errors }: StepProps) {
           className="m-0 size-6 min-h-6 flex-none p-0 accent-corner-red"
         />
         <span>
-          J'accepte les{" "}
-          <button type="button" className={linkClasses} onClick={(e) => openLegal(e, "terms")}>
-            conditions d'utilisation
-          </button>{" "}
-          et la{" "}
-          <button type="button" className={linkClasses} onClick={(e) => openLegal(e, "privacy")}>
-            politique de confidentialité
-          </button>
-          .
+          {tx("J'accepte les <terms>conditions d'utilisation</terms> et la <privacy>politique de confidentialité</privacy>.", {
+            terms: (c) => (
+              <button type="button" className={linkClasses} onClick={(e) => openLegal(e, "terms")}>
+                {c}
+              </button>
+            ),
+            privacy: (c) => (
+              <button type="button" className={linkClasses} onClick={(e) => openLegal(e, "privacy")}>
+                {c}
+              </button>
+            ),
+          })}
         </span>
       </label>
       {errors.acceptedTerms && (

@@ -22,6 +22,7 @@ import {
 } from "../../lib/attendance";
 import type { Course, ImportableFighter, Member, MemberInput } from "../../lib/attendance";
 import ClubShell from "../search/ClubShell";
+import { t } from "../../i18n";
 
 const fullName = (p: { firstName: string; lastName: string }) => `${p.firstName} ${p.lastName}`;
 const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -32,10 +33,10 @@ const load = async () => {
 };
 
 function CourseChips({ courses, value, onChange }: { courses: Course[]; value: string[]; onChange: (ids: string[]) => void }) {
-  if (courses.length === 0) return <p className="m-0 text-[14px] leading-5">Crée un cours dans « Présences » pour y inscrire tes adhérents.</p>;
+  if (courses.length === 0) return <p className="m-0 text-[14px] leading-5">{t("Crée un cours dans « Présences » pour y inscrire tes adhérents.")}</p>;
   return (
     <fieldset className="m-0 border-0 p-0">
-      <legend className="mb-1.5 p-0 text-[13px] font-bold">Cours suivis</legend>
+      <legend className="mb-1.5 p-0 text-[13px] font-bold">{t("Cours suivis")}</legend>
       <div className="flex flex-wrap gap-2">
         {courses.map((c) => (
           <Chip key={c.id} active={value.includes(c.id)} onClick={() => onChange(toggle(value, c.id))}>
@@ -85,13 +86,13 @@ function MemberModal({
       await action();
       onSaved();
     } catch {
-      setError("L'enregistrement a échoué. Réessaie dans un instant.");
+      setError(t("L'enregistrement a échoué. Réessaie dans un instant."));
       setBusy(false);
     }
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!input.firstName.trim() || !input.lastName.trim()) return setError("Indique le prénom et le nom.");
+    if (!input.firstName.trim() || !input.lastName.trim()) return setError(t("Indique le prénom et le nom."));
     void run(() => (member ? updateMember(member.id, input) : createMember(input)));
   };
   const link = (fighterId: string) => {
@@ -107,37 +108,37 @@ function MemberModal({
     <Modal
       open
       onClose={onClose}
-      title={member ? "Modifier l'adhérent" : "Nouvel adhérent"}
+      title={member ? t("Modifier l'adhérent") : t("Nouvel adhérent")}
       footer={
         <>
           {member && (
             <Button variant="subtle" className="mr-auto" disabled={busy} onClick={() => void run(() => archiveMember(member.id, !member.archived))}>
-              {member.archived ? "Réactiver" : "Archiver"}
+              {member.archived ? t("Réactiver") : t("Archiver")}
             </Button>
           )}
           <Button variant="subtle" onClick={onClose}>
-            Annuler
+            {t("Annuler")}
           </Button>
           <Button type="submit" form="member-form" disabled={busy}>
-            Enregistrer
+            {t("Enregistrer")}
           </Button>
         </>
       }
     >
       <form id="member-form" onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <TextField label="Prénom" maxLength={60} disabled={!!input.fighterId} value={input.firstName} onChange={(e) => setInput({ ...input, firstName: e.target.value })} />
-        <TextField label="Nom" maxLength={60} disabled={!!input.fighterId} value={input.lastName} onChange={(e) => setInput({ ...input, lastName: e.target.value })} />
+        <TextField label={t("Prénom")} maxLength={60} disabled={!!input.fighterId} value={input.firstName} onChange={(e) => setInput({ ...input, firstName: e.target.value })} />
+        <TextField label={t("Nom")} maxLength={60} disabled={!!input.fighterId} value={input.lastName} onChange={(e) => setInput({ ...input, lastName: e.target.value })} />
         {sameName && (
           <div className="flex flex-wrap items-center gap-2 rounded-md bg-tape-tint px-3 py-2">
-            <p className="m-0 text-[14px] leading-5">Un combattant porte ce nom.</p>
+            <p className="m-0 text-[14px] leading-5">{t("Un combattant porte ce nom.")}</p>
             <Button variant="subtle" onClick={() => link(sameName.id)}>
-              Relier sa fiche
+              {t("Relier sa fiche")}
             </Button>
           </div>
         )}
         {options.length > 0 && (
-          <SelectField label="Fiche combattant (facultatif)" value={input.fighterId ?? ""} onChange={(e) => link(e.target.value)}>
-            <option value="">Aucune : pas combattant</option>
+          <SelectField label={t("Fiche combattant (facultatif)")} value={input.fighterId ?? ""} onChange={(e) => link(e.target.value)}>
+            <option value="">{t("Aucune : pas combattant")}</option>
             {options.map((f) => (
               <option key={f.id} value={f.id}>
                 {fullName(f)}
@@ -145,7 +146,7 @@ function MemberModal({
             ))}
           </SelectField>
         )}
-        {(linked || input.fighterId) && <p className="m-0 text-[13px] leading-4 text-ink-muted">Le nom vient de la fiche combattant.</p>}
+        {(linked || input.fighterId) && <p className="m-0 text-[13px] leading-4 text-ink-muted">{t("Le nom vient de la fiche combattant.")}</p>}
         <CourseChips courses={courses} value={input.courseIds} onChange={(courseIds) => setInput({ ...input, courseIds })} />
         {error && <StateMessage alert>{error}</StateMessage>}
       </form>
@@ -177,7 +178,7 @@ function ImportModal({
       await importFighters(selected, courseIds);
       onSaved();
     } catch {
-      setError("L'ajout a échoué. Réessaie dans un instant.");
+      setError(t("L'ajout a échoué. Réessaie dans un instant."));
       setBusy(false);
     }
   };
@@ -186,20 +187,20 @@ function ImportModal({
     <Modal
       open
       onClose={onClose}
-      title="Ajouter mes combattants"
+      title={t("Ajouter mes combattants")}
       footer={
         <>
           <Button variant="subtle" onClick={onClose}>
-            Annuler
+            {t("Annuler")}
           </Button>
           <Button disabled={busy || selected.length === 0} onClick={() => void submit()}>
-            Ajouter
+            {t("Ajouter")}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="m-0 text-[15px] leading-5.5">Décoche ceux qui ne s'entraînent pas au club.</p>
+        <p className="m-0 text-[15px] leading-5.5">{t("Décoche ceux qui ne s'entraînent pas au club.")}</p>
         <div className="flex flex-col">
           {fighters.map((f) => (
             <label key={f.id} className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] font-semibold">
@@ -238,33 +239,33 @@ function Members() {
 
   return (
     <ClubShell compactTop>
-      <BackLink to="/presences">Présences</BackLink>
-      <PageHeader title="Adhérents" subtitle="Visibles uniquement par ton club." />
+      <BackLink to="/presences">{t("Présences")}</BackLink>
+      <PageHeader title={t("Adhérents")} subtitle={t("Visibles uniquement par ton club.")} />
 
-      {data.status === "loading" && <StateMessage>Chargement de tes adhérents…</StateMessage>}
-      {data.status === "error" && <StateMessage alert>Impossible de charger tes adhérents. Recharge la page.</StateMessage>}
+      {data.status === "loading" && <StateMessage>{t("Chargement de tes adhérents…")}</StateMessage>}
+      {data.status === "error" && <StateMessage alert>{t("Impossible de charger tes adhérents. Recharge la page.")}</StateMessage>}
       {data.status === "done" && (
         <>
           <div className="flex flex-wrap gap-3">
-            <Button onClick={() => setEditing(null)}>Ajouter un adhérent</Button>
+            <Button onClick={() => setEditing(null)}>{t("Ajouter un adhérent")}</Button>
             {fighters.length > 0 && (
               <Button variant="secondary" onClick={() => setImporting(true)}>
-                Ajouter mes combattants ({fighters.length})
+                {t("Ajouter mes combattants")} ({fighters.length})
               </Button>
             )}
           </div>
           {archivedCount > 0 && (
             <div className="flex gap-2">
               <Chip active={!showArchived} onClick={() => setShowArchived(false)}>
-                Actifs
+                {t("Actifs")}
               </Chip>
               <Chip active={showArchived} onClick={() => setShowArchived(true)}>
-                Archivés ({archivedCount})
+                {t("Archivés")} ({archivedCount})
               </Chip>
             </div>
           )}
           {members.length === 0 && (
-            <EmptyState title="Aucun adhérent">Ajoute les personnes qui s'entraînent au club, puis inscris-les à un cours.</EmptyState>
+            <EmptyState title={t("Aucun adhérent")}>{t("Ajoute les personnes qui s'entraînent au club, puis inscris-les à un cours.")}</EmptyState>
           )}
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {visible.map((m) => (
@@ -276,9 +277,9 @@ function Members() {
                 >
                   <span className="min-w-0">
                     <span className="block text-body-strong wrap-break-word">{fullName(m)}</span>
-                    <span className="block text-[13px] leading-4 text-ink-muted">{courseNames(m.courseIds) || "Aucun cours"}</span>
+                    <span className="block text-[13px] leading-4 text-ink-muted">{courseNames(m.courseIds) || t("Aucun cours")}</span>
                   </span>
-                  {m.fighterId && <Pill tone="red">Combattant</Pill>}
+                  {m.fighterId && <Pill tone="red">{t("Combattant")}</Pill>}
                 </button>
               </li>
             ))}

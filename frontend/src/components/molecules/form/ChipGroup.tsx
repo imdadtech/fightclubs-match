@@ -1,4 +1,5 @@
 import Chip from "../../atoms/Chip";
+import { t } from "../../../i18n";
 
 interface ChipGroupProps {
   label: string;
@@ -35,7 +36,7 @@ function ChipGroup({
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
           <Chip key={option} active={value.includes(option)} onClick={() => toggle(option)}>
-            {option}
+            {t(option)}
           </Chip>
         ))}
       </div>

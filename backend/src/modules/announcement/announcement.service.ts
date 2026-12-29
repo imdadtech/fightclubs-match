@@ -1,4 +1,6 @@
 import { prisma } from "../../db/prisma.js";
+import { formatKg, t } from "../../lib/i18n.js";
+import type { Locale } from "../../lib/i18n.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { Discipline } from "../../generated/prisma/enums.js";
 import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
@@ -130,6 +132,7 @@ export async function clubContact(clubId: string) {
 }
 
 /** Titre d'une annonce dans les notifications push : « Lyon Fight Academy cherche un −71 kg ». */
-export const pushTitle = (a: { weightClassKg: number }, clubName: string) => `${clubName} cherche un −${String(a.weightClassKg).replace(".", ",")} kg`;
+export const pushTitle = (locale: Locale, a: { weightClassKg: number }, clubName: string) =>
+  t(locale, "{club} cherche un {weight}", { club: clubName, weight: formatKg(locale, a.weightClassKg) });
 
 export type { FighterWithRelations };

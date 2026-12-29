@@ -14,6 +14,7 @@ import {
   startCheckout,
 } from "../../lib/credits";
 import ClubShell from "../search/ClubShell";
+import { t } from "../../i18n";
 
 function Pricing() {
   const [params, setParams] = useSearchParams();
@@ -28,7 +29,7 @@ function Pricing() {
   const canceled = params.get("canceled");
   useEffect(() => {
     if (canceled)
-      setMessage({ text: "Paiement annulé. Aucun crédit n'a été ajouté." });
+      setMessage({ text: t("Paiement annulé. Aucun crédit n'a été ajouté.") });
     if (!sessionId || confirmed.current) return;
     confirmed.current = true;
     confirmCheckout(sessionId).then(
@@ -36,7 +37,7 @@ function Pricing() {
       ({ added }) => navigate("/credits", { replace: true, state: { paid: { added } } }),
       () =>
         setMessage({
-          text: "Le paiement n'a pas pu être vérifié. Si tu as été débité, les crédits arriveront dans quelques instants.",
+          text: t("Le paiement n'a pas pu être vérifié. Si tu as été débité, les crédits arriveront dans quelques instants."),
           alert: true,
         }),
     );
@@ -54,8 +55,8 @@ function Pricing() {
       setMessage({
         text:
           err instanceof ApiError && err.code === "payments_unavailable"
-            ? "Le paiement n'est pas disponible pour le moment."
-            : "Impossible de lancer le paiement. Réessaie dans un instant.",
+            ? t("Le paiement n'est pas disponible pour le moment.")
+            : t("Impossible de lancer le paiement. Réessaie dans un instant."),
         alert: true,
       });
       setBusy(undefined);
@@ -64,18 +65,18 @@ function Pricing() {
 
   return (
     <ClubShell compactTop>
-      <BackLink to="/credits">Crédits</BackLink>
+      <BackLink to="/credits">{t("Crédits")}</BackLink>
       <PageHeader
-        title="Acheter des crédits"
-        subtitle="Un crédit débloque la fiche détaillée d'un adversaire, une seule fois."
+        title={t("Acheter des crédits")}
+        subtitle={t("Un crédit débloque la fiche détaillée d'un adversaire, une seule fois.")}
       />
       {message && (
         <StateMessage alert={message.alert}>{message.text}</StateMessage>
       )}
-      {info.status === "loading" && <StateMessage>Chargement…</StateMessage>}
+      {info.status === "loading" && <StateMessage>{t("Chargement…")}</StateMessage>}
       {info.status === "error" && (
         <StateMessage alert>
-          Impossible de charger tes crédits. Recharge la page.
+          {t("Impossible de charger tes crédits. Recharge la page.")}
         </StateMessage>
       )}
       {info.status === "done" && (
@@ -91,8 +92,7 @@ function Pricing() {
                 </div>
                 <div className="text-[14px] text-ink-muted">
                   {formatPrice(pack.priceCents)} ·{" "}
-                  {formatPrice(Math.round(pack.priceCents / pack.credits))} le
-                  crédit
+                  {t("{price} le crédit", { price: formatPrice(Math.round(pack.priceCents / pack.credits)) })}
                 </div>
                 <div>
                   <Button
@@ -102,7 +102,7 @@ function Pricing() {
                     disabled={busy !== undefined}
                     onClick={() => buy(pack.id)}
                   >
-                    Acheter
+                    {t("Acheter")}
                   </Button>
                 </div>
               </article>

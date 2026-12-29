@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { TrashIcon } from "../atoms/NavIcons";
 import { disciplineLabel, fighterInitials, fighterName, formatWeightsShort, isAvailable } from "../../lib/fighters";
 import type { Fighter } from "../../lib/fighters";
+import { plural, t } from "../../i18n";
 
 /**
  * Carte d'un combattant du club (liste « Mes combattants »).
@@ -10,25 +11,25 @@ import type { Fighter } from "../../lib/fighters";
  */
 function FighterCard({ fighter, onDelete }: { fighter: Fighter; onDelete?: (fighter: Fighter) => void }) {
   const available = isAvailable(fighter);
-  const fights = `${fighter.totalFights} combat${fighter.totalFights > 1 ? "s" : ""}`;
-  const info = `${formatWeightsShort(fighter.weightClassesKg)} · ${fighter.age} ans · ${fights}`;
+  const fights = plural(fighter.totalFights, "{n} combat", "{n} combats");
+  const info = `${formatWeightsShort(fighter.weightClassesKg)} · ${plural(fighter.age, "{n} an", "{n} ans")} · ${fights}`;
   const disciplines = fighter.records.map((r) => disciplineLabel(r.discipline)).join(" · ");
   // Seul « Disponible » est affiché : l'absence de mention ne dit rien de plus.
-  const status = available ? <span className="text-[12px] font-bold text-success min-[900px]:text-[13px]">✓ Disponible</span> : null;
+  const status = available ? <span className="text-[12px] font-bold text-success min-[900px]:text-[13px]">{t("✓ Disponible")}</span> : null;
   const edit = (
     <Link
       to={`/profil/combattants/${fighter.id}/modifier`}
-      aria-label={`Modifier ${fighterName(fighter)}`}
+      aria-label={t("Modifier {name}", { name: fighterName(fighter) })}
       className="inline-flex min-h-11 items-center text-[14px] font-bold text-red-deep underline hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
     >
-      Modifier
+      {t("Modifier")}
     </Link>
   );
   const remove = onDelete && (
     <button
       type="button"
       onClick={() => onDelete(fighter)}
-      aria-label={`Supprimer ${fighterName(fighter)}`}
+      aria-label={t("Supprimer {name}", { name: fighterName(fighter) })}
       className="grid size-11 cursor-pointer place-items-center rounded-full bg-transparent p-0 text-ink-muted hover:text-red-deep focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
     >
       <TrashIcon />

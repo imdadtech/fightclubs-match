@@ -12,8 +12,8 @@ import { useAsync } from "../../hooks/useAsync";
 import { createCourse, deleteCourse, getUsage, listCourses, renameCourse } from "../../lib/attendance";
 import type { Course } from "../../lib/attendance";
 import ClubShell from "../search/ClubShell";
-
-const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
+import { plural, t } from "../../i18n";
+import { tx } from "../../i18n/rich";
 
 /** « Présences » : les cours du club, l'appel, et l'accès aux adhérents et aux statistiques. */
 function AttendanceHome() {
@@ -40,13 +40,13 @@ function AttendanceHome() {
       done();
       courses.reload();
     } catch {
-      setError("L'enregistrement a échoué. Réessaie dans un instant.");
+      setError(t("L'enregistrement a échoué. Réessaie dans un instant."));
     }
     setBusy(false);
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return setError("Donne un nom au cours.");
+    if (!name.trim()) return setError(t("Donne un nom au cours."));
     void run(
       () => (editing ? renameCourse(editing.id, name) : createCourse(name)),
       () => setEditing(undefined),
@@ -61,38 +61,38 @@ function AttendanceHome() {
   const nextStep =
     list.length === 0 ? (
       <Button size="lg" className="px-8" onClick={() => open(null)}>
-        Créer un cours
+        {t("Créer un cours")}
       </Button>
     ) : !hasMembers ? (
       <ButtonLink to="/presences/adherents" size="lg" className="px-8">
-        Ajouter des adhérents
+        {t("Ajouter des adhérents")}
       </ButtonLink>
     ) : ready.length === 1 ? (
       <ButtonLink to={`/presences/appel/${ready[0].id}`} size="lg" className="px-8">
-        Faire l'appel
+        {t("Faire l'appel")}
       </ButtonLink>
     ) : undefined;
 
   return (
     <ClubShell compactTop>
       <div className="min-[900px]:hidden">
-        <BackLink to="/profil">Profil</BackLink>
+        <BackLink to="/profil">{t("Profil")}</BackLink>
       </div>
-      <PageHeader title="Présences" subtitle="Fais l'appel à chaque séance et suis l'assiduité de tes adhérents." />
+      <PageHeader title={t("Présences")} subtitle={t("Fais l'appel à chaque séance et suis l'assiduité de tes adhérents.")} />
 
       {saved && <StateMessage>{saved}</StateMessage>}
-      {courses.status === "loading" && <StateMessage>Chargement de tes cours…</StateMessage>}
-      {courses.status === "error" && <StateMessage alert>Impossible de charger tes cours. Recharge la page.</StateMessage>}
+      {courses.status === "loading" && <StateMessage>{t("Chargement de tes cours…")}</StateMessage>}
+      {courses.status === "error" && <StateMessage alert>{t("Impossible de charger tes cours. Recharge la page.")}</StateMessage>}
       {neverCalled && <PresenceIntro action={nextStep} />}
 
       {courses.status === "done" && usage.status !== "loading" && (
         <div className="flex flex-wrap gap-3">
           <ButtonLink to="/presences/adherents" variant="secondary" size="sm">
-            Gérer les adhérents
+            {t("Gérer les adhérents")}
           </ButtonLink>
           {!neverCalled && (
             <ButtonLink to="/presences/statistiques" variant="secondary" size="sm">
-              Voir les statistiques
+              {t("Voir les statistiques")}
             </ButtonLink>
           )}
         </div>
@@ -105,22 +105,22 @@ function AttendanceHome() {
               <div>
                 <h2 className="m-0 font-display text-[20px] leading-6 font-extrabold wrap-break-word">{course.name}</h2>
                 <p className="m-0 text-[14px] leading-5 text-ink-muted">
-                  {plural(course.memberCount, "adhérent")} · {plural(course.sessionCount, "séance")}
+                  {plural(course.memberCount, "{n} adhérent", "{n} adhérents")} · {plural(course.sessionCount, "{n} séance", "{n} séances")}
                 </p>
               </div>
               {course.memberCount > 0 ? (
                 // Pendant la première visite, le bouton principal est celui de la présentation.
                 !(neverCalled && ready.length === 1) && (
                   <ButtonLink to={`/presences/appel/${course.id}`} variant="secondary" size="sm" className="self-start">
-                    Faire l'appel
+                    {t("Faire l'appel")}
                   </ButtonLink>
                 )
               ) : (
-                <p className="m-0 text-[14px] leading-5">Inscris des adhérents à ce cours pour faire l'appel.</p>
+                <p className="m-0 text-[14px] leading-5">{t("Inscris des adhérents à ce cours pour faire l'appel.")}</p>
               )}
               <div className="flex gap-4">
                 <Button variant="subtle" className="min-h-11" onClick={() => open(course)}>
-                  Renommer
+                  {t("Renommer")}
                 </Button>
                 <Button
                   variant="subtle"
@@ -130,7 +130,7 @@ function AttendanceHome() {
                     setDeleting(course);
                   }}
                 >
-                  Supprimer
+                  {t("Supprimer")}
                 </Button>
               </div>
             </li>
@@ -139,29 +139,29 @@ function AttendanceHome() {
       )}
       {list.length > 0 && (
         <Button variant="secondary" size="sm" className="self-start" onClick={() => open(null)}>
-          Ajouter un cours
+          {t("Ajouter un cours")}
         </Button>
       )}
 
       <Modal
         open={editing !== undefined}
         onClose={() => setEditing(undefined)}
-        title={editing ? "Renommer le cours" : "Nouveau cours"}
+        title={editing ? t("Renommer le cours") : t("Nouveau cours")}
         footer={
           <>
             <Button variant="subtle" onClick={() => setEditing(undefined)}>
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button type="submit" form="course-form" disabled={busy}>
-              Enregistrer
+              {t("Enregistrer")}
             </Button>
           </>
         }
       >
         <form id="course-form" onSubmit={submit} noValidate>
           <TextField
-            label="Nom du cours"
-            placeholder="Adultes, boxe anglaise"
+            label={t("Nom du cours")}
+            placeholder={t("Adultes, boxe anglaise")}
             maxLength={60}
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -173,24 +173,24 @@ function AttendanceHome() {
       <Modal
         open={deleting !== null}
         onClose={() => setDeleting(null)}
-        title="Supprimer ce cours ?"
+        title={t("Supprimer ce cours ?")}
         footer={
           <>
             <Button variant="subtle" onClick={() => setDeleting(null)}>
-              Annuler
+              {t("Annuler")}
             </Button>
             <Button
               variant="secondary"
               disabled={busy}
               onClick={() => deleting && void run(() => deleteCourse(deleting.id), () => setDeleting(null))}
             >
-              Supprimer
+              {t("Supprimer")}
             </Button>
           </>
         }
       >
         <p className="m-0 text-[15px] leading-5.5">
-          <strong>{deleting?.name}</strong> disparaît de la liste. Les séances déjà notées restent dans les statistiques.
+          {tx("{name} disparaît de la liste. Les séances déjà notées restent dans les statistiques.", { name: <strong>{deleting?.name}</strong> })}
         </p>
         {error && <StateMessage alert>{error}</StateMessage>}
       </Modal>

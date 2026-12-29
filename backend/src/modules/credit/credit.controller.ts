@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { t, toLocale } from "../../lib/i18n.js";
 import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
 import { logger } from "../../lib/logger.js";
@@ -44,7 +45,7 @@ export async function createCheckout(req: Request, res: Response) {
         price_data: {
           currency: "eur",
           unit_amount: pack.priceCents,
-          product_data: { name: `${pack.credits} crédits FightClubs Match` },
+          product_data: { name: t(toLocale(req.get("X-Locale")), "{credits} crédits FightClubs Match", { credits: pack.credits }) },
         },
       },
     ],
