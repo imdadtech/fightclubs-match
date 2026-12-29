@@ -693,7 +693,6 @@ const es: Record<string, string> = {
   "Élargis l’écart de poids ou invite d’autres clubs.": "Amplía la diferencia de peso o invita a otros clubes.",
   "Prépare les sparrings avec les clubs invités.": "Prepara los sparrings con los clubes invitados.",
   "Élargis l’écart de poids ou invite d’autres clubs pour obtenir plus de sparrings.": "Amplía la diferencia de peso o invita a otros clubes para obtener más sparrings.",
-  "Prépare les sparrings entre ton club et les clubs invités.": "Prepara los sparrings entre tu club y los clubes invitados.",
   "Nom de l'interclub": "Nombre del interclub",
   "Clubs invités": "Clubes invitados",
   "Déjà invités :": "Ya invitados:",
@@ -928,6 +927,11 @@ const es: Record<string, string> = {
   "{n} combattant compatible": "{n} luchador compatible",
   "{n} combattants compatibles": "{n} luchadores compatibles",
   "Trop de tentatives. Réessaie dans quelques minutes.": "Demasiados intentos. Vuelve a intentarlo dentro de unos minutos.",
+  "Mon club participe": "Mi club participa",
+  "Désactive si tu organises sans faire combattre tes boxeurs.": "Desactívalo si organizas sin que combatan tus boxeadores.",
+  "À l'enregistrement, les boxeurs de ton club et leurs sparrings seront retirés.": "Al guardar, se retirarán los boxeadores de tu club y sus sparrings.",
+  "Sans ton club, invite au moins deux clubs.": "Sin tu club, invita al menos a dos clubes.",
+  "Prépare les sparrings entre les clubs participants.": "Prepara los sparrings entre los clubes participantes.",
 };
 
 export default es;
