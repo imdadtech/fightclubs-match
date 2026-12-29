@@ -12,10 +12,16 @@ export const createInterclubSchema = z.object({
   maxWeightGapKg: z.number().min(0).max(50),
   maxAgeCategoryGap: z.number().int().min(0).max(5).default(0),
   guests: z.array(guest).min(1, "Invite au moins un club.").max(10),
+  // Faux quand le club organise sans faire combattre ses boxeurs.
+  includeOwnClub: z.boolean().default(true),
 });
 
-/** Modification après création : les clubs déjà invités restent, on peut seulement en ajouter. */
-export const updateInterclubSchema = createInterclubSchema.omit({ guests: true }).extend({
+/**
+ * Modification après création : les clubs déjà invités restent, on peut seulement en ajouter. L'organisateur peut se
+ * retirer ou revenir (`includeOwnClub` absent : inchangé).
+ */
+export const updateInterclubSchema = createInterclubSchema.omit({ guests: true, includeOwnClub: true }).extend({
+  includeOwnClub: z.boolean().optional(),
   addGuests: z.array(guest).max(10).default([]),
 });
 

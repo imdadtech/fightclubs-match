@@ -693,7 +693,6 @@ const en: Record<string, string> = {
   "Élargis l’écart de poids ou invite d’autres clubs.": "Widen the weight gap or invite other clubs.",
   "Prépare les sparrings avec les clubs invités.": "Prepare sparring with the invited clubs.",
   "Élargis l’écart de poids ou invite d’autres clubs pour obtenir plus de sparrings.": "Widen the weight gap or invite other clubs to get more sparring.",
-  "Prépare les sparrings entre ton club et les clubs invités.": "Prepare sparring between your club and the invited clubs.",
   "Nom de l'interclub": "Interclub name",
   "Clubs invités": "Invited clubs",
   "Déjà invités :": "Already invited:",
@@ -928,6 +927,11 @@ const en: Record<string, string> = {
   "{n} combattant compatible": "{n} matching fighter",
   "{n} combattants compatibles": "{n} matching fighters",
   "Trop de tentatives. Réessaie dans quelques minutes.": "Too many attempts. Try again in a few minutes.",
+  "Mon club participe": "My club takes part",
+  "Désactive si tu organises sans faire combattre tes boxeurs.": "Turn off if you're organising without entering your own boxers.",
+  "À l'enregistrement, les boxeurs de ton club et leurs sparrings seront retirés.": "When you save, your club's boxers and their sparring bouts will be removed.",
+  "Sans ton club, invite au moins deux clubs.": "Without your club, invite at least two clubs.",
+  "Prépare les sparrings entre les clubs participants.": "Prepare sparring between the participating clubs.",
 };
 
 export default en;

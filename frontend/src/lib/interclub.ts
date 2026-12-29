@@ -19,6 +19,8 @@ export interface InterclubClub {
   clubId: string | null;
   name: string;
   boxerCount: number;
+  /** Le club organisateur, quand il participe. */
+  own: boolean;
 }
 
 export interface InterclubSummary {
@@ -96,6 +98,8 @@ export interface InterclubInput {
   maxWeightGapKg: number;
   maxAgeCategoryGap: number;
   guests: GuestInput[];
+  /** Le club organisateur fait combattre ses boxeurs. */
+  includeOwnClub: boolean;
 }
 
 /** Modification : les clubs déjà invités restent, `addGuests` en ajoute. */

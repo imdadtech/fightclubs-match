@@ -5,6 +5,7 @@ import Chip from "../../components/atoms/Chip";
 import BackLink from "../../components/molecules/interclub/InterclubBack";
 import ChoiceGroup from "../../components/molecules/interclub/ChoiceGroup";
 import TextField from "../../components/molecules/form/TextField";
+import ToggleRow from "../../components/molecules/form/ToggleRow";
 import FormCard from "../../components/molecules/interclub/FormCard";
 import ScreenTitle from "../../components/molecules/interclub/ScreenTitle";
 import StateMessage from "../../components/molecules/StateMessage";
@@ -41,7 +42,9 @@ interface InterclubFormProps {
 /** Nom, date, clubs invités, écart de poids maximum : création et modification d'un interclub. */
 function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
   const edit = interclub !== undefined;
-  const invited = interclub?.clubs.slice(1) ?? [];
+  const invited = interclub?.clubs.filter((c) => !c.own) ?? [];
+  const own = interclub?.clubs.find((c) => c.own);
+  const [ownPlays, setOwnPlays] = useState(!edit || own !== undefined);
   const [name, setName] = useState(interclub?.name ?? "");
   const [date, setDate] = useState(interclub?.date ?? "");
   const [guests, setGuests] = useState<Guest[]>([]);
@@ -89,7 +92,9 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = t("Donne un nom à l'interclub.");
     if (!date) next.date = t("Choisis la date de l'interclub.");
-    if (!edit && guests.length === 0) next.guests = t("Invite au moins un club.");
+    // Il faut deux clubs pour opposer des boxeurs.
+    const missing = (ownPlays ? 1 : 2) - invited.length - guests.length;
+    if (missing > 0) next.guests = ownPlays ? t("Invite au moins un club.") : t("Sans ton club, invite au moins deux clubs.");
     if (maxWeightGapKg === null)
       next.weight = t("Indique un écart en kg (0 ou plus).");
     setErrors(next);
@@ -101,6 +106,7 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
       await onSubmit({
         name: name.trim(),
         date,
+        includeOwnClub: ownPlays,
         maxWeightGapKg,
         maxAgeCategoryGap: Number(ageGap),
         guests: guests.map((g) =>
@@ -136,7 +142,7 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
       <ScreenTitle
         title={edit ? t("Modifier l’interclub") : t("Nouvel interclub")}
         subtitle={edit ? t("Élargis l’écart de poids ou invite d’autres clubs.") : t("Prépare les sparrings avec les clubs invités.")}
-        desktopSubtitle={edit ? t("Élargis l’écart de poids ou invite d’autres clubs pour obtenir plus de sparrings.") : t("Prépare les sparrings entre ton club et les clubs invités.")}
+        desktopSubtitle={edit ? t("Élargis l’écart de poids ou invite d’autres clubs pour obtenir plus de sparrings.") : t("Prépare les sparrings entre les clubs participants.")}
       />
       <div className="flex flex-col gap-3.5 min-[900px]:flex-row min-[900px]:items-start min-[900px]:gap-7">
         <FormCard
@@ -160,6 +166,20 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
               onChange={(e) => setDate(e.target.value)}
               error={errors.date}
             />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <ToggleRow
+              title={t("Mon club participe")}
+              subtitle={t("Désactive si tu organises sans faire combattre tes boxeurs.")}
+              checked={ownPlays}
+              onChange={setOwnPlays}
+            />
+            {own && !ownPlays && (
+              <p role="status" className="m-0 text-[14px] leading-5 font-bold text-red-deep">
+                {t("À l'enregistrement, les boxeurs de ton club et leurs sparrings seront retirés.")}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-2 min-[900px]:gap-2.5">
