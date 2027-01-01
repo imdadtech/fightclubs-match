@@ -76,6 +76,11 @@ export function PrivacyText() {
           Datos alojados en Amazon Web Services (AWS), en la región Europa (Fráncfort, Alemania), es decir, dentro de la Unión Europea. En caso de discrepancia, prevalece la versión francesa. Última actualización: 11/2026.
         </p>
       </Section>
+      <Section title="8. Medición de audiencia">
+        <p className="m-0">
+          Solo con tu consentimiento, Google Analytics (Google) mide las páginas vistas y las acciones, sin tu nombre ni tus datos de contacto, para mejorar el servicio. Los datos pueden tratarse fuera de la Unión Europea. Puedes rechazar o cambiar de opinión en cualquier momento con «Medición de audiencia».
+        </p>
+      </Section>
     </>
   );
 }

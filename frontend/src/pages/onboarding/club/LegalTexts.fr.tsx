@@ -103,6 +103,11 @@ export function PrivacyText() {
           européenne. Dernière mise à jour : 11/2026.
         </p>
       </Section>
+      <Section title="8. Mesure d'audience">
+        <p className="m-0">
+          Avec ton accord seulement, Google Analytics (Google) mesure les pages vues et les actions réalisées, sans ton nom ni tes coordonnées, pour améliorer le service. Des données peuvent être traitées hors de l'Union européenne. Tu peux refuser ou changer d'avis à tout moment avec « Mesure d'audience ».
+        </p>
+      </Section>
     </>
   );
 }

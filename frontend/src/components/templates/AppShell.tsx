@@ -6,6 +6,7 @@ import AppLogo from "../atoms/AppLogo";
 import { BellIcon, CalendarIcon, ClipboardIcon, CoinIcon, MegaphoneIcon, ProfileIcon, SearchIcon, UsersIcon } from "../atoms/NavIcons";
 import { t } from "../../i18n";
 import { useFeatures } from "../../hooks/useFeatures";
+import { analyticsConfigured, openConsent } from "../../lib/analytics";
 
 /** `short` : libellé de la barre d'onglets mobile quand le nom entier ne tient pas dans une colonne. */
 const links: { to: string; label: string; short?: string; icon: ReactNode }[] = [
@@ -94,6 +95,11 @@ function AppShell({
           <NavLink to="/guide" className={`flex min-h-11 items-center px-3.5 text-[15px] font-semibold text-ink underline hover:text-ink ${focus}`}>
             {t("Guide d'utilisation")}
           </NavLink>
+          {analyticsConfigured() && (
+            <Button variant="subtle" onClick={openConsent} className="px-3.5">
+              {t("Mesure d'audience")}
+            </Button>
+          )}
           <LanguageSelect className="mb-2 ml-3.5" />
           {clubName && <div className="px-3.5 text-[13px] leading-4.5 text-ink-muted">{clubName}</div>}
           {onLogout && (
@@ -117,6 +123,11 @@ function AppShell({
           {onLogout && mobileLogout && (
             <div className="mt-auto flex flex-none flex-col items-center gap-3 min-[900px]:hidden">
               <LanguageSelect />
+              {analyticsConfigured() && (
+                <Button variant="subtle" onClick={openConsent}>
+                  {t("Mesure d'audience")}
+                </Button>
+              )}
               <Button variant="subtle" onClick={onLogout}>
                 {t("Se déconnecter")}
               </Button>

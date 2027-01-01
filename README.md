@@ -7,3 +7,7 @@ FightClubs met en relation les clubs, entraîneurs, combattants et organisateurs
 ## Frontend
 
 frontend/README.md
+
+## Statistiques
+
+[Firebase Analytics, export BigQuery et tableau de bord](dashboard/README.md) (déployé à part).
