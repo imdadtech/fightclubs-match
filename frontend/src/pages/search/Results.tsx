@@ -1,5 +1,6 @@
 import { Link, Navigate } from "react-router-dom";
 import Chip from "../../components/atoms/Chip";
+import WeightRangeFields from "../../components/molecules/form/WeightRangeFields";
 import OpponentCard from "../../components/molecules/OpponentCard";
 import PageHeader from "../../components/molecules/PageHeader";
 import StateMessage from "../../components/molecules/StateMessage";
@@ -7,13 +8,13 @@ import { useAsync } from "../../hooks/useAsync";
 import {
   DISCIPLINES,
   fighterName,
-  formatWeight,
   formatWeights,
   monthLabel,
   monthName,
   practicedDisciplines,
   searchOpponents,
   searchQuery,
+  searchRange,
   upcomingMonths,
 } from "../../lib/fighters";
 import ClubShell from "./ClubShell";
@@ -25,17 +26,19 @@ const label = "text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase"
 function Results() {
   const { criteria, setCriteria, fighters } = useSearch();
   const search = useAsync(
-    () => (criteria ? searchOpponents(criteria) : Promise.reject(new Error("no criteria"))),
+    () => (criteria && searchRange(criteria) ? searchOpponents(criteria) : Promise.resolve(null)),
     criteria ? searchQuery(criteria) : "none",
+    250,
   );
   if (!criteria) return <Navigate to="/adversaires" replace />;
 
-  const own = search.status === "done" ? search.data.fighter : undefined;
+  const validRange = searchRange(criteria) !== null;
+  const data = validRange && search.status === "done" ? search.data : null;
+  const own = data?.fighter;
   // Disponibilité : le mois souhaité et le suivant ; aucun actif = tous les mois.
   const base = criteria.month || upcomingMonths(1)[0];
   const availability = [base, upcomingMonths(13).find((m) => m > base) ?? base];
-  const weightOptions = [...new Set([...(own?.weightClassesKg ?? []), ...criteria.weights])].sort((a, b) => a - b);
-  const total = search.status === "done" ? search.data.total : undefined;
+  const total = data?.total;
 
   // Seulement les disciplines de ton combattant ; au moins une reste sélectionnée.
   const searcher = fighters.find((f) => f.id === criteria.fighterId);
@@ -50,18 +53,6 @@ function Results() {
       }}
     >
       {d.label}
-    </Chip>
-  ));
-  const weightChips = weightOptions.map((w) => (
-    <Chip
-      key={w}
-      active={criteria.weights.includes(w)}
-      onClick={() => {
-        const weights = criteria.weights.includes(w) ? criteria.weights.filter((x) => x !== w) : [...criteria.weights, w];
-        if (weights.length > 0) setCriteria({ ...criteria, weights });
-      }}
-    >
-      {formatWeight(w)}
     </Chip>
   ));
   const monthChips = availability.map((m) => (
@@ -99,10 +90,12 @@ function Results() {
 
           <div className="flex flex-col gap-2 min-[900px]:gap-5">
             <FilterRow title={t("Disciplines")}>{disciplineChips}</FilterRow>
-            <FilterRow title={t("Catégorie de poids")} mobileTitle={t("Catégorie de poids et disponibilité")} extraMobile={monthChips}>
-              {weightChips}
-            </FilterRow>
-            <FilterRow title={t("Disponibilité")} desktopOnly>{monthChips}</FilterRow>
+            <WeightRangeFields
+              weight={criteria.weight}
+              tolerance={criteria.tolerance}
+              onChange={(patch) => setCriteria({ ...criteria, ...patch })}
+            />
+            <FilterRow title={t("Disponibilité")}>{monthChips}</FilterRow>
           </div>
           <Link
             to="/adversaires"
@@ -115,55 +108,34 @@ function Results() {
         <div className="flex min-w-0 flex-col gap-3 min-[900px]:flex-1 min-[900px]:gap-3.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[15px] font-bold min-[900px]:text-[17px]">
-              {total === undefined ? t("Recherche en cours…") : plural(total, "{n} combattant compatible", "{n} combattants compatibles")}
+              {!validRange
+                ? t("Indique le poids recherché et l'écart toléré.")
+                : total === undefined
+                  ? t("Recherche en cours…")
+                  : plural(total, "{n} combattant compatible", "{n} combattants compatibles")}
             </span>
             <span className="text-[12px] font-medium text-ink-muted min-[900px]:text-[13px]">{t("Triés par compatibilité")}</span>
           </div>
           {search.status === "error" && <StateMessage alert>{t("Impossible de charger les résultats. Réessaie dans un instant.")}</StateMessage>}
-          {search.status === "done" && search.data.total === 0 && (
+          {data?.total === 0 && (
             <StateMessage>
               {criteria.month
                 ? t("Aucun combattant ne correspond pour {month}. Modifie la recherche pour élargir tes critères.", { month: monthLabel(criteria.month) })
                 : t("Aucun combattant ne correspond. Modifie la recherche pour élargir tes critères.")}
             </StateMessage>
           )}
-          {search.status === "done" &&
-            search.data.results.map((r, i) => <OpponentCard key={r.fighter.id} result={r} featured={i === 0} />)}
+          {data?.results.map((r, i) => <OpponentCard key={r.fighter.id} result={r} featured={i === 0} />)}
         </div>
       </div>
     </ClubShell>
   );
 }
 
-function FilterRow({
-  title,
-  mobileTitle,
-  extraMobile,
-  desktopOnly,
-  children,
-}: {
-  title: string;
-  mobileTitle?: string;
-  extraMobile?: React.ReactNode;
-  desktopOnly?: boolean;
-  children: React.ReactNode;
-}) {
+function FilterRow({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className={`flex flex-col gap-2 min-[900px]:gap-2.5 ${desktopOnly ? "hidden min-[900px]:flex" : ""}`}>
-      <span className={label}>
-        {mobileTitle ? (
-          <>
-            <span className="min-[900px]:hidden">{mobileTitle}</span>
-            <span className="hidden min-[900px]:inline">{title}</span>
-          </>
-        ) : (
-          title
-        )}
-      </span>
-      <div className="flex gap-2 overflow-x-auto pb-0.5 min-[900px]:flex-wrap min-[900px]:overflow-visible min-[900px]:pb-0">
-        {children}
-        {extraMobile && <span className="contents min-[900px]:hidden">{extraMobile}</span>}
-      </div>
+    <div className="flex flex-col gap-2 min-[900px]:gap-2.5">
+      <span className={label}>{title}</span>
+      <div className="flex gap-2 overflow-x-auto pb-0.5 min-[900px]:flex-wrap min-[900px]:overflow-visible min-[900px]:pb-0">{children}</div>
     </div>
   );
 }

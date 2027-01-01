@@ -18,8 +18,9 @@ import {
   getOpponent,
   monthName,
   isNearWeight,
+  searchRange,
 } from "../../lib/fighters";
-import type { Fighter, OpponentDetail } from "../../lib/fighters";
+import type { Fighter, OpponentDetail, SearchCriteria } from "../../lib/fighters";
 import { regionOf } from "../../lib/regions";
 import ClubShell from "./ClubShell";
 import { useSearch } from "./useSearch";
@@ -62,10 +63,12 @@ const record = (f: Fighter) => `${f.wins} V · ${f.losses} D`;
 const finishes = (f: Fighter) => `${f.koWins} / ${f.tkoWins}`;
 
 /** Phrase de synthèse construite avec les vraies données des deux combattants. */
-function summary(d: OpponentDetail, month: string): string {
+function summary(d: OpponentDetail, criteria: SearchCriteria): string {
+  const { month } = criteria;
+  const range = searchRange(criteria);
   const parts: string[] = [];
-  if (d.fighter.weightClassesKg.some((w) => isNearWeight(w, d.commonWeightKg)))
-    parts.push(t("Poids compatible (à ±2 kg)"));
+  if (range && isNearWeight(d.commonWeightKg, range.weight, range.tolerance))
+    parts.push(t("Poids dans l'écart toléré"));
   if (d.fighter.discipline === d.opponent.discipline)
     parts.push(t("même discipline"));
   if (Math.abs(d.fighter.fights - d.opponent.fights) <= 4)
@@ -164,9 +167,9 @@ function OpponentProfile() {
   const detail = useAsync(
     () =>
       criteria
-        ? getOpponent(id, criteria.fighterId)
+        ? getOpponent(id, criteria)
         : Promise.reject(new Error("no criteria")),
-    `${id}|${criteria?.fighterId}`,
+    `${id}|${criteria?.fighterId}|${criteria?.weight}|${criteria?.tolerance}`,
   );
   if (!criteria) return <Navigate to="/adversaires" replace />;
 
@@ -308,11 +311,11 @@ function OpponentProfile() {
                 {formatWeight(commonWeightKg)}
               </span>
               <span className="text-[14px] font-semibold text-ink-muted min-[900px]:text-[16px]">
-                {t("catégorie commune")}
+                {t("poids de l'adversaire")}
               </span>
             </div>
             <p className="m-0 text-[14px] leading-5 text-ink-muted min-[900px]:text-[15px] min-[900px]:leading-5.5">
-              {summary(detail.data, criteria.month)}
+              {summary(detail.data, criteria)}
             </p>
           </div>
         </div>

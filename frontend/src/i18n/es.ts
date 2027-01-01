@@ -937,6 +937,13 @@ const es: Record<string, string> = {
   "Tout sélectionner ({count})": "Seleccionar todo ({count})",
   "Sélectionner le sparring {pair}": "Seleccionar el sparring {pair}",
   "{first} contre {second}": "{first} contra {second}",
+  "Poids de l'adversaire (kg)": "Peso del rival (kg)",
+  "Écart toléré (± kg)": "Diferencia tolerada (± kg)",
+  "Indique un écart entre 0 et {MAX_TOLERANCE_KG} kg.": "Indica una diferencia entre 0 y {MAX_TOLERANCE_KG} kg.",
+  "Indique le poids recherché et l'écart toléré.": "Indica el peso buscado y la diferencia tolerada.",
+  "Les adversaires sont proposés autour du poids recherché, dans l'écart toléré.": "Se proponen rivales cerca del peso buscado, dentro de la diferencia tolerada.",
+  "Poids dans l'écart toléré": "Peso dentro de la diferencia tolerada",
+  "poids de l'adversaire": "peso del rival",
 };
 
 export default es;

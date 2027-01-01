@@ -4,7 +4,7 @@ import type { Discipline } from "../../generated/prisma/enums.js";
 import { prisma } from "../../db/prisma.js";
 import { InsufficientCreditsError, isOpponentUnlocked, unlockOpponent } from "../credit/credit.service.js";
 import { toFighterDto, withRelations } from "../fighter/fighter.dto.js";
-import { compare, sharedDiscipline, weightsNear } from "./compatibility.js";
+import { compare, compareToSearch, sharedDiscipline, weightsNear } from "./compatibility.js";
 import { detailQuerySchema, searchQuerySchema } from "./opponent.schemas.js";
 
 const invalid = (res: Response, error: z.ZodError) =>
@@ -34,7 +34,7 @@ export async function searchOpponents(req: Request, res: Response) {
     where: {
       clubId: { not: req.clubId },
       deletedAt: null,
-      weightClassesKg: { hasSome: weightsNear(q.weights) },
+      weightClassesKg: { hasSome: weightsNear([q.weight], q.tolerance) },
       records: {
         some: {
           discipline: { in: q.disciplines },
@@ -52,7 +52,7 @@ export async function searchOpponents(req: Request, res: Response) {
     .map((f) => {
       // Discipline comparée : la première (dans l'ordre de ton combattant) où l'adversaire remplit les critères.
       const discipline = ownOrder.find((d) => f.records.some((r) => r.discipline === d && matches(r)));
-      return { fighter: toFighterDto(f, discipline), ...compare(own, f, discipline, q.weights) };
+      return { fighter: toFighterDto(f, discipline), ...compareToSearch(own, f, discipline, q) };
     })
     .sort((a, b) => Number(b.compatibility === "very") - Number(a.compatibility === "very") || a.gap - b.gap)
     .map(({ gap: _gap, ...r }) => r);
@@ -73,7 +73,11 @@ export async function getOpponent(req: Request, res: Response) {
   if (!(await isOpponentUnlocked(req.clubId!, opponent.id))) return res.status(403).json({ error: "locked" });
 
   const discipline = sharedDiscipline(own, opponent);
-  const { gap: _gap, ...comparison } = compare(own, opponent, discipline);
+  const { weight, tolerance } = parsed.data;
+  const { gap: _gap, ...comparison } =
+    weight !== undefined && tolerance !== undefined
+      ? compareToSearch(own, opponent, discipline, { weight, tolerance })
+      : compare(own, opponent, discipline);
   res.json({ fighter: toFighterDto(own, discipline), opponent: toFighterDto(opponent, discipline), ...comparison });
 }
 

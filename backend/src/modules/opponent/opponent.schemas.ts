@@ -7,6 +7,11 @@ const optionalInt = z.preprocess(
   z.coerce.number().int().min(0).optional(),
 );
 
+/** Poids recherché, au dixième de kg comme les fiches. */
+const weight = z.coerce.number().min(30).max(200).transform((v) => Math.round(v * 10) / 10);
+/** Écart toléré autour du poids recherché (kg). */
+const tolerance = z.coerce.number().min(0).max(20).transform((v) => Math.round(v * 10) / 10);
+
 export const searchQuerySchema = z
   .object({
     fighterId: z.uuid(),
@@ -15,11 +20,8 @@ export const searchQuerySchema = z
       .string()
       .transform((v) => [...new Set(v.split(","))])
       .pipe(z.array(z.enum(Discipline)).min(1)),
-    /** Catégories de poids séparées par des virgules : « 71,75 ». */
-    weights: z
-      .string()
-      .transform((v) => v.split(",").map(Number))
-      .pipe(z.array(z.number().positive()).min(1)),
+    weight,
+    tolerance,
     /** Mois souhaité, « 2026-12 ». */
     month: z.preprocess((v) => (v === "" ? undefined : v), z.string().regex(/^\d{4}-\d{2}$/).optional()),
     maxFights: optionalInt,
@@ -27,4 +29,5 @@ export const searchQuerySchema = z
     maxLosses: optionalInt,
   });
 
-export const detailQuerySchema = z.object({ fighterId: z.uuid() });
+/** Sans poids recherché (fiche ouverte hors recherche), la comparaison se fait avec les poids de ton combattant. */
+export const detailQuerySchema = z.object({ fighterId: z.uuid(), weight: weight.optional(), tolerance: tolerance.optional() });

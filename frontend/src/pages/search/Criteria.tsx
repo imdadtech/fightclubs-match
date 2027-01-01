@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import Button from "../../components/atoms/Buttons";
 import ChipGroup from "../../components/molecules/form/ChipGroup";
+import WeightRangeFields from "../../components/molecules/form/WeightRangeFields";
 import SelectField from "../../components/molecules/form/SelectField";
 import TextField from "../../components/molecules/form/TextField";
 import EmptyState from "../../components/molecules/EmptyState";
@@ -9,15 +10,14 @@ import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
 import {
   DISCIPLINES,
-  WEIGHT_CLASSES_KG,
   criteriaForFighter,
   fighterName,
-  formatWeight,
   formatWeights,
   monthLabel,
   practicedDisciplines,
   searchOpponents,
   searchQuery,
+  searchRange,
   upcomingMonths,
 } from "../../lib/fighters";
 import type { Discipline, Fighter, SearchCriteria } from "../../lib/fighters";
@@ -32,7 +32,7 @@ function Criteria() {
   const { load, fighters, criteria, setCriteria } = useSearch();
   const navigate = useNavigate();
   const search = useAsync(
-    () => (criteria ? searchOpponents(criteria) : Promise.resolve(null)),
+    () => (criteria && searchRange(criteria) ? searchOpponents(criteria) : Promise.resolve(null)),
     criteria ? searchQuery(criteria) : "none",
     250,
   );
@@ -57,11 +57,15 @@ function Criteria() {
   }
 
   const update = (patch: Partial<SearchCriteria>) => setCriteria({ ...criteria, ...patch });
-  const count = search.status === "done" && search.data ? search.data.total : undefined;
-  const disabledReason = count === 0 ? t("Aucun combattant ne correspond : élargis tes critères.") : undefined;
+  const validRange = searchRange(criteria) !== null;
+  const count = validRange && search.status === "done" && search.data ? search.data.total : undefined;
+  const disabledReason = !validRange
+    ? t("Indique le poids recherché et l'écart toléré.")
+    : count === 0
+      ? t("Aucun combattant ne correspond : élargis tes critères.")
+      : undefined;
   const canSearch = count !== undefined && count > 0;
   const submit = () => navigate("/adversaires/resultats");
-  const weightOptions = [...new Set([...WEIGHT_CLASSES_KG, ...criteria.weights])].sort((a, b) => a - b);
 
   return (
     <ClubShell
@@ -116,17 +120,11 @@ function Criteria() {
             className="min-[900px]:col-span-2"
           />
 
-          <ChipGroup
+          <WeightRangeFields
             className="min-[900px]:col-span-2"
-            labelGap="gap-1.5 min-[900px]:gap-2"
-            label={t("Catégories de poids")}
-            hint={t("(plusieurs choix)")}
-            options={weightOptions.map(formatWeight)}
-            value={criteria.weights.map(formatWeight)}
-            onChange={(labels) => {
-              const weights = weightOptions.filter((w) => labels.includes(formatWeight(w)));
-              if (weights.length > 0) update({ weights });
-            }}
+            weight={criteria.weight}
+            tolerance={criteria.tolerance}
+            onChange={update}
           />
 
           <SelectField
@@ -164,7 +162,7 @@ function Criteria() {
             {disabledReason && <p className="m-0 text-[13px] leading-4.5 font-bold text-red-deep">{disabledReason}</p>}
           </div>
           <p className="m-0 text-[13px] leading-4.5 text-ink-muted">
-            {t("Les adversaires sont proposés à ±2 kg des poids choisis.")}
+            {t("Les adversaires sont proposés autour du poids recherché, dans l'écart toléré.")}
           </p>
         </aside>
       </div>

@@ -30,7 +30,16 @@ export function parseWeight(input: string): number | null {
 
 /** Écart de poids toléré pour apparier deux combattants (kg), comme côté API. */
 export const WEIGHT_TOLERANCE_KG = 2;
-export const isNearWeight = (a: number, b: number) => Math.abs(a - b) <= WEIGHT_TOLERANCE_KG + 1e-9;
+export const isNearWeight = (a: number, b: number, tolerance = WEIGHT_TOLERANCE_KG) => Math.abs(a - b) <= tolerance + 1e-9;
+
+export const MAX_TOLERANCE_KG = 20;
+
+/** Écart toléré saisi (« 2 », « 1,5 ») → nombre ; `null` si la saisie n'est pas valide. */
+export function parseTolerance(input: string): number | null {
+  const kg = Number(input.trim().replace(",", "."));
+  if (!input.trim() || !Number.isFinite(kg) || kg < 0 || kg > MAX_TOLERANCE_KG) return null;
+  return Math.round(kg * 10) / 10;
+}
 
 export const formatWeights = (kgs: number[]) => kgs.map(formatWeight).join(" / ");
 
@@ -133,7 +142,9 @@ export interface SearchCriteria {
   fighterId: string;
   /** Disciplines recherchées, parmi celles que ton combattant pratique (au moins une). */
   disciplines: Discipline[];
-  weights: number[];
+  /** Poids de l'adversaire recherché et écart toléré (kg), tels que saisis. */
+  weight: string;
+  tolerance: string;
   /** « 2026-12 » ; vide = pas de date. */
   month: string;
   /** Champs facultatifs : chaîne vide = pas de limite. */
@@ -168,15 +179,26 @@ export const practicedDisciplines = (f: Pick<Fighter, "records">): Discipline[] 
 export const criteriaForFighter = (fighter: Fighter, month = ""): SearchCriteria => ({
   fighterId: fighter.id,
   disciplines: practicedDisciplines(fighter),
-  weights: fighter.weightClassesKg,
+  weight: String(fighter.weightClassesKg[0] ?? ""),
+  tolerance: String(WEIGHT_TOLERANCE_KG),
   month,
   maxFights: "",
   minWins: "",
   maxLosses: "",
 });
 
+/** Poids recherché et écart toléré ; `null` tant que la saisie n'est pas valide (pas de recherche). */
+export function searchRange(c: Pick<SearchCriteria, "weight" | "tolerance">) {
+  const weight = parseWeight(c.weight);
+  const tolerance = parseTolerance(c.tolerance);
+  return weight === null || tolerance === null ? null : { weight, tolerance };
+}
+
 export function searchQuery(c: SearchCriteria): string {
-  const params = new URLSearchParams({ fighterId: c.fighterId, disciplines: c.disciplines.join(","), weights: c.weights.join(",") });
+  const params = new URLSearchParams({ fighterId: c.fighterId, disciplines: c.disciplines.join(",") });
+  const range = searchRange(c);
+  params.set("weight", String(range?.weight ?? c.weight));
+  params.set("tolerance", String(range?.tolerance ?? c.tolerance));
   if (c.month) params.set("month", c.month);
   for (const [key, value] of [["maxFights", c.maxFights], ["minWins", c.minWins], ["maxLosses", c.maxLosses]] as const) {
     if (value.trim()) params.set(key, value.trim());
@@ -201,8 +223,15 @@ export const submitInvite = (token: string, input: FighterInput) =>
     body: { ...input, consent: true },
   });
 export const searchOpponents = (c: SearchCriteria) => api<SearchResponse>(`/opponents?${searchQuery(c)}`);
-export const getOpponent = (id: string, fighterId: string) =>
-  api<OpponentDetail>(`/opponents/${id}?fighterId=${encodeURIComponent(fighterId)}`);
+export const getOpponent = (id: string, c: SearchCriteria) => {
+  const range = searchRange(c);
+  const params = new URLSearchParams({ fighterId: c.fighterId });
+  if (range) {
+    params.set("weight", String(range.weight));
+    params.set("tolerance", String(range.tolerance));
+  }
+  return api<OpponentDetail>(`/opponents/${id}?${params}`);
+};
 
 export type ProposalStatus = "PENDING" | "ACCEPTED" | "DECLINED";
 
