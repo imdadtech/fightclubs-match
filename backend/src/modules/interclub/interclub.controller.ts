@@ -12,6 +12,7 @@ import {
   updateBoxerSchema,
   updateInterclubSchema,
   updateSparringSchema,
+  validateSparringsSchema,
 } from "./interclub.schemas.js";
 
 type Boxer = InterclubBoxer & { participant: InterclubClub };
@@ -416,6 +417,30 @@ export async function updateSparring(req: Request, res: Response) {
     }
   });
   if (error) return res.status(error === "opponent_not_found" ? 404 : 409).json({ error });
+  res.json(await loadSparrings(interclub));
+}
+
+/**
+ * Valide plusieurs sparrings d'un coup. Ceux déjà validés gardent leur numéro ; les nouveaux sont numérotés à la
+ * suite, dans l'ordre de la liste. Un id disparu entre-temps (propositions recalculées) est ignoré.
+ */
+export async function validateSparrings(req: Request, res: Response) {
+  const interclub = await findOwn(req);
+  if (!interclub) return res.status(404).json({ error: "interclub_not_found" });
+  const parsed = validateSparringsSchema.safeParse(req.body);
+  if (!parsed.success) return validation(res, parsed.error);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${interclub.id}))`;
+    const pending = await tx.sparring.findMany({
+      where: { id: { in: parsed.data.ids }, interclubId: interclub.id, validatedAt: null },
+      select: { id: true },
+      orderBy: { createdAt: "asc" },
+    });
+    // Une milliseconde d'écart : le numéro suit l'ordre de validation.
+    const now = Date.now();
+    for (const [i, s] of pending.entries()) await tx.sparring.update({ where: { id: s.id }, data: { validatedAt: new Date(now + i) } });
+  });
   res.json(await loadSparrings(interclub));
 }
 

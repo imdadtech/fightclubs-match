@@ -133,6 +133,7 @@ export const updateSparring = (id: string, sparringId: string, body: { validated
   api<SparringList>(`/interclubs/${id}/sparrings/${sparringId}`, { method: "PATCH", body });
 export const createSparring = (id: string, boxerAId: string, boxerBId: string) =>
   api<SparringList>(`/interclubs/${id}/sparrings`, { method: "POST", body: { boxerAId, boxerBId } });
+export const validateSparrings = (id: string, ids: string[]) => api<SparringList>(`/interclubs/${id}/sparrings/validate`, { method: "POST", body: { ids } });
 export interface Candidates {
   subject: Boxer;
   candidates: Candidate[];

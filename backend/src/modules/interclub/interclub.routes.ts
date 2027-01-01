@@ -16,6 +16,7 @@ import {
   updateBoxer,
   updateInterclub,
   updateSparring,
+  validateSparrings,
 } from "./interclub.controller.js";
 
 export const interclubRouter = Router();
@@ -34,5 +35,6 @@ interclubRouter.get("/:id/boxers/:boxerId/candidates", listBoxerCandidates);
 interclubRouter.get("/:id/sparrings", listSparrings);
 interclubRouter.post("/:id/sparrings", createSparring);
 interclubRouter.post("/:id/sparrings/refresh", refreshSparrings);
+interclubRouter.post("/:id/sparrings/validate", validateSparrings);
 interclubRouter.patch("/:id/sparrings/:sparringId", updateSparring);
 interclubRouter.get("/:id/sparrings/:sparringId/candidates", listCandidates);
