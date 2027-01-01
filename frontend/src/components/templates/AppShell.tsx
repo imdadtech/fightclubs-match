@@ -123,11 +123,6 @@ function AppShell({
           {onLogout && mobileLogout && (
             <div className="mt-auto flex flex-none flex-col items-center gap-3 min-[900px]:hidden">
               <LanguageSelect />
-              {analyticsConfigured() && (
-                <Button variant="subtle" onClick={openConsent}>
-                  {t("Mesure d'audience")}
-                </Button>
-              )}
               <Button variant="subtle" onClick={onLogout}>
                 {t("Se déconnecter")}
               </Button>
