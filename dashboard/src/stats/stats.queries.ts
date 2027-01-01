@@ -8,9 +8,12 @@ import { findDataset } from "./stats.dataset.js";
 import type { Dataset } from "./stats.dataset.js";
 
 const bigquery = new BigQuery({ projectId: config.GOOGLE_CLOUD_PROJECT });
-// Bornes sur le suffixe : seules les tables de la période sont lues, et les tables `intraday_` sont exclues.
-const period = `_TABLE_SUFFIX BETWEEN FORMAT_DATE('%Y%m%d', DATE_SUB(CURRENT_DATE('Europe/Paris'), INTERVAL @days DAY))
-  AND FORMAT_DATE('%Y%m%d', CURRENT_DATE('Europe/Paris'))`;
+// Bornes sur le suffixe : seules les tables de la période sont lues. Le jour en cours n'existe que dans
+// `events_intraday_AAAAMMJJ` (export en flux) ; Google supprime cette table quand celle du jour est complète.
+const from = `FORMAT_DATE('%Y%m%d', DATE_SUB(CURRENT_DATE('Europe/Paris'), INTERVAL @days DAY))`;
+const to = `FORMAT_DATE('%Y%m%d', CURRENT_DATE('Europe/Paris'))`;
+const period = `(_TABLE_SUFFIX BETWEEN ${from} AND ${to}
+  OR _TABLE_SUFFIX BETWEEN CONCAT('intraday_', ${from}) AND CONCAT('intraday_', ${to}))`;
 
 async function run<T>(query: string, days: number, { location }: Dataset): Promise<T[]> {
   const [rows] = await bigquery.query({
