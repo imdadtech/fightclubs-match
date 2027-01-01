@@ -1,22 +1,32 @@
 import { locale, LOCALES, setLocale, t } from "../../i18n";
-import type { Locale } from "../../i18n";
 
-/** Choix de la langue du site ; la page est rechargée dans la nouvelle langue. */
+/** Choix de la langue du site (FR, EN, ES) ; la page est rechargée dans la nouvelle langue. */
 function LanguageSelect({ className = "" }: { className?: string }) {
   return (
-    <select
+    <div
+      role="group"
       aria-label={t("Langue")}
-      value={locale}
-      onChange={(e) => setLocale(e.target.value as Locale)}
-      className={`!w-auto flex-none !text-[14px] ${className}`}
+      className={`inline-flex flex-none gap-0.5 rounded-pill border border-line-strong p-0.5 ${className}`}
       data-no-print
     >
       {LOCALES.map((l) => (
-        <option key={l.value} value={l.value} lang={l.value}>
-          {l.label}
-        </option>
+        <button
+          key={l.value}
+          type="button"
+          lang={l.value}
+          aria-label={l.label}
+          aria-pressed={l.value === locale}
+          onClick={() => l.value !== locale && setLocale(l.value)}
+          className={
+            "h-7 min-w-8 cursor-pointer rounded-pill border-0 px-1.5 text-[12px] font-bold uppercase " +
+            "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink " +
+            (l.value === locale ? "bg-ink text-canvas" : "bg-transparent text-ink-muted hover:text-ink")
+          }
+        >
+          {l.value}
+        </button>
       ))}
-    </select>
+    </div>
   );
 }
 
