@@ -1,9 +1,5 @@
-import LanguageSelect from "../../components/molecules/LanguageSelect";
 import { useEffect, useState } from "react";
-import { ButtonLink } from "../../components/atoms/Buttons";
-import AppLogo from "../../components/atoms/AppLogo";
-import HamburgerMenu from "../../components/molecules/HamburgerMenu";
-import type { MenuItem } from "../../components/molecules/HamburgerMenu";
+import SiteHeader from "../../components/templates/SiteHeader";
 import EventCard from "../../components/molecules/event/EventCard";
 import EventFilters from "../../components/molecules/event/EventFilters";
 import EmptyState from "../../components/molecules/EmptyState";
@@ -16,25 +12,12 @@ import {
   listFeaturedEvents,
 } from "../../lib/events";
 import type { EventFilter } from "../../lib/events";
-import { useAuth } from "../auth/useAuth";
 import { t } from "../../i18n";
 
 /** Page d'accueil publique : les événements des clubs mis en avant, du plus proche au plus lointain. */
 function Home() {
-  const { auth } = useAuth();
   const events = useAsync(listFeaturedEvents, "featured");
   const [filter, setFilter] = useState<EventFilter>(NO_EVENT_FILTER);
-  const signedIn = auth.status === "signed-in";
-  // Mêmes liens que l'en-tête desktop ; sur petit écran, ils tiennent dans le menu hamburger.
-  const menuItems: MenuItem[] = [
-    { to: "/guide", label: t("Guide") },
-    ...(signedIn
-      ? [{ to: "/profil", label: t("Mon espace"), primary: true }]
-      : [
-          { to: "/login", label: t("Se connecter") },
-          { to: "/onboarding", label: t("S'inscrire"), primary: true },
-        ]),
-  ];
   const visible =
     events.status === "done" ? filterEvents(events.data, filter) : [];
   const shown = visible.map((e) => e.id).join(",");
@@ -46,48 +29,7 @@ function Home() {
 
   return (
     <div className="min-h-screen-app bg-canvas text-ink">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6">
-        <AppLogo className="text-[22px] sm:text-[26px]" />
-        {auth.status !== "loading" && (
-          <>
-            <div className="hidden items-center gap-3 sm:flex">
-              <LanguageSelect />
-              <ButtonLink
-                to="/guide"
-                variant="subtle"
-                size="sm"
-                className="px-2 whitespace-nowrap"
-              >
-                {t("Guide")}
-              </ButtonLink>
-              {signedIn ? (
-                <ButtonLink to="/profil" size="sm">
-                  {t("Mon espace")}
-                </ButtonLink>
-              ) : (
-                <>
-                  <ButtonLink
-                    to="/login"
-                    variant="subtle"
-                    size="sm"
-                    className="px-2 whitespace-nowrap"
-                  >
-                    {t("Se connecter")}
-                  </ButtonLink>
-                  <ButtonLink
-                    to="/onboarding"
-                    size="sm"
-                    className="px-3.5 whitespace-nowrap"
-                  >
-                    {t("S'inscrire")}
-                  </ButtonLink>
-                </>
-              )}
-            </div>
-            <HamburgerMenu className="sm:hidden" items={menuItems} />
-          </>
-        )}
-      </header>
+      <SiteHeader />
 
       <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pt-3 pb-12 sm:px-8 min-[900px]:gap-7 min-[900px]:pt-8">
         <div>
