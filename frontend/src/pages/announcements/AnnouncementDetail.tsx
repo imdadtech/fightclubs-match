@@ -101,7 +101,7 @@ function AnnouncementDetail() {
 
   const viewProfile = own
     ? (r: AnnouncementResponse) => {
-        setCriteria({ ...criteriaForFighter(own), disciplines: [a.discipline], weights: [a.weightClassKg] });
+        setCriteria({ ...criteriaForFighter(own), disciplines: [a.discipline], weight: String(a.weightClassKg) });
         navigate(`/adversaires/${r.fighter.id}`, { state: { back: { to: `/annonces/${a.id}`, label: t("Mon annonce") } } });
       }
     : undefined;

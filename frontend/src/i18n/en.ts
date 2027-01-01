@@ -937,6 +937,13 @@ const en: Record<string, string> = {
   "Tout sélectionner ({count})": "Select all ({count})",
   "Sélectionner le sparring {pair}": "Select the sparring bout {pair}",
   "{first} contre {second}": "{first} vs {second}",
+  "Poids de l'adversaire (kg)": "Opponent weight (kg)",
+  "Écart toléré (± kg)": "Allowed difference (± kg)",
+  "Indique un écart entre 0 et {MAX_TOLERANCE_KG} kg.": "Enter a difference between 0 and {MAX_TOLERANCE_KG} kg.",
+  "Indique le poids recherché et l'écart toléré.": "Enter the weight you want and the allowed difference.",
+  "Les adversaires sont proposés autour du poids recherché, dans l'écart toléré.": "Opponents are suggested around the weight you want, within the allowed difference.",
+  "Poids dans l'écart toléré": "Weight within the allowed difference",
+  "poids de l'adversaire": "opponent's weight",
 };
 
 export default en;
