@@ -5,6 +5,7 @@ import Button from "../atoms/Buttons";
 import AppLogo from "../atoms/AppLogo";
 import { BellIcon, CalendarIcon, ClipboardIcon, CoinIcon, MegaphoneIcon, ProfileIcon, SearchIcon, UsersIcon } from "../atoms/NavIcons";
 import { t } from "../../i18n";
+import { useFeatures } from "../../hooks/useFeatures";
 
 /** `short` : libellé de la barre d'onglets mobile quand le nom entier ne tient pas dans une colonne. */
 const links: { to: string; label: string; short?: string; icon: ReactNode }[] = [
@@ -17,8 +18,7 @@ const links: { to: string; label: string; short?: string; icon: ReactNode }[] = 
   { to: "/credits", label: t("Crédits"), icon: <CoinIcon /> },
 ];
 
-/** Liens de la seule barre latérale : la barre d'onglets mobile est pleine, on y accède depuis « Profil ». */
-const sidebarLinks = [links[0], { to: "/presences", label: t("Présences"), icon: <ClipboardIcon /> }, ...links.slice(1)];
+const attendanceLink = { to: "/presences", label: t("Présences"), icon: <ClipboardIcon /> };
 
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink";
 
@@ -67,6 +67,10 @@ function AppShell({
   onLogout,
   mobileLogout,
 }: AppShellProps) {
+  const credits = useFeatures()?.credits ?? false;
+  const tabs = credits ? links : links.filter((l) => l.to !== "/credits");
+  // La barre d'onglets mobile est pleine : « Présences » n'est que dans la barre latérale (et accessible depuis « Profil »).
+  const sidebarLinks = [tabs[0], attendanceLink, ...tabs.slice(1)];
   return (
     <div className="flex h-screen-app flex-col overflow-hidden bg-canvas text-ink min-[900px]:flex-row">
       <aside className="hidden w-65 flex-none flex-col gap-6 border-r border-line bg-surface-raised px-5 py-8 min-[900px]:flex">
@@ -136,7 +140,7 @@ function AppShell({
             className="flex flex-none border-t border-line bg-surface-raised pb-1 min-[900px]:hidden"
             aria-label={t("Navigation principale")}
           >
-            {links.map(({ to, label, short, icon }) => (
+            {tabs.map(({ to, label, short, icon }) => (
               <NavLink
                 key={to}
                 to={to}

@@ -106,6 +106,8 @@ jobs:
         env:
           TF_VAR_frontend_url: ${{ vars.FRONTEND_URL }}
           TF_VAR_mail_from: ${{ vars.MAIL_FROM }}
+          # Variable GitHub à créer avec « true » pour réactiver les crédits.
+          TF_VAR_credits_enabled: ${{ vars.CREDITS_ENABLED || 'false' }}
           TF_VAR_image_tag: ${{ github.sha }}
         run: |
           terraform init -input=false

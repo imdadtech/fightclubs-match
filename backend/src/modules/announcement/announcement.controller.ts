@@ -4,6 +4,7 @@ import { prisma } from "../../db/prisma.js";
 import { isOpponentUnlocked, unlockedFighterIds } from "../credit/credit.service.js";
 import { toFighterDto, withLockedClub, withRelations } from "../fighter/fighter.dto.js";
 import { mailClub } from "../notification/mail.js";
+import { creditsEnabled } from "../feature/feature.flags.js";
 import { formatDate, formatKg, t } from "../../lib/i18n.js";
 import { notifyClub } from "../notification/push.js";
 import {
@@ -93,7 +94,9 @@ function mailResponse(
   return mailClub(a.clubId, (l) => ({
     subject: t(l, "Nouvelle réponse à votre annonce : {name}", { name }),
     title: t(l, "Un club vous propose un combat"),
-    intro: t(l, "Un club répond à votre annonce en vous proposant un combattant. Consultez son profil, puis acceptez ou déclinez. Le club et ses coordonnées se débloquent avec 1 crédit."),
+    intro: creditsEnabled()
+      ? t(l, "Un club répond à votre annonce en vous proposant un combattant. Consultez son profil, puis acceptez ou déclinez. Le club et ses coordonnées se débloquent avec 1 crédit.")
+      : t(l, "Un club répond à votre annonce en vous proposant un combattant. Consultez son profil, puis acceptez ou déclinez."),
     details: [
       t(l, "Combattant proposé : {name} ({weights})", { name, weights: fighter.weightClassesKg.map((kg) => formatKg(l, kg)).join(" / ") }),
       t(l, "Date du combat : {date}", { date: formatDate(l, a.fightDate) }),

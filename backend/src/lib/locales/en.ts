@@ -43,6 +43,7 @@ const en: Record<string, string> = {
   "Nouvelle réponse à ton annonce": "New reply to your listing",
   "Nouvelle proposition de combat": "New fight proposal",
   "{credits} crédits FightClubs Match": "{credits} FightClubs Match credits",
+  "Un club répond à votre annonce en vous proposant un combattant. Consultez son profil, puis acceptez ou déclinez.": "A club replied to your listing by proposing a fighter. View the profile, then accept or decline.",
 };
 
 export default en;

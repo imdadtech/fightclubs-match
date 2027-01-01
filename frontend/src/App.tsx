@@ -18,6 +18,7 @@ import Guide from "./pages/guide/Guide";
 import Home from "./pages/home/Home";
 import CreditsHistory from "./pages/credits/History";
 import CreditsPricing from "./pages/credits/Pricing";
+import RequireCredits from "./pages/credits/RequireCredits";
 import AddFighter from "./pages/fighters/AddFighter";
 import EditFighter from "./pages/fighters/EditFighter";
 import FighterLink from "./pages/fighters/FighterLink";
@@ -71,9 +72,11 @@ function App() {
             <Route path="/adversaires/:id" element={<OpponentProfile />} />
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/notifications/:id" element={<Contact />} />
-            <Route path="/credits" element={<Credits />} />
-            <Route path="/credits/tarifs" element={<CreditsPricing />} />
-            <Route path="/credits/historique" element={<CreditsHistory />} />
+            <Route element={<RequireCredits />}>
+              <Route path="/credits" element={<Credits />} />
+              <Route path="/credits/tarifs" element={<CreditsPricing />} />
+              <Route path="/credits/historique" element={<CreditsHistory />} />
+            </Route>
             <Route path="/interclubs" element={<InterclubList />} />
             <Route path="/interclubs/nouveau" element={<InterclubCreate />} />
             <Route path="/interclubs/:id/modifier" element={<InterclubEdit />} />
