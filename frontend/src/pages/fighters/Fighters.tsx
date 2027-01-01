@@ -6,6 +6,7 @@ import FighterCard from "../../components/molecules/FighterCard";
 import Modal from "../../components/molecules/Modal";
 import PageHeader from "../../components/molecules/PageHeader";
 import StateMessage from "../../components/molecules/StateMessage";
+import { analyticsConfigured, openConsent } from "../../lib/analytics";
 import { createInvite, deleteFighter, fighterName } from "../../lib/fighters";
 import type { Fighter } from "../../lib/fighters";
 import { useAuth } from "../auth/useAuth";
@@ -99,6 +100,12 @@ function Fighters() {
       </ButtonLink>
 
       <ClubInfoCard />
+
+      {analyticsConfigured() && (
+        <Button variant="subtle" onClick={openConsent} className="flex-none self-start">
+          {t("Mesure d'audience")}
+        </Button>
+      )}
 
       {load.status === "loading" && <StateMessage>{t("Chargement de tes combattants…")}</StateMessage>}
       {load.status === "error" && <StateMessage alert>{t("Impossible de charger tes combattants. Recharge la page.")}</StateMessage>}
