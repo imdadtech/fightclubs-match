@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { t, toLocale } from "../../lib/i18n.js";
 import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
+import { creditsEnabled } from "../feature/feature.flags.js";
 import { logger } from "../../lib/logger.js";
 import { CREDIT_PACKS, OPPONENT_DETAIL_COST, findPack } from "./credit.packs.js";
 import { checkoutSchema, confirmSchema } from "./credit.schemas.js";
@@ -28,6 +29,8 @@ export async function getHistory(req: Request, res: Response) {
 
 /** Crée une session Stripe Checkout pour un lot et renvoie l'URL de paiement. */
 export async function createCheckout(req: Request, res: Response) {
+  // La confirmation et le webhook restent ouverts : un paiement déjà engagé doit être crédité.
+  if (!creditsEnabled()) return res.status(404).json({ error: "credits_disabled" });
   const parsed = checkoutSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "validation", issues: z.flattenError(parsed.error) });
   const pack = findPack(parsed.data.packId);

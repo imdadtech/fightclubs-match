@@ -112,6 +112,7 @@ module "cloud_run" {
     { name = "FRONTEND_URL", value = var.frontend_url },
     { name = "POSTER_BUCKET", value = google_storage_bucket.posters.name },
     { name = "MAIL_FROM", value = var.mail_from },
+    { name = "CREDITS_ENABLED", value = var.credits_enabled },
   ]
 
   env_secret_vars = concat(

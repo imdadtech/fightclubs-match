@@ -26,7 +26,7 @@ export interface GuideSection {
 }
 
 /** Contenu du guide utilisateur. Les règles décrites ici doivent rester celles de l'application. */
-export const GUIDE_SECTIONS: GuideSection[] = [
+export const guideSections = (credits: boolean): GuideSection[] => [
   {
     id: "demarrer",
     title: t("Démarrer"),
@@ -58,7 +58,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     steps: [
       { text: t("Dans « Adversaires », choisis ton combattant : ses critères sont préremplis (discipline, poids, expérience). Ajuste-les si besoin."), image: { src: "/guide/adversaires-criteres.png", alt: t("Écran Trouver un adversaire avec les critères préremplis pour le combattant choisi") } },
       { text: t("Parcours les résultats, puis ouvre une fiche pour voir le détail."), image: { src: "/guide/adversaires-resultats.png", alt: t("Liste des combattants compatibles, avec leur catégorie de poids et leur niveau de compatibilité") } },
-      { text: t("La fiche détaillée se débloque avec 1 crédit, une seule fois : elle reste ensuite accessible.") },
+      ...(credits ? [{ text: t("La fiche détaillée se débloque avec 1 crédit, une seule fois : elle reste ensuite accessible.") }] : []),
       { text: t("Clique sur « Proposer ce combat ». Le club adverse est prévenu.") },
       { text: t("Suis la réponse dans « Notifications ». Quand le club accepte, ses coordonnées s'affichent pour organiser le combat.") },
     ],
@@ -71,7 +71,11 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       { text: t("Dans « Annonces », crée une nouvelle annonce. Choisis un combattant pour lui chercher un adversaire, ou « Aucun combattant précis » pour chercher un combattant (gala, tournoi…)."), image: { src: "/guide/annonce-formulaire.png", alt: t("Formulaire Nouvelle annonce avec le nombre de clubs qui la recevront") } },
       { text: t("Indique la discipline, la catégorie de poids, la date, le lieu et, si tu veux, l'expérience demandée et la bourse. Le formulaire annonce combien de clubs seront prévenus.") },
       { text: t("À la publication, chaque club compatible reçoit un e-mail et une notification.") },
-      { text: t("Les clubs répondent en proposant un combattant. Tu vois son profil, mais pas son club : débloque-le avec 1 crédit pour voir le club et ses coordonnées. Accepte ou décline chaque réponse.") },
+      {
+        text: credits
+          ? t("Les clubs répondent en proposant un combattant. Tu vois son profil, mais pas son club : débloque-le avec 1 crédit pour voir le club et ses coordonnées. Accepte ou décline chaque réponse.")
+          : t("Les clubs répondent en proposant un combattant. Tu vois son club et son profil. Accepte ou décline chaque réponse."),
+      },
       { text: t("Quand l'affaire est réglée, clôture l'annonce : adversaire trouvé, combat annulé ou autre raison."), image: { src: "/guide/annonce-detail.png", alt: t("Détail d'une annonce active avec le bouton Clôturer l'annonce et le rappel qu'elle ne se modifie pas") } },
     ],
     tips: [
@@ -123,14 +127,18 @@ export const GUIDE_SECTIONS: GuideSection[] = [
       t("Le suivi des présences est gratuit."),
     ],
   },
-  {
-    id: "credits",
-    title: t("Les crédits"),
-    summary: t("Les crédits servent à débloquer la fiche détaillée d'un adversaire."),
-    steps: [
-      { text: t("Chaque fiche détaillée coûte 1 crédit, une seule fois.") },
-      { text: t("Dans « Crédits », consulte ton solde et ton historique, et achète un lot de crédits par carte bancaire."), image: { src: "/guide/credits.png", alt: t("Écran Crédits avec le solde, l'achat et l'historique") } },
-    ],
-    tips: [t("Publier une annonce, répondre à une annonce et organiser un interclub ne coûtent aucun crédit. Seul le déblocage coûte 1 crédit : celui d'une fiche détaillée, ou celui du club d'un combattant proposé en réponse à ton annonce.")],
-  },
+  ...(credits
+    ? [
+      {
+        id: "credits",
+        title: t("Les crédits"),
+        summary: t("Les crédits servent à débloquer la fiche détaillée d'un adversaire."),
+        steps: [
+          { text: t("Chaque fiche détaillée coûte 1 crédit, une seule fois.") },
+          { text: t("Dans « Crédits », consulte ton solde et ton historique, et achète un lot de crédits par carte bancaire."), image: { src: "/guide/credits.png", alt: t("Écran Crédits avec le solde, l'achat et l'historique") } },
+        ],
+        tips: [t("Publier une annonce, répondre à une annonce et organiser un interclub ne coûtent aucun crédit. Seul le déblocage coûte 1 crédit : celui d'une fiche détaillée, ou celui du club d'un combattant proposé en réponse à ton annonce.")],
+      },
+      ]
+    : []),
 ];

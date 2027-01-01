@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { prisma } from "../../db/prisma.js";
+import { creditsEnabled } from "../feature/feature.flags.js";
 import { OPPONENT_DETAIL_COST, findPack } from "./credit.packs.js";
 
 export class InsufficientCreditsError extends Error {
@@ -15,12 +16,14 @@ export async function getBalance(clubId: string): Promise<number> {
   return club.credits;
 }
 
+/** Crédits désactivés : tout est débloqué, sans rien débiter ni enregistrer. */
 export const isOpponentUnlocked = async (clubId: string, fighterId: string) =>
-  Boolean(await prisma.opponentUnlock.findUnique({ where: { clubId_fighterId: { clubId, fighterId } } }));
+  !creditsEnabled() || Boolean(await prisma.opponentUnlock.findUnique({ where: { clubId_fighterId: { clubId, fighterId } } }));
 
 /** Parmi ces combattants, ceux que le club a débloqués. */
 export async function unlockedFighterIds(clubId: string, fighterIds: string[]): Promise<Set<string>> {
   if (fighterIds.length === 0) return new Set();
+  if (!creditsEnabled()) return new Set(fighterIds);
   const rows = await prisma.opponentUnlock.findMany({ where: { clubId, fighterId: { in: fighterIds } }, select: { fighterId: true } });
   return new Set(rows.map((r) => r.fighterId));
 }

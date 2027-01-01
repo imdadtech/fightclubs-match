@@ -122,9 +122,12 @@ test("captures du guide", async ({ browser }) => {
   await page.getByLabel("Date", { exact: true }).fill(inDays(40));
   await page.getByRole("button", { name: "Boxe anglaise" }).click();
   await shot(page, "evenement-formulaire");
-  await page.goto("/credits");
-  await expect(page.getByText(/crédit/i).first()).toBeVisible();
-  await shot(page, "credits");
+  // Les crédits sont derrière un feature flag : sans lui, la page redirige et le guide n'en parle pas.
+  if (process.env.CREDITS_ENABLED === "true") {
+    await page.goto("/credits");
+    await expect(page.getByText(/crédit/i).first()).toBeVisible();
+    await shot(page, "credits");
+  }
 
   // 6. Menu de la page d'accueil sur téléphone (visiteur non connecté, écran entier).
   const phone = await (await browser.newContext({ viewport: { width: 390, height: 640 } })).newPage();

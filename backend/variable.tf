@@ -27,3 +27,9 @@ variable "mail_from" {
   type        = string
   default     = ""
 }
+
+variable "credits_enabled" {
+  description = "Feature flag des crédits : « true » pour les activer (sinon, déblocages gratuits et module masqué)"
+  type        = string
+  default     = "false"
+}

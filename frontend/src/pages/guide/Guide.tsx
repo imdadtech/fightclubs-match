@@ -4,7 +4,8 @@ import { Link, useLocation } from "react-router-dom";
 import AppLogo from "../../components/atoms/AppLogo";
 import { ButtonLink } from "../../components/atoms/Buttons";
 import { useAuth } from "../auth/useAuth";
-import { GUIDE_SECTIONS } from "./guideContent";
+import { guideSections } from "./guideContent";
+import { useFeatures } from "../../hooks/useFeatures";
 import { t } from "../../i18n";
 
 /** Guide utilisateur, public : pas besoin de compte pour le lire. Les sections ont une ancre (`/guide#annonces`). */
@@ -12,6 +13,7 @@ function Guide() {
   const { auth } = useAuth();
   const { hash } = useLocation();
   const signedIn = auth.status === "signed-in";
+  const sections = guideSections(useFeatures()?.credits ?? false);
 
   // React Router ne défile pas vers l'ancre d'un lien venu d'une autre page.
   useEffect(() => {
@@ -56,7 +58,7 @@ function Guide() {
           className="rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:p-5"
         >
           <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0">
-            {GUIDE_SECTIONS.map((s) => (
+            {sections.map((s) => (
               <li key={s.id}>
                 <a
                   href={`#${s.id}`}
@@ -69,7 +71,7 @@ function Guide() {
           </ul>
         </nav>
 
-        {GUIDE_SECTIONS.map((s) => (
+        {sections.map((s) => (
           <section
             key={s.id}
             id={s.id}

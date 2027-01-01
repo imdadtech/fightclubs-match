@@ -944,6 +944,7 @@ const en: Record<string, string> = {
   "Les adversaires sont proposés autour du poids recherché, dans l'écart toléré.": "Opponents are suggested around the weight you want, within the allowed difference.",
   "Poids dans l'écart toléré": "Weight within the allowed difference",
   "poids de l'adversaire": "opponent's weight",
+  "Les clubs répondent en proposant un combattant. Tu vois son club et son profil. Accepte ou décline chaque réponse.": "Clubs reply by proposing a fighter. You can see their club and profile. Accept or decline each reply.",
 };
 
 export default en;
