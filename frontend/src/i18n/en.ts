@@ -945,6 +945,9 @@ const en: Record<string, string> = {
   "Poids dans l'écart toléré": "Weight within the allowed difference",
   "poids de l'adversaire": "opponent's weight",
   "Les clubs répondent en proposant un combattant. Tu vois son club et son profil. Accepte ou décline chaque réponse.": "Clubs reply by proposing a fighter. You can see their club and profile. Accept or decline each reply.",
+  "Mesure d'audience": "Audience measurement",
+  "Acceptes-tu que Google Analytics mesure les pages vues et les actions, pour améliorer le service ? Ni ton nom ni tes coordonnées ne sont envoyés.": "Do you agree to Google Analytics measuring page views and actions, to improve the service? Neither your name nor your contact details are sent.",
+  "Refuser": "Refuse",
 };
 
 export default en;

@@ -1,0 +1,31 @@
+:root {
+  color-scheme: light dark;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --muted: #52514e;
+  --line: #e1e0d9; --series: #2a78d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --page: #0d0d0d; --surface: #1a1a19; --ink: #ffffff; --muted: #c3c2b7; --line: #2c2c2a; --series: #3987e5; }
+}
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, sans-serif; }
+header, main { max-width: 880px; margin: 0 auto; padding: 16px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+button, select { font: inherit; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--muted); background: var(--surface); color: var(--ink); cursor: pointer; }
+section, details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.note { color: var(--muted); font-size: 13px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.tiles section { margin: 0 0 16px; }
+.tiles strong { font-size: 40px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--muted); font-size: 12px; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .bar { fill: var(--series); }
+svg .hit { fill: transparent; }
+.row { display: grid; grid-template-columns: 180px 1fr auto; gap: 12px; align-items: center; margin: 6px 0; }
+.row .track i { display: block; height: 16px; background: var(--series); border-radius: 0 4px 4px 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+th:not(:first-child), td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+#tooltip { position: fixed; pointer-events: none; background: var(--ink); color: var(--page); padding: 6px 10px; border-radius: 6px; font-size: 13px; }
+@media (max-width: 520px) { .row { grid-template-columns: 110px 1fr auto; } }

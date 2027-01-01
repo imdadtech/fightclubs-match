@@ -76,6 +76,11 @@ export function PrivacyText() {
           Data is hosted by Amazon Web Services (AWS) in the Europe region (Frankfurt, Germany), that is, within the European Union. In case of any discrepancy, the French version prevails. Last updated: 11/2026.
         </p>
       </Section>
+      <Section title="8. Audience measurement">
+        <p className="m-0">
+          Only with your consent, Google Analytics (Google) measures page views and actions, without your name or contact details, to improve the service. Data may be processed outside the European Union. You can refuse or change your mind at any time with “Audience measurement”.
+        </p>
+      </Section>
     </>
   );
 }

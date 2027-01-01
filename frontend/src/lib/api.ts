@@ -1,4 +1,6 @@
 import { locale } from "../i18n";
+import { track } from "./analytics";
+import { eventFor } from "./analyticsEvents";
 
 /** Adresse de l'API (voir `.env.example`). */
 export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:3000";
@@ -34,5 +36,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     const code = typeof data === "object" && data !== null && "error" in data ? String(data.error) : undefined;
     throw new ApiError(response.status, code);
   }
+  const event = eventFor(init.method ?? "GET", path);
+  if (event) track(event);
   return data as T;
 }

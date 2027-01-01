@@ -1,15 +1,8 @@
-import { initializeApp } from "firebase/app";
 import { getMessaging, getToken, isSupported } from "firebase/messaging";
 import { api } from "./api";
+import { firebaseApp, firebaseConfig as config } from "./firebase";
 
 const env = import.meta.env as Record<string, string | undefined>;
-const config = {
-  apiKey: env.VITE_FIREBASE_API_KEY,
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: env.VITE_FIREBASE_PROJECT_ID,
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: env.VITE_FIREBASE_APP_ID,
-};
 const vapidKey = env.VITE_FIREBASE_VAPID_KEY;
 
 export type PushSupport = "unsupported" | "denied" | "default" | "granted";
@@ -33,7 +26,7 @@ export async function enablePush(): Promise<PushSupport> {
   // Le service worker lit sa configuration dans l'URL : il ne peut pas lire `import.meta.env`.
   const params = new URLSearchParams(config as Record<string, string>);
   const registration = await navigator.serviceWorker.register(`/firebase-messaging-sw.js?${params}`);
-  const fcmToken = await getToken(getMessaging(initializeApp(config)), {
+  const fcmToken = await getToken(getMessaging(firebaseApp()), {
     vapidKey,
     serviceWorkerRegistration: registration,
   });

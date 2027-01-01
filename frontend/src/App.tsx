@@ -1,4 +1,5 @@
 import { Outlet, Route, Routes } from "react-router-dom";
+import AnalyticsConsent from "./components/molecules/AnalyticsConsent";
 import InstallPrompt from "./components/molecules/InstallPrompt";
 import AnnouncementClose from "./pages/announcements/AnnouncementClose";
 import AnnouncementContact from "./pages/announcements/AnnouncementContact";
@@ -56,6 +57,7 @@ function App() {
   return (
     <AuthProvider>
       <InstallPrompt />
+      <AnalyticsConsent />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/guide" element={<Guide />} />
