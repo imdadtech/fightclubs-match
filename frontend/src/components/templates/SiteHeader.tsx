@@ -8,12 +8,15 @@ import type { MenuItem } from "../molecules/HamburgerMenu";
 import LanguageSelect from "../molecules/LanguageSelect";
 
 interface SiteHeaderProps {
-  /** Faux quand l'écran a déjà son bouton principal : « S'inscrire » passe alors en secondaire. */
-  primarySignup?: boolean;
+  /**
+   * Sur la page de connexion : pas de lien « Se connecter », et « S'inscrire » passe en secondaire, le formulaire
+   * portant déjà le bouton principal.
+   */
+  onLoginPage?: boolean;
 }
 
 /** En-tête des pages publiques (accueil, connexion) ; sur petit écran, les liens tiennent dans le menu hamburger. */
-function SiteHeader({ primarySignup = true }: SiteHeaderProps) {
+function SiteHeader({ onLoginPage = false }: SiteHeaderProps) {
   const { auth } = useAuth();
   const signedIn = auth.status === "signed-in";
   // Mêmes liens que l'en-tête desktop.
@@ -22,8 +25,8 @@ function SiteHeader({ primarySignup = true }: SiteHeaderProps) {
     ...(signedIn
       ? [{ to: "/profil", label: t("Mon espace"), primary: true }]
       : [
-          { to: "/login", label: t("Se connecter") },
-          { to: "/onboarding", label: t("S'inscrire"), primary: primarySignup },
+          ...(onLoginPage ? [] : [{ to: "/login", label: t("Se connecter") }]),
+          { to: "/onboarding", label: t("S'inscrire"), primary: !onLoginPage },
         ]),
   ];
 
@@ -45,10 +48,12 @@ function SiteHeader({ primarySignup = true }: SiteHeaderProps) {
               </ButtonLink>
             ) : (
               <>
-                <ButtonLink to="/login" variant="subtle" size="sm" className="px-2 whitespace-nowrap">
-                  {t("Se connecter")}
-                </ButtonLink>
-                <ButtonLink to="/onboarding" variant={primarySignup ? undefined : "secondary"} size="sm" className="px-3.5 whitespace-nowrap">
+                {!onLoginPage && (
+                  <ButtonLink to="/login" variant="subtle" size="sm" className="px-2 whitespace-nowrap">
+                    {t("Se connecter")}
+                  </ButtonLink>
+                )}
+                <ButtonLink to="/onboarding" variant={onLoginPage ? "secondary" : undefined} size="sm" className="px-3.5 whitespace-nowrap">
                   {t("S'inscrire")}
                 </ButtonLink>
               </>

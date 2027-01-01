@@ -39,7 +39,7 @@ function Login() {
 
   return (
     <div className="flex min-h-screen-app flex-col bg-canvas text-ink">
-      <SiteHeader primarySignup={false} />
+      <SiteHeader onLoginPage />
       <main className="mx-auto flex w-full max-w-100 flex-1 flex-col justify-center gap-6 px-4 py-8">
         <div>
           <h1 className="m-0 font-display text-[30px] leading-8 font-black tracking-[-0.01em]">{t("Connexion")}</h1>
