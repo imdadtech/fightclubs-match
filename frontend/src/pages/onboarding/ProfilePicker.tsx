@@ -1,6 +1,6 @@
 import LanguageSelect from "../../components/molecules/LanguageSelect";
 import { Link } from "react-router-dom";
-import { OnboardingMainImage } from "../../assets";
+import { onboardingImage } from "../../assets";
 import { ClubIcon } from "../../assets/onboarding/ClubIcon";
 import { EventCreatorIcon } from "../../assets/onboarding/EventCreatorIcon";
 import AppLogo from "../../components/atoms/AppLogo";
@@ -26,15 +26,28 @@ const profiles: ProfileCardProps[] = [
   },
 ];
 
+// La photo est recadrée (`object-cover`) sur toute la hauteur : sur un écran peu large, c'est la hauteur qui fixe la
+// largeur utile (ratio 4:5, soit 80vh).
+const IMAGE_SIZES = "(min-width: 1024px) max(50vw, 80vh), max(40vw, 80vh)";
+// Sous `md`, la colonne est masquée : un pixel vide évite de télécharger la photo.
+const NO_IMAGE = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 function ProfilePicker() {
   return (
     <div className="min-h-screen-app bg-canvas text-ink md:flex">
       <div className="hidden md:block md:w-2/5 md:flex-none lg:w-1/2">
-        <img
-          className="sticky top-0 h-dvh w-full object-cover"
-          src={OnboardingMainImage}
-          alt={t("Photo de boxe de Ivana Cajinasur trouvé sur Unsplash")}
-        />
+        <picture className="contents">
+          <source media="(max-width: 767.98px)" srcSet={NO_IMAGE} />
+          <source type="image/avif" srcSet={onboardingImage.avif} sizes={IMAGE_SIZES} />
+          <source type="image/webp" srcSet={onboardingImage.webp} sizes={IMAGE_SIZES} />
+          <img
+            className="sticky top-0 h-dvh w-full bg-ink object-cover"
+            src={onboardingImage.jpg}
+            alt={t("Photo de boxe de Ivana Cajinasur trouvé sur Unsplash")}
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
       </div>
       <div className="flex min-w-0 flex-1 flex-col px-4 py-5 sm:px-8 sm:py-6 md:p-10 md:pt-8 lg:px-16">
         <div className="flex items-center justify-between gap-3">
