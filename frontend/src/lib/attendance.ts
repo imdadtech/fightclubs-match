@@ -16,6 +16,8 @@ export interface Member {
   /** Fiche combattant reliée. */
   fighterId: string | null;
   courseIds: string[];
+  /** Poids d'un loisir, en kg ; nul s'il n'est pas renseigné ou pour un compétiteur. */
+  weightKg: number | null;
   archived: boolean;
 }
 
@@ -24,6 +26,8 @@ export interface MemberInput {
   lastName: string;
   courseIds: string[];
   fighterId: string | null;
+  /** Absent : inchangé ; nul : effacé. */
+  weightKg?: number | null;
 }
 
 export interface ImportableFighter {

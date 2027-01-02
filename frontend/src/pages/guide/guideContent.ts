@@ -98,7 +98,7 @@ export const guideSections = (credits: boolean): GuideSection[] => [
         text: t("Chaque club choisit ses boxeurs, compétiteurs et loisirs. Les clubs invités sont prévenus et le font depuis « Interclubs », rubrique « Clubs qui t'invitent » ; pour ton club, utilise « Choisir mes boxeurs »."),
         image: { src: "/guide/interclub-selection.png", alt: t("Écran Mes boxeurs : les compétiteurs et les loisirs du club à cocher") },
       },
-      { text: t("Les loisirs sont les adhérents sans fiche combattant, ajoutés dans « Présences ». Leur sexe, leur date de naissance et leur poids sont demandés la première fois.") },
+      { text: t("Les loisirs sont les adhérents sans fiche combattant, ajoutés dans « Présences ». Leur sexe, leur date de naissance et leur poids sont demandés la première fois ; le poids se met ensuite à jour sur leur fiche d'adhérent.") },
       { text: t("Pour un club hors FightClubs, ou un boxeur de passage, ajoute-le à la main : âge, poids et nombre de combats.") },
       { text: t("Consulte les propositions de sparring, valide celles qui te conviennent, ou change l'adversaire d'un boxeur."), image: { src: "/guide/interclub-propositions.png", alt: t("Propositions de sparring entre deux clubs, avec le verdict de compatibilité") } },
       { text: t("Le programme regroupe les sparrings validés : tu peux le partager.") },
@@ -133,7 +133,7 @@ export const guideSections = (credits: boolean): GuideSection[] => [
     ],
     tips: [
       t("Seules les séances dont l'appel est validé comptent. Un appel se corrige ou se supprime à tout moment."),
-      t("Les adhérents et les motifs d'absence sont visibles par ton club seulement. N'y note pas de détails médicaux."),
+      t("Les adhérents et les motifs d'absence sont visibles par ton club seulement. Seuls les adhérents que tu inscris à un interclub sont visibles par l'organisateur, sans les motifs d'absence. N'y note pas de détails médicaux."),
       t("Le suivi des présences est gratuit."),
     ],
   },

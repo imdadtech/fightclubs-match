@@ -9,6 +9,8 @@ export const createMemberSchema = z.object({
   courseIds,
   // Fiche combattant à relier : le nom vient alors de la fiche.
   fighterId: z.uuid().nullish(),
+  // Poids d'un loisir, en kg (absent : inchangé). Un compétiteur a ses catégories sur sa fiche combattant.
+  weightKg: z.number().positive().max(200).nullish(),
 });
 
 export const updateMemberSchema = createMemberSchema;
