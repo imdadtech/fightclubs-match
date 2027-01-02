@@ -120,3 +120,14 @@ export const today = () => new Date().toLocaleDateString("sv-SE");
 
 export const formatDay = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString(intlLocale, { weekday: "short", day: "numeric", month: "long" });
+
+/** « competitors » : adhérents qui ont une fiche combattant ; « leisure » : les autres. */
+export type Practice = "all" | "competitors" | "leisure";
+
+export const matchesPractice = (competitor: boolean, practice: Practice) => practice === "all" || competitor === (practice === "competitors");
+
+/** Décompte par pratique, à partir du statut de compétiteur de chaque adhérent. */
+export function countByPractice(competitors: boolean[]): Record<Practice, number> {
+  const total = competitors.filter(Boolean).length;
+  return { all: competitors.length, competitors: total, leisure: competitors.length - total };
+}

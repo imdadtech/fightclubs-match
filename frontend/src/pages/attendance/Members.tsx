@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import Button from "../../components/atoms/Buttons";
 import Chip from "../../components/atoms/Chip";
-import Pill from "../../components/atoms/Pill";
+import PracticeFilter, { PracticePill } from "../../components/molecules/attendance/PracticeFilter";
 import BackLink from "../../components/molecules/BackLink";
 import EmptyState from "../../components/molecules/EmptyState";
 import SelectField from "../../components/molecules/form/SelectField";
@@ -18,9 +18,10 @@ import {
   listCourses,
   listImportableFighters,
   listMembers,
+  matchesPractice,
   updateMember,
 } from "../../lib/attendance";
-import type { Course, ImportableFighter, Member, MemberInput } from "../../lib/attendance";
+import type { Course, ImportableFighter, Member, MemberInput, Practice } from "../../lib/attendance";
 import ClubShell from "../search/ClubShell";
 import { t } from "../../i18n";
 
@@ -138,7 +139,7 @@ function MemberModal({
         )}
         {options.length > 0 && (
           <SelectField label={t("Fiche combattant (facultatif)")} value={input.fighterId ?? ""} onChange={(e) => link(e.target.value)}>
-            <option value="">{t("Aucune : pas combattant")}</option>
+            <option value="">{t("Aucune : loisir")}</option>
             {options.map((f) => (
               <option key={f.id} value={f.id}>
                 {fullName(f)}
@@ -222,6 +223,7 @@ function Members() {
   const [editing, setEditing] = useState<Member | null | undefined>(undefined);
   const [importing, setImporting] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
+  const [practice, setPractice] = useState<Practice>("all");
 
   const close = () => {
     setEditing(undefined);
@@ -233,7 +235,8 @@ function Members() {
   };
 
   const { members, courses, fighters } = data.status === "done" ? data.data : { members: [], courses: [], fighters: [] };
-  const visible = members.filter((m) => m.archived === showArchived);
+  const listed = members.filter((m) => m.archived === showArchived);
+  const visible = listed.filter((m) => matchesPractice(m.fighterId !== null, practice));
   const archivedCount = members.filter((m) => m.archived).length;
   const courseNames = (ids: string[]) => courses.filter((c) => ids.includes(c.id)).map((c) => c.name).join(", ");
 
@@ -264,6 +267,8 @@ function Members() {
               </Chip>
             </div>
           )}
+          {listed.length > 0 && <PracticeFilter competitors={listed.map((m) => m.fighterId !== null)} value={practice} onChange={setPractice} />}
+          {listed.length > 0 && visible.length === 0 && <StateMessage>{t("Aucun adhérent ne correspond à ces filtres.")}</StateMessage>}
           {members.length === 0 && (
             <EmptyState title={t("Aucun adhérent")}>{t("Ajoute les personnes qui s'entraînent au club, puis inscris-les à un cours.")}</EmptyState>
           )}
@@ -279,7 +284,7 @@ function Members() {
                     <span className="block text-body-strong wrap-break-word">{fullName(m)}</span>
                     <span className="block text-[13px] leading-4 text-ink-muted">{courseNames(m.courseIds) || t("Aucun cours")}</span>
                   </span>
-                  {m.fighterId && <Pill tone="red">{t("Combattant")}</Pill>}
+                  <PracticePill competitor={m.fighterId !== null} />
                 </button>
               </li>
             ))}

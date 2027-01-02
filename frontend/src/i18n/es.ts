@@ -339,7 +339,6 @@ const es: Record<string, string> = {
   "Un combattant porte ce nom.": "Un luchador tiene este nombre.",
   "Relier sa fiche": "Vincular su ficha",
   "Fiche combattant (facultatif)": "Ficha de luchador (opcional)",
-  "Aucune : pas combattant": "Ninguna: no es luchador",
   "Le nom vient de la fiche combattant.": "El nombre viene de la ficha de luchador.",
   "L'ajout a échoué. Réessaie dans un instant.": "No se ha podido añadir. Inténtalo de nuevo en un momento.",
   "Ajouter mes combattants": "Añadir mis luchadores",
@@ -395,7 +394,6 @@ const es: Record<string, string> = {
   "Voir les absences": "Ver las ausencias",
   "Statistiques": "Estadísticas",
   "Taux de présence = présences sur séances dont l'appel est fait.": "Tasa de asistencia = asistencias sobre sesiones con lista.",
-  "Combattants seulement": "Solo luchadores",
   "Calcul des statistiques…": "Calculando las estadísticas…",
   "Impossible de charger les statistiques. Recharge la page.": "No se han podido cargar las estadísticas. Recarga la página.",
   "Aucun appel sur cette période": "Ninguna lista en este periodo",
@@ -995,6 +993,13 @@ const es: Record<string, string> = {
   "Ta publication": "Tu publicación",
   "Créées par mon club": "Creadas por mi club",
   "Ton club n'a encore rien publié": "Tu club todavía no ha publicado nada",
+  "Compétiteurs": "Competidores",
+  "Loisirs": "Aficionados",
+  "Compétiteur": "Competidor",
+  "Loisir": "Aficionado",
+  "Pratique": "Práctica",
+  "Tous": "Todos",
+  "Aucune : loisir": "Ninguna: aficionado",
 };
 
 export default es;
