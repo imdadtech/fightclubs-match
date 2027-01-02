@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Button from "../../components/atoms/Buttons";
-import Pill from "../../components/atoms/Pill";
+import { PracticePill } from "../../components/molecules/attendance/PracticeFilter";
 import BackLink from "../../components/molecules/BackLink";
 import TextField from "../../components/molecules/form/TextField";
 import Modal from "../../components/molecules/Modal";
@@ -43,7 +43,7 @@ function Roster({ sheet, onSave, saving }: { sheet: Sheet; onSave: (entries: She
             >
               <span className="flex min-w-0 flex-wrap items-center gap-2 text-body-strong">
                 {fullName(e)}
-                {e.isFighter && <Pill tone="red">{t("Combattant")}</Pill>}
+                <PracticePill competitor={e.isFighter} />
               </span>
               <span
                 className={`flex-none rounded-pill border-2 border-ink px-3 py-1 text-[14px] font-bold ${

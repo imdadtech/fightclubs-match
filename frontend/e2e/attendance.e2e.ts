@@ -44,12 +44,20 @@ test("le coach crée un cours, ajoute ses adhérents, fait l'appel et lit les st
   await page.getByRole("link", { name: "Ajouter des adhérents" }).click();
   await button("Ajouter mes combattants (1)").click();
   await page.getByRole("button", { name: "Ajouter", exact: true }).click();
-  await expect(button(/Karim Benali/)).toContainText("Combattant");
+  await expect(button(/Karim Benali/)).toContainText("Compétiteur");
   await button("Ajouter un adhérent").click();
   await page.getByLabel("Prénom").fill("Léa");
   await page.getByLabel("Nom", { exact: true }).fill("Martin");
   await button("Enregistrer").click();
   await expect(button(/Léa Martin/)).toContainText("Adultes");
+  // Sans fiche combattant : loisir. Les décomptes et le filtre suivent.
+  await expect(button(/Léa Martin/)).toContainText("Loisir");
+  await expect(button("Tous (2)")).toBeVisible();
+  await button("Loisirs (1)").click();
+  await expect(button(/Léa Martin/)).toBeVisible();
+  await expect(button(/Karim Benali/)).toBeHidden();
+  await button("Compétiteurs (1)").click();
+  await expect(button(/Léa Martin/)).toBeHidden();
 
   // Appel : Léa est absente.
   await page.getByRole("link", { name: "Présences" }).locator("visible=true").first().click();
@@ -66,6 +74,9 @@ test("le coach crée un cours, ajoute ses adhérents, fait l'appel et lit les st
   await lea.getByText("Voir les absences").click();
   await expect(lea).toContainText("Vacances");
   await expect(page.getByRole("listitem", { name: "Karim Benali" })).toContainText("100 %");
+  await button("Loisirs (1)").click();
+  await expect(page.getByRole("listitem", { name: "Karim Benali" })).toBeHidden();
+  await expect(lea).toContainText("Loisir");
 
   // L'appel déjà fait se rouvre avec ce qui a été saisi.
   await page.getByRole("link", { name: "Présences" }).locator("visible=true").first().click();

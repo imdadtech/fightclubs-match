@@ -1,14 +1,15 @@
 import { useState } from "react";
 import Chip from "../../components/atoms/Chip";
 import Pill from "../../components/atoms/Pill";
+import PracticeFilter, { PracticePill } from "../../components/molecules/attendance/PracticeFilter";
 import BackLink from "../../components/molecules/BackLink";
 import EmptyState from "../../components/molecules/EmptyState";
 import SelectField from "../../components/molecules/form/SelectField";
 import PageHeader from "../../components/molecules/PageHeader";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
-import { formatDay, getStats, periodStart } from "../../lib/attendance";
-import type { MemberStats, Period } from "../../lib/attendance";
+import { formatDay, getStats, matchesPractice, periodStart } from "../../lib/attendance";
+import type { MemberStats, Period, Practice } from "../../lib/attendance";
 import ClubShell from "../search/ClubShell";
 import { plural, t } from "../../i18n";
 
@@ -32,7 +33,7 @@ function MemberCard({ member, courseId }: { member: MemberStats; courseId: strin
         <div className="min-w-0">
           <h2 className="m-0 text-body-strong wrap-break-word">{name}</h2>
           <div className="flex flex-wrap gap-1.5">
-            {member.isFighter && <Pill tone="red">{t("Combattant")}</Pill>}
+            <PracticePill competitor={member.isFighter} />
             {member.archived && <Pill tone="muted">{t("Archivé")}</Pill>}
           </div>
         </div>
@@ -67,13 +68,12 @@ function MemberCard({ member, courseId }: { member: MemberStats; courseId: strin
 function Statistics() {
   const [period, setPeriod] = useState<Period>("season");
   const [courseId, setCourseId] = useState("");
-  const [fightersOnly, setFightersOnly] = useState(false);
+  const [practice, setPractice] = useState<Practice>("all");
   const stats = useAsync(() => getStats(periodStart(period)), period);
 
   const data = stats.status === "done" ? stats.data : null;
-  const members = (data?.members ?? []).filter(
-    (m) => (!fightersOnly || m.isFighter) && (!courseId || m.courses.some((c) => c.courseId === courseId)),
-  );
+  const inCourse = (data?.members ?? []).filter((m) => !courseId || m.courses.some((c) => c.courseId === courseId));
+  const members = inCourse.filter((m) => matchesPractice(m.isFighter, practice));
   const courses = (data?.courses ?? []).filter((c) => !courseId || c.id === courseId);
 
   return (
@@ -87,9 +87,6 @@ function Statistics() {
             {p.label}
           </Chip>
         ))}
-        <Chip active={fightersOnly} onClick={() => setFightersOnly((v) => !v)}>
-          {t("Combattants seulement")}
-        </Chip>
       </div>
 
       {stats.status === "loading" && <StateMessage>{t("Calcul des statistiques…")}</StateMessage>}
@@ -119,6 +116,7 @@ function Statistics() {
               </li>
             ))}
           </ul>
+          <PracticeFilter competitors={inCourse.map((m) => m.isFighter)} value={practice} onChange={setPractice} />
           {members.length === 0 ? (
             <StateMessage>{t("Aucun adhérent ne correspond à ces filtres.")}</StateMessage>
           ) : (

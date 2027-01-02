@@ -339,7 +339,6 @@ const en: Record<string, string> = {
   "Un combattant porte ce nom.": "A fighter has this name.",
   "Relier sa fiche": "Link their profile",
   "Fiche combattant (facultatif)": "Fighter profile (optional)",
-  "Aucune : pas combattant": "None: not a fighter",
   "Le nom vient de la fiche combattant.": "The name comes from the fighter profile.",
   "L'ajout a échoué. Réessaie dans un instant.": "Adding failed. Try again in a moment.",
   "Ajouter mes combattants": "Add my fighters",
@@ -395,7 +394,6 @@ const en: Record<string, string> = {
   "Voir les absences": "View absences",
   "Statistiques": "Statistics",
   "Taux de présence = présences sur séances dont l'appel est fait.": "Attendance rate = times present out of sessions with a roll call.",
-  "Combattants seulement": "Fighters only",
   "Calcul des statistiques…": "Computing statistics…",
   "Impossible de charger les statistiques. Recharge la page.": "Couldn't load the statistics. Reload the page.",
   "Aucun appel sur cette période": "No roll call in this period",
@@ -995,6 +993,13 @@ const en: Record<string, string> = {
   "Ta publication": "Your post",
   "Créées par mon club": "By my club",
   "Ton club n'a encore rien publié": "Your club has not published anything yet",
+  "Compétiteurs": "Competitors",
+  "Loisirs": "Recreational",
+  "Compétiteur": "Competitor",
+  "Loisir": "Recreational",
+  "Pratique": "Practice",
+  "Tous": "All",
+  "Aucune : loisir": "None: recreational",
 };
 
 export default en;
