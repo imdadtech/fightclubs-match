@@ -3,7 +3,8 @@ import { z } from "zod";
 import { prisma } from "../../db/prisma.js";
 // Mêmes coordonnées partagées que pour les annonces de combat.
 import { clubContact } from "../announcement/announcement.service.js";
-import { addParticipant, clubSource } from "../interclub/interclub.controller.js";
+import { selectionSchema } from "../lineup/lineup.schemas.js";
+import { addToInterclub, describeSelection, saveSelection, syncParticipant } from "../lineup/lineup.service.js";
 import { notifyAnswer, notifyInterest, notifyPublished } from "./interclub-call.notifications.js";
 import { acceptSchema, callInputSchema, reachQuerySchema } from "./interclub-call.schemas.js";
 import { clubSummary, isOpen, nearbyClubIds, openWhere, toCallDto, today } from "./interclub-call.service.js";
@@ -50,7 +51,13 @@ export async function listMine(req: Request, res: Response) {
         ...toCallDto(c),
         sentTo: c._count.targets,
         responses: await Promise.all(
-          c.responses.map(async (r) => ({ id: r.id, status: r.status, club: r.club, contact: await contactOf(r.clubId, r.status) })),
+          c.responses.map(async (r) => ({
+            id: r.id,
+            status: r.status,
+            club: r.club,
+            boxers: await describeSelection(r.clubId, r),
+            contact: await contactOf(r.clubId, r.status),
+          })),
         ),
       })),
     ),
@@ -69,23 +76,53 @@ export async function listReceived(req: Request, res: Response) {
     await Promise.all(
       calls.map(async (c) => {
         const mine = c.responses[0];
-        return { ...toCallDto(c), myResponse: mine ? { id: mine.id, status: mine.status, contact: await contactOf(c.clubId, mine.status) } : null };
+        return {
+          ...toCallDto(c),
+          myResponse: mine
+            ? { id: mine.id, status: mine.status, fighterIds: mine.fighterIds, memberIds: mine.memberIds, contact: await contactOf(c.clubId, mine.status) }
+            : null,
+        };
       }),
     ),
   );
 }
 
-/** « Nous participons ». */
+/** « Nous participons », avec les boxeurs choisis. */
 export async function respond(req: Request, res: Response) {
+  const parsed = selectionSchema.safeParse(req.body);
+  if (!parsed.success) return invalid(res, parsed.error);
   const call = await prisma.interclubCall.findFirst({
     where: { id: String(req.params.id), targets: { some: { clubId: req.clubId } } },
   });
   if (!call) return notFound(res);
   if (!isOpen(call)) return res.status(409).json({ error: "closed" });
-  const { count } = await prisma.interclubCallResponse.createMany({ data: { callId: call.id, clubId: req.clubId! }, skipDuplicates: true });
+  const selection = await saveSelection(req.clubId!, parsed.data);
+  if (typeof selection === "string") return res.status(400).json({ error: selection });
+  const { count } = await prisma.interclubCallResponse.createMany({ data: { callId: call.id, clubId: req.clubId!, ...selection }, skipDuplicates: true });
   if (!count) return res.status(409).json({ error: "already_responded" });
   notifyInterest(call.clubId, call, req.user!.club!.name);
   res.status(201).json({ ok: true });
+}
+
+/** Le club qui a répondu modifie ses boxeurs, jusqu'au jour de l'interclub. */
+export async function updateMySelection(req: Request, res: Response) {
+  const parsed = selectionSchema.safeParse(req.body);
+  if (!parsed.success) return invalid(res, parsed.error);
+  const response = await prisma.interclubCallResponse.findUnique({
+    where: { callId_clubId: { callId: String(req.params.id), clubId: req.clubId! } },
+    include: { call: true },
+  });
+  if (!response) return notFound(res);
+  if (response.status === "DECLINED" || response.call.date < today()) return res.status(409).json({ error: "closed" });
+  const selection = await saveSelection(req.clubId!, parsed.data);
+  if (typeof selection === "string") return res.status(400).json({ error: selection });
+
+  await prisma.$transaction(async (tx) => {
+    await tx.interclubCallResponse.update({ where: { id: response.id }, data: selection });
+    // Déjà ajouté à un interclub : ses boxeurs suivent la sélection.
+    if (response.participantId) await syncParticipant(tx, response.participantId, req.clubId!, selection);
+  });
+  res.json({ ok: true });
 }
 
 async function loadPending(req: Request, res: Response) {
@@ -114,14 +151,9 @@ export async function acceptResponse(req: Request, res: Response) {
     : null;
   if (interclubId && !interclub) return res.status(404).json({ error: "interclub_not_found" });
 
-  const source = interclub && !interclub.participants.some((p) => p.clubId === response.clubId) ? await clubSource(response.clubId) : null;
-
   await prisma.$transaction(async (tx) => {
-    await tx.interclubCallResponse.update({ where: { id: response.id }, data: { status: "ACCEPTED", respondedAt: new Date() } });
-    if (interclub && source) {
-      const position = Math.max(0, ...interclub.participants.map((p) => p.position)) + 1;
-      await addParticipant(tx, interclub.id, source, position);
-    }
+    const participantId = interclub ? await addToInterclub(tx, interclub, { id: response.clubId, name: response.club.name }, response) : null;
+    await tx.interclubCallResponse.update({ where: { id: response.id }, data: { status: "ACCEPTED", respondedAt: new Date(), participantId } });
   });
   notifyAnswer(response.clubId, call, call.club.name, true);
   res.json({ ok: true });

@@ -64,6 +64,12 @@ const en: Record<string, string> = {
   "Participation déclinée": "Participation declined",
   "{club} a accepté votre participation. Ses coordonnées sont disponibles.": "{club} accepted your participation. Their contact details are available.",
   "{club} a décliné votre participation.": "{club} declined your participation.",
+  "Invitation à un interclub": "Interclub invitation",
+  "{club} t'invite à son interclub. Choisis tes boxeurs.": "{club} is inviting you to their interclub. Choose your boxers.",
+  "Choisir mes boxeurs": "Choose my boxers",
+  "Vous recevez cet e-mail parce que votre club est invité à un interclub sur FightClubs.": "You're receiving this email because your club is invited to an interclub on FightClubs.",
+  "Choisis au moins un boxeur.": "Choose at least one boxer.",
+  "Date de naissance invalide.": "Invalid date of birth.",
 };
 
 export default en;

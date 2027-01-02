@@ -334,6 +334,8 @@ model InterclubBoxer {
   participantId String
   // Combattant FightClubs d'origine ; nul pour un boxeur saisi à la main
   fighterId     String?
+  // Adhérent loisir d'origine (sans fiche combattant)
+  memberId      String?
   firstName     String
   lastName      String
   // Nul pour les boxeurs saisis à la main avant ce champ : à renseigner avant tout mariage
@@ -502,6 +504,10 @@ model Member {
   lastName    String       @db.VarChar(60)
   fighter     Fighter?     @relation(fields: [fighterId], references: [id], onDelete: SetNull)
   fighterId   String?      @unique
+  // Renseignés à la première sélection d'un adhérent loisir pour un interclub (un compétiteur a sa fiche).
+  sex         Sex?
+  birthDate   DateTime?    @db.Date
+  weightKg    Float?
   // Adhérent parti : il n'est plus appelé, son historique reste.
   archivedAt  DateTime?
   courses     Course[]
@@ -621,6 +627,11 @@ model InterclubCallResponse {
   club        Club           @relation(fields: [clubId], references: [id], onDelete: Cascade)
   clubId      String
   status      ProposalStatus @default(PENDING)
+  // Boxeurs choisis par le club qui répond : compétiteurs (Fighter) et loisirs (Member)
+  fighterIds  String[]       @default([])
+  memberIds   String[]       @default([])
+  // Participant créé dans l'interclub de l'organisateur, une fois le club ajouté
+  participantId String?
   respondedAt DateTime?
   createdAt   DateTime       @default(now())
 

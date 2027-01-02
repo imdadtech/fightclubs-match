@@ -64,6 +64,12 @@ const es: Record<string, string> = {
   "Participation déclinée": "Participación rechazada",
   "{club} a accepté votre participation. Ses coordonnées sont disponibles.": "{club} ha aceptado tu participación. Sus datos de contacto están disponibles.",
   "{club} a décliné votre participation.": "{club} ha rechazado tu participación.",
+  "Invitation à un interclub": "Invitación a un interclub",
+  "{club} t'invite à son interclub. Choisis tes boxeurs.": "{club} te invita a su interclub. Elige tus boxeadores.",
+  "Choisir mes boxeurs": "Elegir mis boxeadores",
+  "Vous recevez cet e-mail parce que votre club est invité à un interclub sur FightClubs.": "Recibes este correo porque tu club está invitado a un interclub en FightClubs.",
+  "Choisis au moins un boxeur.": "Elige al menos un boxeador.",
+  "Date de naissance invalide.": "Fecha de nacimiento no válida.",
 };
 
 export default es;

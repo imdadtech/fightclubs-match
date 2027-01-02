@@ -1,38 +1,27 @@
 import { useState } from "react";
 import ClubContacts from "../../components/molecules/announcement/ClubContacts";
+import LineupForm from "../../components/molecules/interclub/LineupForm";
+import Modal from "../../components/molecules/Modal";
 import Button from "../../components/atoms/Buttons";
-import StateMessage from "../../components/molecules/StateMessage";
 import { formatDay } from "../../lib/announcements";
 import { disciplineLabel, relativeTime } from "../../lib/fighters";
-import { joinCall } from "../../lib/interclubCalls";
+import { joinCall, updateCallBoxers } from "../../lib/interclubCalls";
 import type { ReceivedCall } from "../../lib/interclubCalls";
 import { t } from "../../i18n";
 
 const STATUS = { PENDING: t("en attente"), ACCEPTED: t("acceptée"), DECLINED: t("déclinée") } as const;
 
+/** Jour J compris : la sélection reste modifiable. */
+const isUpcoming = (date: string) => date >= new Date().toISOString().slice(0, 10);
+
 /** Annonces d'interclub reçues, dans l'onglet « Annonces » des notifications. */
 function ReceivedCalls({ calls, onChange }: { calls: ReceivedCall[]; onChange: () => void }) {
-  const [busy, setBusy] = useState<string>();
-  const [failed, setFailed] = useState(false);
+  const [choosing, setChoosing] = useState<ReceivedCall>();
   if (calls.length === 0) return null;
-
-  const join = async (call: ReceivedCall) => {
-    setBusy(call.id);
-    setFailed(false);
-    try {
-      await joinCall(call.id);
-      onChange();
-    } catch {
-      setFailed(true);
-    } finally {
-      setBusy(undefined);
-    }
-  };
 
   return (
     <section className="flex flex-col gap-3">
       <h2 className="m-0 font-display text-[20px] leading-6 font-extrabold">{t("Annonces d'interclub")}</h2>
-      {failed && <StateMessage alert>{t("Ta réponse n'a pas pu être envoyée. Réessaie dans un instant.")}</StateMessage>}
       <div className="flex flex-col gap-3.5 min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-5">
         {calls.map((c) => {
           const active = c.status === "ACTIVE";
@@ -61,14 +50,41 @@ function ReceivedCalls({ calls, onChange }: { calls: ReceivedCall[]; onChange: (
               )}
               {c.myResponse?.contact && <ClubContacts name={c.club.name} contact={c.myResponse.contact} />}
               {active && !c.myResponse && (
-                <Button size="sm" variant="secondary" flat disabled={busy === c.id} onClick={() => void join(c)} className="self-start">
+                <Button size="sm" variant="secondary" flat onClick={() => setChoosing(c)} className="self-start">
                   {t("Nous participons")}
+                </Button>
+              )}
+              {c.myResponse && c.myResponse.status !== "DECLINED" && isUpcoming(c.date) && (
+                <Button size="sm" variant="secondary" flat onClick={() => setChoosing(c)} className="self-start">
+                  {t("Modifier mes boxeurs")}
                 </Button>
               )}
             </article>
           );
         })}
       </div>
+      {choosing && (
+        <Modal
+          open
+          onClose={() => setChoosing(undefined)}
+          title={t("Qui participe ?")}
+          footer={
+            <Button size="sm" variant="ghost" onClick={() => setChoosing(undefined)}>
+              {t("Annuler")}
+            </Button>
+          }
+        >
+          <LineupForm
+            initial={choosing.myResponse ? [...choosing.myResponse.fighterIds, ...choosing.myResponse.memberIds] : []}
+            submitLabel={choosing.myResponse ? t("Enregistrer ma sélection") : t("Envoyer ma participation")}
+            onSubmit={async (boxers) => {
+              await (choosing.myResponse ? updateCallBoxers : joinCall)(choosing.id, boxers);
+              setChoosing(undefined);
+              onChange();
+            }}
+          />
+        </Modal>
+      )}
     </section>
   );
 }

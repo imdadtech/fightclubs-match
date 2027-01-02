@@ -10,6 +10,7 @@ import {
   listMine,
   listReceived,
   respond,
+  updateMySelection,
 } from "./interclub-call.controller.js";
 
 export const interclubCallRouter = Router();
@@ -20,6 +21,7 @@ interclubCallRouter.post("/", interclubCallLimiter, createCall);
 interclubCallRouter.get("/reach", getReach);
 interclubCallRouter.get("/received", listReceived);
 interclubCallRouter.post("/:id/close", closeCall);
+interclubCallRouter.put("/:id/responses/mine", updateMySelection);
 interclubCallRouter.post("/:id/responses", respond);
 interclubCallRouter.post("/:id/responses/:responseId/accept", acceptResponse);
 interclubCallRouter.post("/:id/responses/:responseId/decline", declineResponse);

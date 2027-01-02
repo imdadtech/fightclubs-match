@@ -3,12 +3,13 @@ import { Link } from "react-router-dom";
 import { useAsync } from "../../../hooks/useAsync";
 import type { AsyncState } from "../../../hooks/useAsync";
 import { formatDay } from "../../../lib/announcements";
-import { disciplineLabel } from "../../../lib/fighters";
+import { disciplineLabel, formatWeight } from "../../../lib/fighters";
 import { listInterclubs } from "../../../lib/interclub";
 import { acceptCallResponse, closeCall, declineCallResponse } from "../../../lib/interclubCalls";
 import type { MyCall } from "../../../lib/interclubCalls";
 import Button from "../../atoms/Buttons";
 import Pill from "../../atoms/Pill";
+import { PracticePill } from "../attendance/PracticeFilter";
 import SelectField from "../form/SelectField";
 import Modal from "../Modal";
 import StateMessage from "../StateMessage";
@@ -56,7 +57,7 @@ function AcceptModal({ call, response, onClose, onDone }: { call: MyCall; respon
       }
     >
       <div className="flex flex-col gap-3">
-        <p className="m-0 text-[15px] leading-5.5">{t("Vos coordonnées sont échangées. Tu peux aussi l'ajouter aux participants d'un de tes interclubs.")}</p>
+        <p className="m-0 text-[15px] leading-5.5">{t("Vos coordonnées sont échangées. Tu peux aussi l'ajouter à un de tes interclubs, avec les boxeurs qu'il a choisis.")}</p>
         <SelectField label={t("Ajouter à un interclub")} value={selected} onChange={(e) => setChoice(e.target.value)}>
           <option value="">{t("Ne pas l'ajouter")}</option>
           {options.map((i) => (
@@ -141,6 +142,21 @@ function MyInterclubCalls({ state: calls, items, onChange }: { state: AsyncState
                   <Pill tone={r.status === "ACCEPTED" ? "success" : "muted"}>{r.status === "ACCEPTED" ? t("Acceptée") : t("Déclinée")}</Pill>
                 )}
               </div>
+              {r.boxers.length > 0 && (
+                <details className="text-[14px]">
+                  <summary className="cursor-pointer font-semibold">{plural(r.boxers.length, "{n} boxeur proposé", "{n} boxeurs proposés")}</summary>
+                  <ul className="mt-2 mb-0 flex list-none flex-col gap-1.5 p-0">
+                    {r.boxers.map((b, i) => (
+                      <li key={i} className="flex items-center justify-between gap-2">
+                        <span>
+                          {b.firstName} {b.lastName} <span className="text-ink-muted">· {formatWeight(b.weightKg)}</span>
+                        </span>
+                        <PracticePill competitor={b.competitor} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
               {r.contact && <ClubContacts name={r.club.name} contact={r.contact} />}
             </div>
           ))}
