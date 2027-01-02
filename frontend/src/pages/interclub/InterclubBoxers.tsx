@@ -66,6 +66,7 @@ function InterclubBoxers() {
   };
 
   const activeId = interclub.clubs.some((c) => c.id === picked) ? picked! : interclub.clubs[0].id;
+  const active = interclub.clubs.find((c) => c.id === activeId)!;
   const boxers = interclub.boxers.filter((b) => b.clubId === activeId);
   const total = interclub.boxers.length;
   const withoutSex = interclub.boxers.filter((b) => b.sex === null).length;
@@ -114,9 +115,19 @@ function InterclubBoxers() {
       )}
 
       {boxers.length === 0 ? (
-        <StateMessage>{t("Aucun boxeur dans ce club pour l'instant. Ajoute-en un pour qu'il soit rapproché des autres clubs.")}</StateMessage>
+        <StateMessage>
+          {active.clubId && !active.own
+            ? t("Ce club n'a pas encore choisi ses boxeurs. Tu peux aussi en ajouter toi-même.")
+            : t("Aucun boxeur dans ce club pour l'instant. Ajoute-en un pour qu'il soit rapproché des autres clubs.")}
+        </StateMessage>
       ) : (
         <BoxerList boxers={boxers} opposeTo={(b) => `/interclubs/${id}/boxeurs/${b.id}/adversaire`} onEdit={openEdit} onRemove={openRemove} />
+      )}
+
+      {active.own && (
+        <ButtonLink to={`/interclubs/participations/${active.id}`} variant="secondary" size="sm" flat className="self-start">
+          {t("Choisir mes boxeurs")}
+        </ButtonLink>
       )}
 
       <Link

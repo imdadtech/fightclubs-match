@@ -255,10 +255,10 @@ function InterclubForm({ interclub, onSubmit }: InterclubFormProps) {
               )}
               <span className="text-[12px] leading-4 text-ink-muted">
                 <span className="min-[900px]:hidden">
-                  {t("Les boxeurs des clubs FightClubs sont repris automatiquement. Club hors FightClubs : saisie manuelle.")}
+                  {t("Chaque club FightClubs choisit ses boxeurs. Club hors FightClubs : saisie manuelle.")}
                 </span>
                 <span className="hidden min-[900px]:inline">
-                  {t("Les combattants des clubs présents sur FightClubs sont repris automatiquement. Pour un club hors FightClubs, choisis « Saisie manuelle » et ajoute ses boxeurs toi-même.")}
+                  {t("Les clubs présents sur FightClubs sont prévenus et choisissent leurs boxeurs. Pour un club hors FightClubs, choisis « Saisie manuelle » et ajoute ses boxeurs toi-même.")}
                 </span>
               </span>
               {errors.guests && (

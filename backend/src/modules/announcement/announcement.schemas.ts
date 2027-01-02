@@ -23,6 +23,7 @@ export const reachQuerySchema = z.object(criteria).refine(checkRange, rangeError
 export const announcementInputSchema = z
   .object({
     kind: z.enum(AnnouncementKind),
+    sparring: z.boolean().default(false),
     // Obligatoire pour une annonce SEEK (adversaire pour un combattant du club), ignoré pour OFFER (sans combattant)
     fighterId: z.uuid().nullish(),
     ...criteria,

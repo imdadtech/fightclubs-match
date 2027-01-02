@@ -140,6 +140,8 @@ export const compatibilityLabel = (c: Compatibility) => (c === "very" ? t("✓ T
 
 export interface SearchCriteria {
   fighterId: string;
+  /** Recherche d'un partenaire de sparring plutôt que d'un adversaire. */
+  sparring: boolean;
   /** Disciplines recherchées, parmi celles que ton combattant pratique (au moins une). */
   disciplines: Discipline[];
   /** Poids de l'adversaire recherché et écart toléré (kg), tels que saisis. */
@@ -176,8 +178,9 @@ export interface OpponentDetail {
 export const practicedDisciplines = (f: Pick<Fighter, "records">): Discipline[] =>
   DISCIPLINES.map((d) => d.value).filter((d) => f.records.some((r) => r.discipline === d));
 
-export const criteriaForFighter = (fighter: Fighter, month = ""): SearchCriteria => ({
+export const criteriaForFighter = (fighter: Fighter, month = "", sparring = false): SearchCriteria => ({
   fighterId: fighter.id,
+  sparring,
   disciplines: practicedDisciplines(fighter),
   weight: String(fighter.weightClassesKg[0] ?? ""),
   tolerance: String(WEIGHT_TOLERANCE_KG),
@@ -238,6 +241,7 @@ export type ProposalStatus = "PENDING" | "ACCEPTED" | "DECLINED";
 export interface Proposal {
   id: string;
   status: ProposalStatus;
+  sparring: boolean;
   weightClassKg: number;
   desiredMonth: string | null;
   createdAt: string;
@@ -261,7 +265,7 @@ export interface ContactInfo {
   confirmation: { mine: boolean; theirs: boolean };
 }
 
-export const createProposal = (body: { fromFighterId: string; toFighterId: string; weightClassKg: number; desiredMonth?: string }) =>
+export const createProposal = (body: { fromFighterId: string; toFighterId: string; weightClassKg: number; desiredMonth?: string; sparring?: boolean }) =>
   api<Proposal>("/proposals", { method: "POST", body });
 export const listProposals = (box: "received" | "sent") => api<Proposal[]>(`/proposals?box=${box}`);
 export const acceptProposal = (id: string) => api<Proposal>(`/proposals/${id}/accept`, { method: "POST" });

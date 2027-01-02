@@ -54,22 +54,24 @@ export const guideSections = (credits: boolean): GuideSection[] => [
   {
     id: "adversaires",
     title: t("Trouver un adversaire"),
-    summary: t("Cherche parmi les combattants des autres clubs et propose un combat."),
+    summary: t("Cherche parmi les combattants des autres clubs et propose un combat ou un sparring."),
     steps: [
       { text: t("Dans « Adversaires », choisis ton combattant : ses critères sont préremplis (discipline, poids, expérience). Ajuste-les si besoin."), image: { src: "/guide/adversaires-criteres.png", alt: t("Écran Trouver un adversaire avec les critères préremplis pour le combattant choisi") } },
       { text: t("Parcours les résultats, puis ouvre une fiche pour voir le détail."), image: { src: "/guide/adversaires-resultats.png", alt: t("Liste des combattants compatibles, avec leur catégorie de poids et leur niveau de compatibilité") } },
       ...(credits ? [{ text: t("La fiche détaillée se débloque avec 1 crédit, une seule fois : elle reste ensuite accessible.") }] : []),
       { text: t("Clique sur « Proposer ce combat ». Le club adverse est prévenu.") },
       { text: t("Suis la réponse dans « Notifications ». Quand le club accepte, ses coordonnées s'affichent pour organiser le combat.") },
+      { text: t("Pour mettre les gants sans combat, choisis « Un sparring » en haut de la recherche, puis « Proposer un sparring » sur la fiche.") },
     ],
+    tips: [t("Un sparring accepté échange vos coordonnées. Il n'a pas de résultat et ne change pas le palmarès.")],
   },
   {
     id: "annonces",
     title: t("Publier une annonce"),
-    summary: t("Fais connaître un combat à tous les clubs concernés, sans chercher un par un."),
+    summary: t("Fais connaître un combat, un sparring ou un interclub à tous les clubs concernés, sans chercher un par un."),
     steps: [
-      { text: t("Dans « Annonces », crée une nouvelle annonce. Choisis un combattant pour lui chercher un adversaire, ou « Aucun combattant précis » pour chercher un combattant (gala, tournoi…)."), image: { src: "/guide/annonce-formulaire.png", alt: t("Formulaire Nouvelle annonce avec le nombre de clubs qui la recevront") } },
-      { text: t("Indique la discipline, la catégorie de poids, la date, le lieu et, si tu veux, l'expérience demandée et la bourse. Le formulaire annonce combien de clubs seront prévenus.") },
+      { text: t("Dans « Annonces », crée une nouvelle annonce et choisis son type : combat, sparring ou interclub. Pour un combat ou un sparring, choisis le combattant concerné, ou « Aucun combattant précis » pour chercher un combattant (gala, tournoi…)."), image: { src: "/guide/annonce-formulaire.png", alt: t("Formulaire Nouvelle annonce avec le nombre de clubs qui la recevront") } },
+      { text: t("Indique la discipline, la catégorie de poids, la date, le lieu et, si tu veux, l'expérience demandée et la bourse (combat seulement). Le formulaire annonce combien de clubs seront prévenus.") },
       { text: t("À la publication, chaque club compatible reçoit un e-mail et une notification.") },
       {
         text: credits
@@ -77,10 +79,12 @@ export const guideSections = (credits: boolean): GuideSection[] => [
           : t("Les clubs répondent en proposant un combattant. Tu vois son club et son profil. Accepte ou décline chaque réponse."),
       },
       { text: t("Quand l'affaire est réglée, clôture l'annonce : adversaire trouvé, combat annulé ou autre raison."), image: { src: "/guide/annonce-detail.png", alt: t("Détail d'une annonce active avec le bouton Clôturer l'annonce et le rappel qu'elle ne se modifie pas") } },
+      { text: t("Pour un interclub, indique la date, le lieu, les disciplines et ton message. L'annonce part aux clubs de ton département (d'après le code postal) qui pratiquent une de ces disciplines.") },
+      { text: t("Les clubs répondent « Nous participons » en choisissant leurs boxeurs, depuis « Notifications », onglet « Annonces ». Dans « Annonces », accepte ou décline chaque club : en l'acceptant, tu peux l'ajouter à l'un de tes interclubs avec ses boxeurs.") },
     ],
     tips: [
       t("Une annonce publiée ne se modifie pas. Pour changer la date, le lieu ou les critères, clôture l'ancienne annonce puis publie-en une nouvelle : les clubs concernés sont prévenus de la nouvelle."),
-      t("Une annonce se clôture toute seule le jour du combat. Les réponses encore en attente sont alors déclinées."),
+      t("Une annonce de combat ou de sparring se clôture toute seule le jour prévu. Les réponses encore en attente sont alors déclinées."),
     ],
   },
   {
@@ -90,11 +94,17 @@ export const guideSections = (credits: boolean): GuideSection[] => [
     steps: [
       { text: t("Crée l'interclub : nom, date et clubs invités. Un club hors FightClubs se saisit à la main.") },
       { text: t("Règle l'écart de poids maximum (3 kg par défaut) et l'écart d'âge toléré entre tranches d'âge voisines (aucun par défaut).") },
-      { text: t("Ajoute les boxeurs de chaque club. Un combattant FightClubs se reprend de sa fiche ; sinon, saisis son âge, son poids et son nombre de combats.") },
+      {
+        text: t("Chaque club choisit ses boxeurs, compétiteurs et loisirs. Les clubs invités sont prévenus et le font depuis « Interclubs », rubrique « Clubs qui t'invitent » ; pour ton club, utilise « Choisir mes boxeurs »."),
+        image: { src: "/guide/interclub-selection.png", alt: t("Écran Mes boxeurs : les compétiteurs et les loisirs du club à cocher") },
+      },
+      { text: t("Les loisirs sont les adhérents sans fiche combattant, ajoutés dans « Présences ». Leur sexe, leur date de naissance et leur poids sont demandés la première fois ; le poids se met ensuite à jour sur leur fiche d'adhérent.") },
+      { text: t("Pour un club hors FightClubs, ou un boxeur de passage, ajoute-le à la main : âge, poids et nombre de combats.") },
       { text: t("Consulte les propositions de sparring, valide celles qui te conviennent, ou change l'adversaire d'un boxeur."), image: { src: "/guide/interclub-propositions.png", alt: t("Propositions de sparring entre deux clubs, avec le verdict de compatibilité") } },
       { text: t("Le programme regroupe les sparrings validés : tu peux le partager.") },
     ],
     tips: [
+      t("Un club n'a aucun boxeur tant qu'il n'a pas choisi. La sélection se modifie jusqu'au jour de l'interclub ; retirer un boxeur supprime ses sparrings."),
       t("La plateforme propose, l'entraîneur décide : tu peux choisir un adversaire hors seuils, avec un avertissement."),
       t("Une proposition automatique met face à face des boxeurs de clubs différents, du même sexe, dans l'écart de poids maximum."),
       t("Une alerte signale un débutant face à un boxeur expérimenté."),
@@ -123,7 +133,7 @@ export const guideSections = (credits: boolean): GuideSection[] => [
     ],
     tips: [
       t("Seules les séances dont l'appel est validé comptent. Un appel se corrige ou se supprime à tout moment."),
-      t("Les adhérents et les motifs d'absence sont visibles par ton club seulement. N'y note pas de détails médicaux."),
+      t("Les adhérents et les motifs d'absence sont visibles par ton club seulement. Seuls les adhérents que tu inscris à un interclub sont visibles par l'organisateur, sans les motifs d'absence. N'y note pas de détails médicaux."),
       t("Le suivi des présences est gratuit."),
     ],
   },

@@ -23,7 +23,9 @@ import {
 import type { Proposal } from "../../lib/fighters";
 import { listReceivedAnnouncements, unansweredCount } from "../../lib/announcements";
 import type { ReceivedAnnouncement } from "../../lib/announcements";
+import { listReceivedCalls, unansweredCalls } from "../../lib/interclubCalls";
 import ClubShell from "./ClubShell";
+import ReceivedCalls from "./ReceivedCalls";
 import ReceivedAnnouncements from "./ReceivedAnnouncements";
 import { t } from "../../i18n";
 
@@ -88,7 +90,9 @@ function Notifications() {
   // Réponses envoyées depuis l'onglet : la liste est mise à jour sans rechargement.
   const [answered, setAnswered] = useState<ReceivedAnnouncement[]>();
   const announcementState = answered ? ({ status: "done", data: answered } as const) : announcements;
-  const announcementCount = announcementState.status === "done" ? unansweredCount(announcementState.data) : undefined;
+  const calls = useAsync(listReceivedCalls, "interclub-calls-received");
+  const receivedCalls = calls.status === "done" ? calls.data : [];
+  const announcementCount = announcementState.status === "done" ? unansweredCount(announcementState.data) + unansweredCalls(receivedCalls) : undefined;
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
 
@@ -128,7 +132,13 @@ function Notifications() {
         </Chip>
       </div>
 
-      {box === "announcements" && <ReceivedAnnouncements state={announcementState} onChange={setAnswered} />}
+      {box === "announcements" && (
+        <>
+          <ReceivedCalls calls={receivedCalls} onChange={calls.reload} />
+          {calls.status === "error" && <StateMessage alert>{t("Impossible de charger les annonces d'interclub. Recharge la page.")}</StateMessage>}
+          <ReceivedAnnouncements state={announcementState} onChange={setAnswered} hideEmpty={receivedCalls.length > 0} />
+        </>
+      )}
 
       {error && <StateMessage alert>{error}</StateMessage>}
       {box !== "announcements" && active.status === "loading" && <StateMessage>{t("Chargement…")}</StateMessage>}
@@ -156,7 +166,7 @@ function Notifications() {
                   <span className="text-ink-muted">{relativeTime(p.createdAt)}</span>
                 </div>
                 <div className={`${title} text-[18px] leading-5.5 min-[900px]:text-[20px] min-[900px]:leading-6`}>
-                  {t("{name} propose un combat", { name: clubLabel(other.club) })}
+                  {p.sparring ? t("{name} propose un sparring", { name: clubLabel(other.club) }) : t("{name} propose un combat", { name: clubLabel(other.club) })}
                 </div>
                 <div className="text-[14px] leading-5 text-ink-muted min-[900px]:text-[15px] min-[900px]:leading-5.5">{details(p)}</div>
                 <div className="flex items-center gap-2 self-start rounded-md bg-surface-raised px-2.5 py-2 text-[13px] font-semibold min-[900px]:px-3 min-[900px]:text-[14px]">
@@ -188,14 +198,18 @@ function Notifications() {
               </div>
               <div className={`${title} text-[16px] leading-5 min-[900px]:text-[20px] min-[900px]:leading-6`}>
                 {p.direction === "received"
-                  ? t("{name} cherche un {v}", { name: clubLabel(other.club), v: formatWeight(p.weightClassKg) })
-                  : t("{mine} propose un combat à {name}", { mine: fighterName(mine), name: clubLabel(other.club) })}
+                  ? p.sparring
+                    ? t("{name} cherche un sparring {v}", { name: clubLabel(other.club), v: formatWeight(p.weightClassKg) })
+                    : t("{name} cherche un {v}", { name: clubLabel(other.club), v: formatWeight(p.weightClassKg) })
+                  : p.sparring
+                    ? t("{mine} propose un sparring à {name}", { mine: fighterName(mine), name: clubLabel(other.club) })
+                    : t("{mine} propose un combat à {name}", { mine: fighterName(mine), name: clubLabel(other.club) })}
               </div>
               {p.direction === "sent" && <ReceiverContact proposal={p} />}
               {p.status === "ACCEPTED" && (
                 <div className="mt-1">
                   <ButtonLink to={`/notifications/${p.id}`} size="sm" variant="secondary" flat className="min-[900px]:min-h-12 min-[900px]:px-6 min-[900px]:text-[15px]">
-                    {p.result ? t("Voir le résultat") : t("Coordonnées et résultat")}
+                    {p.sparring ? t("Voir les coordonnées") : p.result ? t("Voir le résultat") : t("Coordonnées et résultat")}
                   </ButtonLink>
                 </div>
               )}

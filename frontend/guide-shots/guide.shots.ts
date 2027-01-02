@@ -111,6 +111,26 @@ test("captures du guide", async ({ browser }) => {
     maxAgeCategoryGap: 0,
     guests: [{ clubId: clubs[0].id }],
   });
+  // Un adhérent loisir, pour illustrer la sélection.
+  await post(context.request, "/members", { firstName: "Inès", lastName: "Martin", courseIds: [] });
+  // Chaque club choisit ses boxeurs : sans sélection, l'interclub reste vide.
+  for (const request of [marseille.request, context.request]) {
+    const roster: { fighterId: string | null }[] = await (await request.get(`${API}/lineups/roster`)).json();
+    // Le club invité retrouve sa participation dans ses invitations, l'organisateur dans son interclub.
+    const invitations: { participantId: string }[] = await (await request.get(`${API}/lineups`)).json();
+    let participantId = invitations[0]?.participantId;
+    if (!participantId) {
+      const detail: { clubs: { id: string; own: boolean }[] } = await (await request.get(`${API}/interclubs/${interclub.id}`)).json();
+      participantId = detail.clubs.find((c) => c.own)!.id;
+    }
+    const res = await request.put(`${API}/lineups/${participantId}`, { data: { boxers: roster.filter((r) => r.fighterId).map((r) => ({ fighterId: r.fighterId })) } });
+    expect(res.status()).toBe(204);
+    if (request === context.request) {
+      await page.goto(`/interclubs/participations/${participantId}`);
+      await expect(page.getByRole("checkbox").first()).toBeChecked();
+      await shot(page, "interclub-selection");
+    }
+  }
   await page.goto(`/interclubs/${interclub.id}/propositions`);
   await expect(page.getByText(/Kaci|Mansouri/).first()).toBeVisible();
   await shot(page, "interclub-propositions");

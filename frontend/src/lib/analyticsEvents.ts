@@ -17,6 +17,8 @@ const EVENTS: [method: string, path: RegExp, name: string][] = [
   ["POST", /^\/announcements$/, "announcement_published"],
   ["POST", /^\/announcements\/[^/]+\/responses$/, "announcement_response"],
   ["POST", /^\/interclubs$/, "interclub_created"],
+  ["POST", /^\/interclub-calls$/, "interclub_call_published"],
+  ["POST", /^\/interclub-calls\/[^/]+\/responses$/, "interclub_call_response"],
   ["POST", /^\/interclubs\/[^/]+\/sparrings\/validate$/, "sparrings_validated"],
   ["POST", /^\/events$/, "event_published"],
   ["POST", /^\/news(\/admin)?$/, "news_published"],

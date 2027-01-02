@@ -25,7 +25,7 @@ function Summary({ a }: { a: Detail }) {
     [t("Catégorie"), formatWeight(a.weightClassKg)],
     [t("Date"), formatDay(a.fightDate, true)],
     [t("Lieu"), a.place],
-    [a.kind === "SEEK" ? t("Adversaire recherché") : t("Combattant recherché"), criteriaLabel(a)],
+    [a.sparring ? t("Partenaire recherché") : a.kind === "SEEK" ? t("Adversaire recherché") : t("Combattant recherché"), criteriaLabel(a)],
     ...(a.purse ? [[t("Bourse"), a.purse] as [string, string]] : []),
   ];
   return (
@@ -101,7 +101,7 @@ function AnnouncementDetail() {
 
   const viewProfile = own
     ? (r: AnnouncementResponse) => {
-        setCriteria({ ...criteriaForFighter(own), disciplines: [a.discipline], weight: String(a.weightClassKg) });
+        setCriteria({ ...criteriaForFighter(own, "", a.sparring), disciplines: [a.discipline], weight: String(a.weightClassKg) });
         navigate(`/adversaires/${r.fighter.id}`, { state: { back: { to: `/annonces/${a.id}`, label: t("Mon annonce") } } });
       }
     : undefined;

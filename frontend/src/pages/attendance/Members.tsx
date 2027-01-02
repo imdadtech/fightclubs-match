@@ -70,6 +70,7 @@ function MemberModal({
     courseIds: member?.courseIds ?? (courses.length === 1 ? [courses[0].id] : []),
     fighterId: member?.fighterId ?? null,
   });
+  const [weight, setWeight] = useState(member?.weightKg ? String(member.weightKg).replace(".", ",") : "");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
 
@@ -94,7 +95,11 @@ function MemberModal({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!input.firstName.trim() || !input.lastName.trim()) return setError(t("Indique le prénom et le nom."));
-    void run(() => (member ? updateMember(member.id, input) : createMember(input)));
+    // Le champ n'existe que pour un loisir.
+    const kg = weight.trim() ? Number(weight.trim().replace(",", ".")) : null;
+    if (!input.fighterId && kg !== null && !(kg > 0 && kg <= 200)) return setError(t("Indique un poids en kg (ex. 71 ou 63,5)."));
+    const data = input.fighterId ? input : { ...input, weightKg: kg };
+    void run(() => (member ? updateMember(member.id, data) : createMember(data)));
   };
   const link = (fighterId: string) => {
     const fighter = fighters.find((f) => f.id === fighterId);
@@ -148,6 +153,18 @@ function MemberModal({
           </SelectField>
         )}
         {(linked || input.fighterId) && <p className="m-0 text-[13px] leading-4 text-ink-muted">{t("Le nom vient de la fiche combattant.")}</p>}
+        {!input.fighterId && (
+          <TextField
+            label={
+              <>
+                {t("Poids (kg)")} <span className="font-medium text-ink-muted">{t("(facultatif)")}</span>
+              </>
+            }
+            inputMode="decimal"
+            value={weight}
+            onChange={(e) => setWeight(e.target.value)}
+          />
+        )}
         <CourseChips courses={courses} value={input.courseIds} onChange={(courseIds) => setInput({ ...input, courseIds })} />
         {error && <StateMessage alert>{error}</StateMessage>}
       </form>
@@ -243,7 +260,7 @@ function Members() {
   return (
     <ClubShell compactTop>
       <BackLink to="/presences">{t("Présences")}</BackLink>
-      <PageHeader title={t("Adhérents")} subtitle={t("Visibles uniquement par ton club.")} />
+      <PageHeader title={t("Adhérents")} subtitle={t("Visibles uniquement par ton club, sauf ceux que tu inscris à un interclub.")} />
 
       {data.status === "loading" && <StateMessage>{t("Chargement de tes adhérents…")}</StateMessage>}
       {data.status === "error" && <StateMessage alert>{t("Impossible de charger tes adhérents. Recharge la page.")}</StateMessage>}

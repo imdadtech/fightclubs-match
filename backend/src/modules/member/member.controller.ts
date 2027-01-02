@@ -35,6 +35,7 @@ export async function listMembers(req: Request, res: Response) {
         lastName: fighter?.lastName ?? m.lastName,
         fighterId: fighter?.id ?? null,
         courseIds: m.courses.map((c) => c.id),
+        weightKg: fighter ? null : m.weightKg,
         archived: m.archivedAt !== null,
       };
     }),
@@ -48,7 +49,7 @@ export async function listImportableFighters(req: Request, res: Response) {
 export async function createMember(req: Request, res: Response) {
   const parsed = createMemberSchema.safeParse(req.body);
   if (!parsed.success) return invalid(res, parsed.error);
-  const { firstName, lastName, courseIds, fighterId } = parsed.data;
+  const { firstName, lastName, courseIds, fighterId, weightKg } = parsed.data;
   const clubId = req.clubId!;
   const fighter = fighterId ? (await freeFighters(clubId, [fighterId]))[0] : undefined;
   if (fighterId && !fighter) return res.status(404).json({ error: "fighter_not_found" });
@@ -58,6 +59,7 @@ export async function createMember(req: Request, res: Response) {
       firstName: fighter?.firstName ?? firstName,
       lastName: fighter?.lastName ?? lastName,
       fighterId: fighter?.id,
+      weightKg: fighter ? null : weightKg,
       courses: { connect: await clubCourses(clubId, courseIds) },
     },
   });
@@ -89,7 +91,7 @@ export async function updateMember(req: Request, res: Response) {
   const existing = await prisma.member.findFirst({ where: { id, clubId } });
   if (!existing) return res.status(404).json({ error: "member_not_found" });
 
-  const { firstName, lastName, courseIds, fighterId } = parsed.data;
+  const { firstName, lastName, courseIds, fighterId, weightKg } = parsed.data;
   let fighter: { id: string; firstName: string; lastName: string } | undefined;
   if (fighterId) {
     fighter =
@@ -104,6 +106,8 @@ export async function updateMember(req: Request, res: Response) {
       firstName: fighter?.firstName ?? firstName,
       lastName: fighter?.lastName ?? lastName,
       fighterId: fighter?.id ?? null,
+      // Relié à une fiche, le poids saisi est gardé au cas où elle serait déliée.
+      weightKg: fighter ? undefined : weightKg,
       courses: { set: await clubCourses(clubId, courseIds) },
     },
   });

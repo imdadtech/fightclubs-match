@@ -18,6 +18,12 @@ const REASONS: { value: Exclude<CloseReason, "EXPIRED">; title: string; descript
   { value: "OTHER", title: t("Autre raison"), description: t("Tu ne cherches plus d’adversaire.") },
 ];
 
+const SPARRING_REASONS: typeof REASONS = [
+  { value: "FOUND", title: t("Partenaire trouvé"), description: t("Un club a été accepté pour ce sparring.") },
+  { value: "CANCELLED", title: t("Sparring annulé"), description: t("La séance n’a plus lieu.") },
+  { value: "OTHER", title: t("Autre raison"), description: t("Tu ne cherches plus de partenaire.") },
+];
+
 /** Clôturer l'annonce : raison, puis retour à « Mes annonces » (onglet Clôturées). */
 function AnnouncementClose() {
   const { id = "" } = useParams();
@@ -88,7 +94,7 @@ function AnnouncementClose() {
       >
         <fieldset className="m-0 flex flex-col gap-3.5 border-0 p-0 min-[900px]:gap-4">
           <legend className="mb-3.5 p-0 text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase min-[900px]:mb-4">{t("Pourquoi clôturer ?")}</legend>
-          {REASONS.map((r) => (
+          {(a.sparring ? SPARRING_REASONS : REASONS).map((r) => (
             <RadioCard
               key={r.value}
               name="reason"

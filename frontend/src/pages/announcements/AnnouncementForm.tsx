@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
+import ChoiceGroup from "../../components/molecules/interclub/ChoiceGroup";
 import SelectField from "../../components/molecules/form/SelectField";
 import PlaceField from "../../components/molecules/form/PlaceField";
 import TextField from "../../components/molecules/form/TextField";
@@ -27,11 +28,13 @@ import {
 } from "../../lib/fighters";
 import type { Discipline, Fighter } from "../../lib/fighters";
 import ClubShell from "../search/ClubShell";
+import InterclubCallForm from "./InterclubCallForm";
 import { useSearch } from "../search/useSearch";
 import { plural, t } from "../../i18n";
 import { tx } from "../../i18n/rich";
 
 const FORM_ID = "announcement-form";
+type Format = "combat" | "sparring" | "interclub";
 /** Valeur de « Aucun combattant précis » : l'annonce cherche un combattant sans en représenter un du club. */
 const NO_FIGHTER = "";
 
@@ -122,7 +125,7 @@ function ReachBox({ count, desktop }: { count: number | undefined; desktop?: boo
   );
 }
 
-function Form() {
+function Form({ sparring, formatChoice }: { sparring: boolean; formatChoice: ReactNode }) {
   const navigate = useNavigate();
   const { fighters } = useSearch();
   const [form, setForm] = useState<FormState>(() => initialState(fighters));
@@ -155,9 +158,9 @@ function Form() {
     event.preventDefault();
     const next: Record<string, string> = {};
     if (seek && !fighter) next.fighterId = t("Choisis ton combattant, ou « Aucun combattant précis ».");
-    if (!form.fightDate) next.fightDate = t("Choisis la date du combat.");
-    else if (form.fightDate < tomorrow()) next.fightDate = t("La date du combat doit être à venir.");
-    if (!form.place.trim()) next.place = t("Indique le lieu du combat.");
+    if (!form.fightDate) next.fightDate = sparring ? t("Choisis la date du sparring.") : t("Choisis la date du combat.");
+    else if (form.fightDate < tomorrow()) next.fightDate = sparring ? t("La date du sparring doit être à venir.") : t("La date du combat doit être à venir.");
+    if (!form.place.trim()) next.place = sparring ? t("Indique le lieu du sparring.") : t("Indique le lieu du combat.");
     if (criteria.minFights !== null && criteria.maxFights !== null && criteria.minFights > criteria.maxFights)
       next.maxFights = t("Le maximum doit être au moins égal au minimum.");
     setErrors(next);
@@ -166,11 +169,12 @@ function Form() {
 
     const input: AnnouncementInput = {
       kind,
+      sparring,
       fighterId: seek ? form.fighterId : null,
       ...criteria,
       fightDate: form.fightDate,
       place: form.place.trim(),
-      purse: form.purse.trim() || null,
+      purse: sparring ? null : form.purse.trim() || null,
       message: form.message.trim(),
     };
     setSubmitting(true);
@@ -180,7 +184,9 @@ function Form() {
     } catch (err) {
       setFailed(
         err instanceof ApiError && err.code === "date_passed"
-          ? t("La date du combat doit être à venir.")
+          ? sparring
+            ? t("La date du sparring doit être à venir.")
+            : t("La date du combat doit être à venir.")
           : t("L'annonce n'a pas pu être enregistrée. Réessaie dans un instant."),
       );
       setSubmitting(false);
@@ -248,6 +254,7 @@ function Form() {
             "min-[900px]:border-2 min-[900px]:border-ink min-[900px]:bg-surface-raised min-[900px]:p-7 min-[900px]:shadow-[6px_6px_0_0_var(--color-ink)]"
           }
         >
+            {formatChoice}
             <div className="flex flex-col gap-1.5">
               <SelectField
                 label={t("Ton combattant")}
@@ -267,12 +274,17 @@ function Form() {
               <span className="text-[12px] leading-4 text-ink-muted">
                 {fighters.length === 0 ? (
                   <>
-                    {tx("Ton club n'a pas encore de combattant : l'annonce cherche un combattant pour un combat. <a>Ajoute un combattant</a> pour chercher un adversaire à l'un d'eux.", {
-                      a: (c) => <Link to="/profil/combattants/nouveau">{c}</Link>,
-                    })}
+                    {tx(
+                      sparring
+                        ? "Ton club n'a pas encore de combattant : l'annonce cherche un combattant pour un sparring. <a>Ajoute un combattant</a> pour chercher un partenaire à l'un d'eux."
+                        : "Ton club n'a pas encore de combattant : l'annonce cherche un combattant pour un combat. <a>Ajoute un combattant</a> pour chercher un adversaire à l'un d'eux.",
+                      { a: (c) => <Link to="/profil/combattants/nouveau">{c}</Link> },
+                    )}
                   </>
                 ) : seek ? (
-                  t("L'annonce cherche un adversaire pour ce combattant.")
+                  sparring ? t("L'annonce cherche un partenaire de sparring pour ce combattant.") : t("L'annonce cherche un adversaire pour ce combattant.")
+                ) : sparring ? (
+                  t("Sans combattant précis, l'annonce cherche un combattant pour un sparring.")
                 ) : (
                   t("Sans combattant précis, l'annonce cherche un combattant pour un combat (gala, tournoi…).")
                 )}
@@ -324,7 +336,7 @@ function Form() {
           </div>
 
           <span className="mt-0.5 text-[12px] font-bold tracking-[0.08em] text-ink-muted uppercase">
-            {seek ? t("Adversaire recherché") : t("Combattant recherché")}
+            {sparring ? t("Partenaire recherché") : seek ? t("Adversaire recherché") : t("Combattant recherché")}
           </span>
           <div className={row}>
             {numberField("minFights", t("Combats minimum"), t("Peu importe"))}
@@ -335,17 +347,19 @@ function Form() {
             {numberField("maxLosses", t("Défaites maximum"), t("Peu importe"))}
           </div>
 
-          <TextField
-            label={
-              <>
-                {t("Bourse")} <span className="font-medium text-ink-muted">{t("(facultatif)")}</span>
-              </>
-            }
-            value={form.purse}
-            maxLength={80}
-            placeholder={t("150 € de défraiement")}
-            onChange={(e) => update({ purse: e.target.value })}
-          />
+          {!sparring && (
+            <TextField
+              label={
+                <>
+                  {t("Bourse")} <span className="font-medium text-ink-muted">{t("(facultatif)")}</span>
+                </>
+              }
+              value={form.purse}
+              maxLength={80}
+              placeholder={t("150 € de défraiement")}
+              onChange={(e) => update({ purse: e.target.value })}
+            />
+          )}
           <TextArea label={t("Message aux clubs")} value={form.message} onChange={(message) => update({ message })} />
 
           <div className="flex flex-col gap-3 min-[900px]:hidden">
@@ -376,6 +390,19 @@ function Form() {
 /** Nouvelle annonce (`/annonces/nouvelle`). Une annonce publiée ne se modifie pas : on la clôture et on en publie une nouvelle. */
 function AnnouncementForm() {
   const { load } = useSearch();
+  const [format, setFormat] = useState<Format>("combat");
+  const formatChoice = (
+    <ChoiceGroup<Format>
+      label={t("Type d'annonce")}
+      options={[
+        { value: "combat", label: t("Combat") },
+        { value: "sparring", label: t("Sparring") },
+        { value: "interclub", label: t("Interclub") },
+      ]}
+      value={format}
+      onChange={setFormat}
+    />
+  );
   if (load.status === "loading") {
     return (
       <ClubShell hideTabs>
@@ -383,7 +410,8 @@ function AnnouncementForm() {
       </ClubShell>
     );
   }
-  return <Form />;
+  if (format === "interclub") return <InterclubCallForm formatChoice={formatChoice} />;
+  return <Form sparring={format === "sparring"} formatChoice={formatChoice} />;
 }
 
 export default AnnouncementForm;

@@ -80,6 +80,7 @@ export function toAnnouncementDto(a: AnnouncementRow) {
   return {
     id: a.id,
     kind: a.kind,
+    sparring: a.sparring,
     status: a.status,
     closeReason: a.closeReason,
     urgent: a.status === "ACTIVE" && isUrgent(a.fightDate),
@@ -132,7 +133,7 @@ export async function clubContact(clubId: string) {
 }
 
 /** Titre d'une annonce dans les notifications push : « Lyon Fight Academy cherche un −71 kg ». */
-export const pushTitle = (locale: Locale, a: { weightClassKg: number }, clubName: string) =>
-  t(locale, "{club} cherche un {weight}", { club: clubName, weight: formatKg(locale, a.weightClassKg) });
+export const pushTitle = (locale: Locale, a: { weightClassKg: number; sparring: boolean }, clubName: string) =>
+  t(locale, a.sparring ? "{club} cherche un sparring {weight}" : "{club} cherche un {weight}", { club: clubName, weight: formatKg(locale, a.weightClassKg) });
 
 export type { FighterWithRelations };
