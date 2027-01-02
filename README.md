@@ -11,3 +11,13 @@ frontend/README.md
 ## Statistiques
 
 [Firebase Analytics, export BigQuery et tableau de bord](dashboard/README.md) (déployé à part).
+
+## Actualités
+
+Le mur `/actualites` est public. Les clubs y publient directement ; l'équipe épingle, masque et rédige depuis
+`/actualites/admin`. Ce droit se donne à un compte existant, uniquement en ligne de commande (dans `backend/`) :
+
+```bash
+npm run admin:set -- prenom@exemple.fr            # --revoke pour le retirer
+# En production : DATABASE_URL="<chaîne Neon>" npm run admin:set -- …
+```

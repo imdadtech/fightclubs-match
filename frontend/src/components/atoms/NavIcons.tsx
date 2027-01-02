@@ -18,6 +18,12 @@ function Icon({ size = 22, strokeWidth = 2, children }: { size?: number; strokeW
   );
 }
 
+export const NewsIcon = () => (
+  <Icon>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M7 8h10M7 12h4M7 16h4M15 12h2v4h-2z" />
+  </Icon>
+);
 export const SearchIcon = () => (
   <Icon>
     <circle cx="11" cy="11" r="7" />

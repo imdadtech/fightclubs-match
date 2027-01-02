@@ -67,6 +67,26 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   }
 }
 
+/** Compte de la session, s'il y en a une valide, pour les routes publiques qui en montrent plus à certains. */
+export async function sessionUser(req: Request) {
+  const token = req.cookies?.[SESSION_COOKIE];
+  if (typeof token !== "string") return undefined;
+  const session = await prisma.session.findUnique({
+    where: { tokenHash: hashToken(token) },
+    include: { user: { select: { clubId: true, isAdmin: true } } },
+  });
+  return session && session.expiresAt >= new Date() ? session.user : undefined;
+}
+
+/** À placer après `requireAuth` : refuse (403) un compte qui n'est pas de l'équipe FightClubs. */
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  if (!req.user?.isAdmin) {
+    res.status(403).json({ error: "forbidden" });
+    return;
+  }
+  next();
+}
+
 /** À placer après `requireAuth` : refuse (403) un compte rattaché à aucun club, sinon expose `req.clubId`. */
 export function requireClub(req: Request, res: Response, next: NextFunction) {
   if (!req.user?.clubId) {

@@ -98,6 +98,9 @@ function Fighters() {
       <ButtonLink to="/presences" variant="secondary" className="flex-none self-start min-[900px]:hidden">
         {t("Suivre les présences")}
       </ButtonLink>
+      <ButtonLink to="/actualites" variant="secondary" className="flex-none self-start min-[900px]:hidden">
+        {t("Lire les actualités")}
+      </ButtonLink>
 
       <ClubInfoCard />
 
