@@ -14,6 +14,7 @@ interface Side {
 /** Ce qu'il faut d'une proposition pour prévenir l'autre club. */
 export interface NotifiedProposal {
   id: string;
+  sparring: boolean;
   fromFighterId: string;
   /** Renseigné quand la proposition est née d'une réponse à une annonce. */
   announcementResponse?: unknown;
@@ -58,10 +59,12 @@ function send(clubId: string, message: (locale: Locale) => Message, proposal: No
       subject: m.title,
       title: m.title,
       intro: m.body,
-      details: [t(locale, "Combat : {fight}", { fight: versus(locale, proposal) })],
+      details: [t(locale, proposal.sparring ? "Sparring : {fight}" : "Combat : {fight}", { fight: versus(locale, proposal) })],
       action: m.action,
       url: `${origin}${url}`,
-      footer: t(locale, "Vous recevez cet e-mail parce qu'un combat proposé par ou à votre club a évolué sur FightClubs."),
+      footer: proposal.sparring
+        ? t(locale, "Vous recevez cet e-mail parce qu'un sparring proposé par ou à votre club a évolué sur FightClubs.")
+        : t(locale, "Vous recevez cet e-mail parce qu'un combat proposé par ou à votre club a évolué sur FightClubs."),
     };
   });
 }
@@ -73,6 +76,11 @@ export function notifyAnswered(p: NotifiedProposal, accepted: boolean) {
     p.fromFighter.clubId,
     (l) => {
       const params = { club, fight: versus(l, p) };
+      if (p.sparring) {
+        return accepted
+          ? { type: "proposal_accepted", title: t(l, "Sparring accepté"), body: t(l, "{club} a accepté votre sparring : {fight}. Ses coordonnées sont disponibles.", params), url: `/notifications/${p.id}`, action: t(l, "Voir les coordonnées") }
+          : { type: "proposal_declined", title: t(l, "Sparring refusé"), body: t(l, "{club} a refusé votre sparring : {fight}.", params), url: "/notifications?boite=envoyees", action: t(l, "Voir mes propositions") };
+      }
       return accepted
         ? { type: "proposal_accepted", title: t(l, "Combat accepté"), body: t(l, "{club} a accepté votre proposition : {fight}. Ses coordonnées sont disponibles.", params), url: `/notifications/${p.id}`, action: t(l, "Voir les coordonnées") }
         : { type: "proposal_declined", title: t(l, "Combat refusé"), body: t(l, "{club} a refusé votre proposition : {fight}.", params), url: "/notifications?boite=envoyees", action: t(l, "Voir mes propositions") };

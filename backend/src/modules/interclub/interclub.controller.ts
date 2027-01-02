@@ -106,6 +106,9 @@ async function loadSparrings(interclub: Interclub) {
 
 const fighterSource = { id: true, name: true, fighters: { where: { deletedAt: null }, include: { records: true } } } as const;
 
+/** Un club FightClubs prêt à être ajouté comme participant, avec ses combattants. */
+export const clubSource = (clubId: string) => prisma.club.findUniqueOrThrow({ where: { id: clubId }, select: fighterSource });
+
 /** Clé d'unicité d'un participant : son club FightClubs, sinon son nom. */
 const participantKey = (p: { id: string | null; name: string }) => p.id ?? `manual:${p.name.toLowerCase()}`;
 
@@ -129,7 +132,7 @@ function uniqueParticipants(participants: ParticipantSource[], taken: string[] =
 }
 
 /** Ajoute un club à l'interclub et reprend ses combattants (poids = plus petite catégorie, combats = tous palmarès confondus). */
-async function addParticipant(tx: Tx, interclubId: string, p: ParticipantSource, position: number) {
+export async function addParticipant(tx: Tx, interclubId: string, p: ParticipantSource, position: number) {
   const participant = await tx.interclubClub.create({ data: { interclubId, clubId: p.id, name: p.name, position } });
   await tx.interclubBoxer.createMany({
     data: p.fighters.map((f) => ({

@@ -9,6 +9,8 @@ export type CloseReason = "FOUND" | "CANCELLED" | "OTHER" | "EXPIRED";
 export interface Announcement {
   id: string;
   kind: AnnouncementKind;
+  /** Recherche d'un partenaire de sparring. */
+  sparring: boolean;
   status: "ACTIVE" | "CLOSED";
   closeReason: CloseReason | null;
   /** Combat dans moins de 3 semaines (annonce active). */
@@ -72,6 +74,7 @@ export interface ReceivedAnnouncement extends Omit<Announcement, "responseCount"
 
 export interface AnnouncementInput {
   kind: AnnouncementKind;
+  sparring: boolean;
   fighterId: string | null;
   discipline: Discipline;
   weightClassKg: number;
@@ -133,15 +136,19 @@ const dateFormat = (withYear: boolean) =>
 export const formatDay = (iso: string, withYear = false) => dateFormat(withYear).format(new Date(iso.slice(0, 10)));
 
 /** « Yanis M. cherche un −71 kg », « Yanis M. cherchait un −71 kg » (clôturée), « Recherche d'un −75 kg » (sans combattant). */
-export function announcementTitle(a: Pick<Announcement, "kind" | "fighter" | "weightClassKg" | "status">) {
+export function announcementTitle(a: Pick<Announcement, "kind" | "sparring" | "fighter" | "weightClassKg" | "status">) {
   const weight = formatWeight(a.weightClassKg);
-  if (!a.fighter) return t("Recherche d'un {weight}", { weight });
+  if (!a.fighter) return a.sparring ? t("Recherche d'un sparring {weight}", { weight }) : t("Recherche d'un {weight}", { weight });
   const params = { name: fighterName(a.fighter), weight };
+  if (a.sparring) return a.status === "CLOSED" ? t("{name} cherchait un sparring {weight}", params) : t("{name} cherche un sparring {weight}", params);
   return a.status === "CLOSED" ? t("{name} cherchait un {weight}", params) : t("{name} cherche un {weight}", params);
 }
 
 /** Titre vu par les clubs qui reçoivent l'annonce : « Lyon Fight Academy cherche un −71 kg ». */
-export const receivedTitle = (a: Pick<Announcement, "club" | "weightClassKg">) => t("{name} cherche un {weight}", { name: a.club.name, weight: formatWeight(a.weightClassKg) });
+export const receivedTitle = (a: Pick<Announcement, "club" | "sparring" | "weightClassKg">) => {
+  const params = { name: a.club.name, weight: formatWeight(a.weightClassKg) };
+  return a.sparring ? t("{name} cherche un sparring {weight}", params) : t("{name} cherche un {weight}", params);
+};
 
 const fights = (n: number) => plural(n, "{n} combat", "{n} combats");
 
@@ -165,7 +172,12 @@ const CLOSED_LABEL: Record<CloseReason, string> = {
   OTHER: t("Clôturée"),
   EXPIRED: t("Clôturée · date passée"),
 };
-export const closedLabel = (reason: CloseReason | null) => CLOSED_LABEL[reason ?? "OTHER"];
+const SPARRING_CLOSED_LABEL: Partial<Record<CloseReason, string>> = {
+  FOUND: t("Clôturée · partenaire trouvé"),
+  CANCELLED: t("Clôturée · sparring annulé"),
+};
+export const closedLabel = (reason: CloseReason | null, sparring = false) =>
+  (sparring && reason ? SPARRING_CLOSED_LABEL[reason] : undefined) ?? CLOSED_LABEL[reason ?? "OTHER"];
 
 /** « 3 réponses · 2 nouvelles », « 1 réponse », « Aucune réponse » ; `fresh` : il y a des nouvelles réponses. */
 export function responsesLabel(a: Pick<Announcement, "responseCount" | "newResponseCount">) {

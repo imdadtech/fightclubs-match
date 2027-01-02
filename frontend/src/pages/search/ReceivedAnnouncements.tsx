@@ -84,11 +84,12 @@ function RespondForm({ announcement: a, fighters, primary, onResponded }: { anno
 }
 
 /** Onglet « Annonces » des notifications : annonces des autres clubs envoyées au mien, et mes réponses. */
-function ReceivedAnnouncements({ state, onChange }: { state: AsyncState<ReceivedAnnouncement[]>; onChange: (items: ReceivedAnnouncement[]) => void }) {
+function ReceivedAnnouncements({ state, onChange, hideEmpty }: { state: AsyncState<ReceivedAnnouncement[]>; onChange: (items: ReceivedAnnouncement[]) => void; hideEmpty?: boolean }) {
   const { fighters } = useSearch();
   if (state.status === "loading") return <StateMessage>{t("Chargement…")}</StateMessage>;
   if (state.status === "error") return <StateMessage alert>{t("Impossible de charger les annonces. Recharge la page.")}</StateMessage>;
   if (state.data.length === 0) {
+    if (hideEmpty) return null;
     return <StateMessage>{t("Aucune annonce pour le moment. Les annonces des clubs qui cherchent un combattant comme les tiens arrivent ici.")}</StateMessage>;
   }
 
@@ -113,16 +114,17 @@ function ReceivedAnnouncements({ state, onChange }: { state: AsyncState<Received
               <span>{active ? t("Annonce") : t("Annonce clôturée")}</span>
               <span className="text-ink-muted">{relativeTime(a.createdAt)}</span>
             </div>
-            {a.urgent && (
-              <div>
-                <Pill tone="red">{t("Urgente")}</Pill>
+            {(a.urgent || a.sparring) && (
+              <div className="flex gap-1.5">
+                {a.sparring && <Pill tone="neutral">{t("Sparring")}</Pill>}
+                {a.urgent && <Pill tone="red">{t("Urgente")}</Pill>}
               </div>
             )}
             <div className="font-display text-[18px] leading-5.5 font-extrabold min-[900px]:text-[20px] min-[900px]:leading-6">{receivedTitle(a)}</div>
             <div className="text-[14px] leading-5 text-ink-muted min-[900px]:text-[15px] min-[900px]:leading-5.5">
               {disciplineLabel(a.discipline)} · {formatDay(a.fightDate, true)} · {a.place}
               <br />
-              {a.kind === "SEEK" ? t("Adversaire recherché") : t("Combattant recherché")} : {details}
+              {a.sparring ? t("Partenaire recherché") : a.kind === "SEEK" ? t("Adversaire recherché") : t("Combattant recherché")} : {details}
               {a.fighter && (
                 <>
                   <br />

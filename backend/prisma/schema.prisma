@@ -56,6 +56,10 @@ model Club {
   announcements       Announcement[]
   events              ClubEvent[]
   news                NewsItem[]
+  // Annonces d'interclub publiées, reçues (ciblage) et réponses envoyées
+  interclubCalls       InterclubCall[]
+  interclubCallInbox   InterclubCallTarget[]
+  interclubCallAnswers InterclubCallResponse[]
   members             Member[]
   courses             Course[]
   // Annonces d'autres clubs reçues (ciblage) et réponses envoyées
@@ -178,6 +182,8 @@ model Proposal {
   // Mois souhaité (« 2026-12 »), repris des critères de recherche
   desiredMonth         String?
   status               ProposalStatus        @default(PENDING)
+  // Sparring : mise de gants entre les deux combattants, sans confirmation, résultat ni effet sur le palmarès
+  sparring             Boolean               @default(false)
   respondedAt          DateTime?
   // Le combat est confirmé quand les deux clubs l'ont déclaré
   fromConfirmedAt      DateTime?
@@ -395,6 +401,8 @@ model Announcement {
   fighterId     String?
   discipline    Discipline
   weightClassKg Float
+  // Recherche d'un partenaire de sparring plutôt que d'un adversaire
+  sparring      Boolean                  @default(false)
   fightDate     DateTime                 @db.Date
   place         String                   @db.VarChar(80)
   // Adversaire recherché : nul = pas de limite
@@ -575,4 +583,47 @@ model NewsItem {
 
   @@index([clubId])
   @@index([pinned, createdAt])
+}
+
+// Annonce d'interclub : envoyée aux clubs du même département qui partagent une discipline. Ouverte tant qu'elle n'est
+// pas clôturée et que sa date n'est pas arrivée.
+model InterclubCall {
+  id          String                  @id @default(uuid())
+  club        Club                    @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId      String
+  date        DateTime                @db.Date
+  place       String                  @db.VarChar(80)
+  disciplines Discipline[]
+  message     String                  @default("") @db.VarChar(1000)
+  closedAt    DateTime?
+  targets     InterclubCallTarget[]
+  responses   InterclubCallResponse[]
+  createdAt   DateTime                @default(now())
+
+  @@index([clubId])
+}
+
+model InterclubCallTarget {
+  call   InterclubCall @relation(fields: [callId], references: [id], onDelete: Cascade)
+  callId String
+  club   Club          @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId String
+
+  @@id([callId, clubId])
+  @@index([clubId])
+}
+
+// « Nous participons » : le club qui a publié accepte ou décline.
+model InterclubCallResponse {
+  id          String         @id @default(uuid())
+  call        InterclubCall  @relation(fields: [callId], references: [id], onDelete: Cascade)
+  callId      String
+  club        Club           @relation(fields: [clubId], references: [id], onDelete: Cascade)
+  clubId      String
+  status      ProposalStatus @default(PENDING)
+  respondedAt DateTime?
+  createdAt   DateTime       @default(now())
+
+  @@unique([callId, clubId])
+  @@index([clubId])
 }

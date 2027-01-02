@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import Button from "../../components/atoms/Buttons";
+import ChoiceGroup from "../../components/molecules/interclub/ChoiceGroup";
 import ChipGroup from "../../components/molecules/form/ChipGroup";
 import WeightRangeFields from "../../components/molecules/form/WeightRangeFields";
 import SelectField from "../../components/molecules/form/SelectField";
@@ -83,7 +84,7 @@ function Criteria() {
         title={t("Trouver un adversaire")}
         subtitle={
           <>
-            {t("Décris le combat que tu cherches.")}
+            {criteria.sparring ? t("Décris le sparring que tu cherches.") : t("Décris le combat que tu cherches.")}
             <span className="hidden min-[900px]:inline"> {t("On te montre les combattants des autres clubs qui correspondent.")}</span>
           </>
         }
@@ -97,13 +98,24 @@ function Criteria() {
             "min-[900px]:bg-surface-raised min-[900px]:p-7 min-[900px]:shadow-[6px_6px_0_0_var(--color-ink)]"
           }
         >
+          <div className="min-[900px]:col-span-2">
+            <ChoiceGroup
+              label={t("Je cherche")}
+              options={[
+                { value: "fight", label: t("Un combat") },
+                { value: "sparring", label: t("Un sparring") },
+              ]}
+              value={criteria.sparring ? "sparring" : "fight"}
+              onChange={(value) => update({ sparring: value === "sparring" })}
+            />
+          </div>
           <SelectField
             label={t("Ton combattant")}
             className={`${FIELD} min-[900px]:col-span-2`}
             value={criteria.fighterId}
             onChange={(e) => {
               const fighter = fighters.find((f) => f.id === e.target.value);
-              if (fighter) setCriteria(criteriaForFighter(fighter, criteria.month));
+              if (fighter) setCriteria(criteriaForFighter(fighter, criteria.month, criteria.sparring));
             }}
           >
             {fighters.map((f) => (

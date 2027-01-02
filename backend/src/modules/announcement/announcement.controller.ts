@@ -53,6 +53,7 @@ async function toData(req: Request, res: Response, input: AnnouncementInput) {
   }
   return {
     kind: input.kind,
+    sparring: input.sparring,
     fighterId,
     discipline: input.discipline,
     weightClassKg: input.weightClassKg,
@@ -62,13 +63,14 @@ async function toData(req: Request, res: Response, input: AnnouncementInput) {
     maxFights: input.maxFights ?? null,
     minWins: input.minWins ?? null,
     maxLosses: input.maxLosses ?? null,
-    purse: input.purse || null,
+    // Un sparring n'est pas rémunéré.
+    purse: input.sparring ? null : input.purse || null,
     message: input.message,
   };
 }
 
 /** E-mail « nouvelle annonce » envoyé aux comptes d'un club ciblé. */
-function mailAnnouncement(clubId: string, a: { id: string; weightClassKg: number; fightDate: Date; place: string }, clubName: string) {
+function mailAnnouncement(clubId: string, a: { id: string; sparring: boolean; weightClassKg: number; fightDate: Date; place: string }, clubName: string) {
   const origin = process.env.FRONTEND_URL ?? "http://localhost:5173";
   return mailClub(clubId, (l) => {
     const title = pushTitle(l, a, clubName);
@@ -76,7 +78,10 @@ function mailAnnouncement(clubId: string, a: { id: string; weightClassKg: number
       subject: t(l, "Nouvelle annonce : {title}", { title }),
       title,
       intro: t(l, "Une annonce correspond à vos combattants. Consultez-la et répondez si vous avez un combattant à proposer."),
-      details: [t(l, "Date du combat : {date}", { date: formatDate(l, a.fightDate) }), t(l, "Lieu : {place}", { place: a.place })],
+      details: [
+        t(l, a.sparring ? "Date du sparring : {date}" : "Date du combat : {date}", { date: formatDate(l, a.fightDate) }),
+        t(l, "Lieu : {place}", { place: a.place }),
+      ],
       action: t(l, "Voir l'annonce"),
       url: `${origin}/annonces/${a.id}`,
       footer: t(l, "Vous recevez cet e-mail parce que votre club a des combattants qui correspondent à cette annonce sur FightClubs."),
@@ -86,20 +91,20 @@ function mailAnnouncement(clubId: string, a: { id: string; weightClassKg: number
 
 /** E-mail « nouvelle réponse » envoyé aux comptes du club qui a publié l'annonce. */
 function mailResponse(
-  a: { id: string; clubId: string; fightDate: Date; place: string },
+  a: { id: string; clubId: string; sparring: boolean; fightDate: Date; place: string },
   fighter: { firstName: string; lastName: string; weightClassesKg: number[] },
 ) {
   const origin = process.env.FRONTEND_URL ?? "http://localhost:5173";
   const name = `${fighter.firstName} ${fighter.lastName.charAt(0)}.`;
   return mailClub(a.clubId, (l) => ({
     subject: t(l, "Nouvelle réponse à votre annonce : {name}", { name }),
-    title: t(l, "Un club vous propose un combat"),
+    title: a.sparring ? t(l, "Un club vous propose un sparring") : t(l, "Un club vous propose un combat"),
     intro: creditsEnabled()
       ? t(l, "Un club répond à votre annonce en vous proposant un combattant. Consultez son profil, puis acceptez ou déclinez. Le club et ses coordonnées se débloquent avec 1 crédit.")
       : t(l, "Un club répond à votre annonce en vous proposant un combattant. Consultez son profil, puis acceptez ou déclinez."),
     details: [
       t(l, "Combattant proposé : {name} ({weights})", { name, weights: fighter.weightClassesKg.map((kg) => formatKg(l, kg)).join(" / ") }),
-      t(l, "Date du combat : {date}", { date: formatDate(l, a.fightDate) }),
+      t(l, a.sparring ? "Date du sparring : {date}" : "Date du combat : {date}", { date: formatDate(l, a.fightDate) }),
       t(l, "Lieu : {place}", { place: a.place }),
     ],
     action: t(l, "Voir la réponse"),
@@ -111,7 +116,7 @@ function mailResponse(
 /** Prévient chaque club ciblé (sans attendre : l'envoi ne doit pas retarder la réponse). */
 function notifyTargets(
   clubIds: string[],
-  a: { id: string; kind: string; weightClassKg: number; fightDate: Date; place: string },
+  a: { id: string; kind: string; sparring: boolean; weightClassKg: number; fightDate: Date; place: string },
   clubName: string,
 ) {
   for (const clubId of clubIds) {
@@ -252,6 +257,7 @@ export async function acceptResponse(req: Request, res: Response) {
           fromFighterId: r.fighterId,
           toFighterId: a.fighterId,
           weightClassKg: a.weightClassKg,
+          sparring: a.sparring,
           desiredMonth: isoDate(a.fightDate).slice(0, 7),
           status: "ACCEPTED",
           respondedAt: now,

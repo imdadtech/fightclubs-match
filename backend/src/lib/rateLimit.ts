@@ -64,5 +64,13 @@ export const newsLimiter = limiter({
   keyGenerator: (req) => req.user?.id ?? clientIp(req),
 });
 
+/** Annonces d'interclub, par compte : chacune envoie des e-mails à tout un département. */
+export const interclubCallLimiter = limiter({
+  identifier: "interclub-call",
+  windowMs: minutes(60),
+  limit: 10,
+  keyGenerator: (req) => req.user?.id ?? clientIp(req),
+});
+
 /** Liens d'invitation, publics : freine la recherche de jetons au hasard. */
 export const inviteLimiter = limiter({ identifier: "invite", windowMs: minutes(15), limit: 60 });

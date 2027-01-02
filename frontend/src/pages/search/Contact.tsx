@@ -81,16 +81,16 @@ function Contact() {
   return (
     <ClubShell
       compactTop
-      hideTabs
+      hideTabs={!proposal.sparring}
       mobileActions={
-        <div className="flex flex-col gap-1.5">
+        proposal.sparring ? undefined : <div className="flex flex-col gap-1.5">
           {confirmButton}
           {errorText}
           <span className="text-center text-[12px] leading-4 text-ink-muted">{CAPTION}</span>
         </div>
       }
       desktopActions={
-        <>
+        proposal.sparring ? undefined : <>
           {errorText}
           <span className="text-[13px] leading-4.5 text-ink-muted">{CAPTION}</span>
           {confirmButton}
@@ -103,7 +103,7 @@ function Contact() {
           ✓
         </span>
         <div>
-          <h1 className="m-0 font-display text-[20px] leading-6 font-black min-[900px]:text-[28px] min-[900px]:leading-8">{t("Combat accepté")}</h1>
+          <h1 className="m-0 font-display text-[20px] leading-6 font-black min-[900px]:text-[28px] min-[900px]:leading-8">{proposal.sparring ? t("Sparring accepté") : t("Combat accepté")}</h1>
         </div>
       </div>
 
@@ -121,14 +121,16 @@ function Contact() {
                 .join(" · ")}
             </div>
           </div>
-          <div className="flex flex-col gap-1.5 rounded-2xl border-l-[6px] border-tape bg-tape-tint px-3.5 py-3 min-[900px]:px-5 min-[900px]:py-4">
-            <div className="text-[14px] font-bold min-[900px]:text-[15px]">{t("Confirmation des deux clubs")}</div>
-            <div className="text-[13px] leading-4.5 min-[900px]:text-[14px] min-[900px]:leading-5.5">
-              <strong>{mine.club.name}</strong> : {state(confirmation.mine, t("déclaré"), t("à confirmer"))}
-              <br />
-              <strong>{club.name}</strong> : {state(confirmation.theirs, t("déclaré"), t("en attente"))}
+          {!proposal.sparring && (
+            <div className="flex flex-col gap-1.5 rounded-2xl border-l-[6px] border-tape bg-tape-tint px-3.5 py-3 min-[900px]:px-5 min-[900px]:py-4">
+              <div className="text-[14px] font-bold min-[900px]:text-[15px]">{t("Confirmation des deux clubs")}</div>
+              <div className="text-[13px] leading-4.5 min-[900px]:text-[14px] min-[900px]:leading-5.5">
+                <strong>{mine.club.name}</strong> : {state(confirmation.mine, t("déclaré"), t("à confirmer"))}
+                <br />
+                <strong>{club.name}</strong> : {state(confirmation.theirs, t("déclaré"), t("en attente"))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-2.5 min-[900px]:flex-1 min-[900px]:gap-3">
@@ -140,7 +142,7 @@ function Contact() {
           {contact.phone && <ContactRow label={t("Téléphone")} value={contact.phone} />}
         </div>
       </div>
-      <FightResult proposal={proposal} confirmed={both} onChange={setRecorded} />
+      {!proposal.sparring && <FightResult proposal={proposal} confirmed={both} onChange={setRecorded} />}
     </ClubShell>
   );
 }

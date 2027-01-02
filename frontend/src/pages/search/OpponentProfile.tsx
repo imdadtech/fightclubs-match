@@ -183,12 +183,15 @@ function OpponentProfile() {
         toFighterId: detail.data.opponent.id,
         weightClassKg: detail.data.commonWeightKg,
         desiredMonth: criteria.month || undefined,
+        sparring: criteria.sparring,
       });
       navigate("/notifications", { state: { box: "sent" } });
     } catch (err) {
       setError(
         err instanceof ApiError && err.code === "already_proposed"
-          ? t("Tu as déjà proposé ce combat.")
+          ? criteria.sparring
+            ? t("Tu as déjà proposé ce sparring.")
+            : t("Tu as déjà proposé ce combat.")
           : t("La proposition n'a pas pu être envoyée. Réessaie dans un instant."),
       );
       setSending(false);
@@ -213,7 +216,7 @@ function OpponentProfile() {
       disabled={detail.status !== "done" || sending}
       onClick={propose}
     >
-      {t("Proposer ce combat")}
+      {criteria.sparring ? t("Proposer un sparring") : t("Proposer ce combat")}
     </Button>
   );
   const errorText = error && (

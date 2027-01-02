@@ -7,11 +7,18 @@ const yanis = { firstName: "Yanis", lastInitial: "M" } as Fighter;
 
 describe("announcementTitle", () => {
   it("nomme le combattant d'une recherche, au passé une fois clôturée", () => {
-    expect(announcementTitle({ kind: "SEEK", fighter: yanis, weightClassKg: 71, status: "ACTIVE" })).toBe("Yanis M. cherche un −71 kg");
-    expect(announcementTitle({ kind: "SEEK", fighter: yanis, weightClassKg: 71, status: "CLOSED" })).toBe("Yanis M. cherchait un −71 kg");
+    expect(announcementTitle({ kind: "SEEK", sparring: false, fighter: yanis, weightClassKg: 71, status: "ACTIVE" })).toBe("Yanis M. cherche un −71 kg");
+    expect(announcementTitle({ kind: "SEEK", sparring: false, fighter: yanis, weightClassKg: 71, status: "CLOSED" })).toBe("Yanis M. cherchait un −71 kg");
   });
   it("décrit une proposition de combat sans combattant", () => {
-    expect(announcementTitle({ kind: "OFFER", fighter: null, weightClassKg: 63.5, status: "ACTIVE" })).toBe("Recherche d'un −63,5 kg");
+    expect(announcementTitle({ kind: "OFFER", sparring: false, fighter: null, weightClassKg: 63.5, status: "ACTIVE" })).toBe("Recherche d'un −63,5 kg");
+  });
+});
+
+describe("announcementTitle (sparring)", () => {
+  it("annonce qu'on cherche un sparring", () => {
+    expect(announcementTitle({ kind: "SEEK", sparring: true, fighter: yanis, weightClassKg: 71, status: "ACTIVE" })).toBe("Yanis M. cherche un sparring −71 kg");
+    expect(announcementTitle({ kind: "OFFER", sparring: true, fighter: null, weightClassKg: 71, status: "ACTIVE" })).toBe("Recherche d'un sparring −71 kg");
   });
 });
 

@@ -69,7 +69,7 @@ function Results() {
 
   return (
     <ClubShell>
-      <PageHeader title={t("Trouver un adversaire")} subtitle={t("Les combattants des autres clubs qui peuvent boxer contre le tien.")} subtitleDesktopOnly />
+      <PageHeader title={t("Trouver un adversaire")} subtitle={criteria.sparring ? t("Les combattants des autres clubs avec qui le tien peut mettre les gants.") : t("Les combattants des autres clubs qui peuvent boxer contre le tien.")} subtitleDesktopOnly />
 
       <div className="flex flex-col gap-3.5 min-[900px]:flex-row min-[900px]:items-start min-[900px]:gap-7">
         {/* Mobile : bloc « Pour ton combattant » puis filtres en défilement horizontal */}

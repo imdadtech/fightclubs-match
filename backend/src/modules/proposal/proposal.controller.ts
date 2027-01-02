@@ -33,6 +33,7 @@ const hiddenFor = async (clubId: string, proposals: ProposalRow[]): Promise<Set<
 const toProposalDto = (p: ProposalRow, clubId: string, hidden = false) => ({
   id: p.id,
   status: p.status,
+  sparring: p.sparring,
   weightClassKg: p.weightClassKg,
   desiredMonth: p.desiredMonth,
   createdAt: p.createdAt,
@@ -70,7 +71,7 @@ async function loadFor(req: Request, res: Response) {
 export async function createProposal(req: Request, res: Response) {
   const parsed = createProposalSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "validation", issues: z.flattenError(parsed.error) });
-  const { fromFighterId, toFighterId, weightClassKg, desiredMonth } = parsed.data;
+  const { fromFighterId, toFighterId, weightClassKg, desiredMonth, sparring } = parsed.data;
 
   const [from, to] = await Promise.all([
     prisma.fighter.findFirst({ where: { id: fromFighterId, clubId: req.clubId, deletedAt: null } }),
@@ -79,19 +80,19 @@ export async function createProposal(req: Request, res: Response) {
   if (!from || !to) return res.status(404).json({ error: "fighter_not_found" });
 
   const existing = await prisma.proposal.findFirst({
-    where: { fromFighterId, toFighterId, status: { in: ["PENDING", "ACCEPTED"] } },
+    where: { fromFighterId, toFighterId, sparring, status: { in: ["PENDING", "ACCEPTED"] } },
   });
   if (existing) return res.status(409).json({ error: "already_proposed" });
 
   const created = await prisma.proposal.create({
-    data: { fromFighterId, toFighterId, weightClassKg, desiredMonth },
+    data: { fromFighterId, toFighterId, weightClassKg, desiredMonth, sparring },
     include: proposalInclude,
   });
   // Sans attendre : l'envoi du push ne doit pas retarder la réponse.
   void notifyClub(
     to.clubId,
     (l) => ({
-      title: t(l, "Nouvelle proposition de combat"),
+      title: sparring ? t(l, "Nouvelle proposition de sparring") : t(l, "Nouvelle proposition de combat"),
       body: t(l, "{first} contre {second}", { first: `${from.firstName} ${from.lastName}`, second: `${to.firstName} ${to.lastName}` }),
     }),
     { type: "proposal_received", proposalId: created.id, url: "/notifications" },
@@ -172,6 +173,8 @@ export async function confirmProposal(req: Request, res: Response) {
   const p = await loadFor(req, res);
   if (!p) return;
   if (p.status !== "ACCEPTED") return res.status(403).json({ error: "not_accepted" });
+  // Un sparring ne se confirme pas.
+  if (p.sparring) return res.status(409).json({ error: "sparring" });
   if (await isLocked(req.clubId!, p)) return res.status(403).json({ error: "locked", announcementId: p.announcementResponse?.announcementId });
   const field = p.fromFighter.clubId === req.clubId ? "fromConfirmedAt" : "toConfirmedAt";
   const other = field === "fromConfirmedAt" ? p.toConfirmedAt : p.fromConfirmedAt;
@@ -206,6 +209,7 @@ export async function recordResult(req: Request, res: Response) {
   const p = await loadFor(req, res);
   if (!p) return;
   if (p.status !== "ACCEPTED") return res.status(403).json({ error: "not_accepted" });
+  if (p.sparring) return res.status(409).json({ error: "sparring" });
   if (!p.fromConfirmedAt || !p.toConfirmedAt) return res.status(403).json({ error: "not_confirmed" });
   if (p.resultAt) return res.status(409).json({ error: "result_already_recorded" });
 
