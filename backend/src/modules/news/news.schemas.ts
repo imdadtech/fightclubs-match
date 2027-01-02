@@ -34,6 +34,8 @@ const list = <T extends z.ZodType>(item: T) =>
 export const newsQuerySchema = z.object({
   category: list(z.enum(NewsCategory)),
   discipline: list(z.enum(Discipline)),
+  // Les seules informations du club connecté
+  mine: z.literal("1").optional(),
   page: z.coerce.number().int().min(1).max(1000).default(1),
 });
 

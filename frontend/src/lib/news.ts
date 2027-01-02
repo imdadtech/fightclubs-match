@@ -47,9 +47,11 @@ export interface NewsInput {
 export interface NewsFilter {
   categories: NewsCategory[];
   disciplines: Discipline[];
+  /** Les seules informations du club connecté. */
+  mine: boolean;
 }
 
-export const NO_NEWS_FILTER: NewsFilter = { categories: [], disciplines: [] };
+export const NO_NEWS_FILTER: NewsFilter = { categories: [], disciplines: [], mine: false };
 
 export const authorName = (n: Pick<NewsSummary, "club">) => n.club?.name ?? "FightClubs";
 
@@ -57,10 +59,10 @@ export function listNews(filter: NewsFilter, page: number) {
   const query = new URLSearchParams({ page: String(page) });
   if (filter.categories.length) query.set("category", filter.categories.join(","));
   if (filter.disciplines.length) query.set("discipline", filter.disciplines.join(","));
+  if (filter.mine) query.set("mine", "1");
   return api<{ items: NewsSummary[]; hasMore: boolean }>(`/news?${query}`);
 }
 export const getNews = (id: string) => api<NewsDetail>(`/news/${id}`);
-export const listMyNews = () => api<NewsSummary[]>("/news/mine");
 export const listAllNews = () => api<NewsSummary[]>("/news/admin");
 /** `team` : au nom de FightClubs (administrateurs). */
 export const createNews = (input: NewsInput, team: boolean) =>

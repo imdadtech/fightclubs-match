@@ -9,22 +9,22 @@ import Modal from "../../components/molecules/Modal";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
 import { formatDay } from "../../lib/announcements";
-import { authorName, categoryLabel, deleteNews, listAllNews, listMyNews, moderateNews } from "../../lib/news";
+import { authorName, categoryLabel, deleteNews, listAllNews, moderateNews } from "../../lib/news";
 import type { NewsSummary } from "../../lib/news";
 import { useAuth } from "../auth/useAuth";
 import NewsFrame from "./NewsFrame";
 import { t } from "../../i18n";
 
-/** Publications du club (`admin` : toutes les informations, avec la modération de l'équipe). */
-function NewsManage({ admin = false }: { admin?: boolean }) {
+/** Équipe FightClubs : toutes les informations, avec leur modération. */
+function NewsAdmin() {
   const { auth } = useAuth();
-  const allowed = !admin || (auth.status === "signed-in" && auth.user.isAdmin);
-  const list = useAsync(() => (allowed ? (admin ? listAllNews() : listMyNews()) : Promise.resolve([])), admin ? "admin" : "mine");
+  const allowed = auth.status === "signed-in" && auth.user.isAdmin;
+  const list = useAsync(() => (allowed ? listAllNews() : Promise.resolve([])), "admin");
   const [removing, setRemoving] = useState<NewsSummary | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  if (!allowed) return <Navigate to="/" replace />;
+  if (!allowed) return <Navigate to="/actualites" replace />;
 
   /** Applique un changement puis relit la liste ; faux en cas d'échec. */
   const run = async (action: () => Promise<void>) => {
@@ -48,15 +48,13 @@ function NewsManage({ admin = false }: { admin?: boolean }) {
 
   return (
     <NewsFrame>
-      <BackLink to="/">{t("Accueil")}</BackLink>
+      <BackLink to="/actualites">{t("Actualités")}</BackLink>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <ScreenTitle
-          title={admin ? t("Administration") : t("Mes publications")}
-          subtitle={admin ? t("Épingle ou masque les informations publiées.") : t("Les informations publiées par ton club.")}
+          title={t("Administration")}
+          subtitle={t("Épingle ou masque les informations publiées.")}
         />
-        <ButtonLink to={admin ? "/actualites/admin/nouvelle" : "/actualites/nouvelle"}>
-          {admin ? t("Rédiger pour FightClubs") : t("Publier une information")}
-        </ButtonLink>
+        <ButtonLink to="/actualites/admin/nouvelle">{t("Rédiger pour FightClubs")}</ButtonLink>
       </div>
 
       {list.status === "loading" && <StateMessage>{t("Chargement des actualités…")}</StateMessage>}
@@ -80,18 +78,14 @@ function NewsManage({ admin = false }: { admin?: boolean }) {
                 <ButtonLink to={`/actualites/${n.id}`} variant="secondary" size="sm" flat>
                   {t("Voir")}
                 </ButtonLink>
-                {admin && (
-                  <>
-                    <Button variant="secondary" size="sm" flat disabled={busy} onClick={() => void run(() => moderateNews(n.id, { pinned: !n.pinned }))}>
-                      {n.pinned ? t("Désépingler") : t("Épingler")}
-                    </Button>
-                    <Button variant="secondary" size="sm" flat disabled={busy} onClick={() => void run(() => moderateNews(n.id, { hidden: !n.hidden }))}>
-                      {n.hidden ? t("Afficher") : t("Masquer")}
-                    </Button>
-                  </>
-                )}
+                <Button variant="secondary" size="sm" flat disabled={busy} onClick={() => void run(() => moderateNews(n.id, { pinned: !n.pinned }))}>
+                  {n.pinned ? t("Désépingler") : t("Épingler")}
+                </Button>
+                <Button variant="secondary" size="sm" flat disabled={busy} onClick={() => void run(() => moderateNews(n.id, { hidden: !n.hidden }))}>
+                  {n.hidden ? t("Afficher") : t("Masquer")}
+                </Button>
                 {/* L'équipe ne modifie et ne supprime que ses propres informations : elle masque celles des clubs. */}
-                {(!admin || !n.club) && (
+                {!n.club && (
                   <>
                     <ButtonLink to={`/actualites/${n.id}/modifier`} variant="secondary" size="sm" flat>
                       {t("Modifier")}
@@ -130,4 +124,4 @@ function NewsManage({ admin = false }: { admin?: boolean }) {
   );
 }
 
-export default NewsManage;
+export default NewsAdmin;

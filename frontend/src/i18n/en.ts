@@ -955,7 +955,6 @@ const en: Record<string, string> = {
   "Tout ce qui se passe dans le monde de la boxe.": "Everything happening in the world of boxing.",
   "À la une": "Featured",
   "Administration": "Administration",
-  "Mes publications": "My posts",
   "Publier une information": "Publish a news item",
   "Filtrer les actualités": "Filter the news",
   "Chargement des actualités…": "Loading the news…",
@@ -966,7 +965,6 @@ const en: Record<string, string> = {
   "Cette information n'existe plus.": "This news item no longer exists.",
   "Cette information est masquée par l'équipe FightClubs : le public ne la voit pas.": "The FightClubs team has hidden this news item: the public cannot see it.",
   "Épingle ou masque les informations publiées.": "Pin or hide published news.",
-  "Les informations publiées par ton club.": "The news published by your club.",
   "Rédiger pour FightClubs": "Write for FightClubs",
   "Masquée": "Hidden",
   "Voir": "View",
@@ -996,6 +994,9 @@ const en: Record<string, string> = {
   "Lire les actualités": "Read the news",
   "Filtrer": "Filter",
   "Filtrer ({count})": "Filter ({count})",
+  "Ta publication": "Your post",
+  "Créées par mon club": "By my club",
+  "Ton club n'a encore rien publié": "Your club has not published anything yet",
 };
 
 export default en;

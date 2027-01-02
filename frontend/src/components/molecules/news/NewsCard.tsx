@@ -6,8 +6,11 @@ import { authorName, categoryLabel, newsImageUrl } from "../../../lib/news";
 import type { NewsSummary } from "../../../lib/news";
 import { t } from "../../../i18n";
 
-/** Résumé d'une information sur le mur ; toute la carte mène au détail. `featured` : en grand, en tête de grille. */
-function NewsCard({ news: n, featured }: { news: NewsSummary; featured?: boolean }) {
+/**
+ * Résumé d'une information sur le mur ; toute la carte mène au détail. `featured` : en grand, en tête de grille.
+ * `own` : publiée par le club connecté.
+ */
+function NewsCard({ news: n, featured, own }: { news: NewsSummary; featured?: boolean; own?: boolean }) {
   return (
     <Link
       to={`/actualites/${n.id}`}
@@ -37,6 +40,8 @@ function NewsCard({ news: n, featured }: { news: NewsSummary; featured?: boolean
       )}
       <div className="flex flex-col gap-2 p-3.5 min-[900px]:p-5">
         <div className="flex flex-wrap items-center gap-1.5">
+          {own && <Pill tone="success">{t("Ta publication")}</Pill>}
+          {n.hidden && <Pill tone="muted">{t("Masquée")}</Pill>}
           <Pill tone="blue">{categoryLabel(n.category)}</Pill>
           {n.pinned && <Pill tone="tape">{t("À la une")}</Pill>}
           {n.disciplines.map((d) => (

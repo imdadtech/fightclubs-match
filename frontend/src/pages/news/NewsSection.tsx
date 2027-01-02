@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
+import Chip from "../../components/atoms/Chip";
 import EmptyState from "../../components/molecules/EmptyState";
 import ChipGroup from "../../components/molecules/form/ChipGroup";
 import NewsCard from "../../components/molecules/news/NewsCard";
@@ -17,15 +18,19 @@ async function loadPages(filter: NewsFilter, count: number) {
   return { items: pages.flatMap((p) => p.items), hasMore: pages[count - 1].hasMore };
 }
 
-/** Mur d'actualité de la boxe, en tête de la page d'accueil ; un clic sur une carte ouvre le détail. */
-function NewsSection() {
+/**
+ * Mur d'actualité de la boxe (accueil et espace club) ; un clic sur une carte ouvre le détail. `primaryPublish` :
+ * « Publier » est le bouton principal, sauf sur l'accueil où « Mon espace » l'est déjà.
+ */
+function NewsSection({ primaryPublish = false }: { primaryPublish?: boolean }) {
   const { auth } = useAuth();
   const user = auth.status === "signed-in" ? auth.user : undefined;
   const [filter, setFilter] = useState<NewsFilter>(NO_NEWS_FILTER);
   const [count, setCount] = useState(1);
-  const news = useAsync(() => loadPages(filter, count), `${filter.categories}|${filter.disciplines}|${count}`);
+  const news = useAsync(() => loadPages(filter, count), `${filter.categories}|${filter.disciplines}|${filter.mine}|${count}`);
   const active = filter.categories.length + filter.disciplines.length;
   const filtering = active > 0;
+  const clubId = user?.clubId;
   // Repliés par défaut : le mur doit montrer des informations dès l'arrivée.
   const [open, setOpen] = useState(false);
 
@@ -49,21 +54,25 @@ function NewsSection() {
               </ButtonLink>
             )}
             {user.club && (
-              <>
-                <ButtonLink to="/actualites/mes-publications" variant="secondary">
-                  {t("Mes publications")}
-                </ButtonLink>
-                <ButtonLink to="/actualites/nouvelle" variant="secondary">{t("Publier une information")}</ButtonLink>
-              </>
+              <ButtonLink to="/actualites/nouvelle" variant={primaryPublish ? "primary" : "secondary"}>
+                {t("Publier une information")}
+              </ButtonLink>
             )}
           </div>
         )}
       </div>
 
       <div className="flex flex-col items-start gap-3">
-        <Button variant="secondary" size="sm" flat aria-expanded={open} onClick={() => setOpen(!open)}>
-          {filtering ? t("Filtrer ({count})", { count: active }) : t("Filtrer")}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="sm" flat aria-expanded={open} onClick={() => setOpen(!open)}>
+            {filtering ? t("Filtrer ({count})", { count: active }) : t("Filtrer")}
+          </Button>
+          {clubId && (
+            <Chip active={filter.mine} onClick={() => change({ ...filter, mine: !filter.mine })}>
+              {t("Créées par mon club")}
+            </Chip>
+          )}
+        </div>
         {open && (
           <div className="flex w-full flex-col gap-3 rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:p-5" role="group" aria-label={t("Filtrer les actualités")}>
             <ChipGroup
@@ -79,7 +88,7 @@ function NewsSection() {
               onChange={(labels) => change({ ...filter, disciplines: DISCIPLINES.filter((d) => labels.includes(d.label)).map((d) => d.value) })}
             />
             {filtering && (
-              <Button variant="subtle" size="sm" className="self-start px-0" onClick={() => change(NO_NEWS_FILTER)}>
+              <Button variant="subtle" size="sm" className="self-start px-0" onClick={() => change({ ...NO_NEWS_FILTER, mine: filter.mine })}>
                 {t("Réinitialiser les filtres")}
               </Button>
             )}
@@ -91,12 +100,18 @@ function NewsSection() {
       {news.status === "error" && <StateMessage alert>{t("Impossible de charger les actualités. Recharge la page.")}</StateMessage>}
       {news.status === "done" &&
         (news.data.items.length === 0 ? (
-          <EmptyState>{filtering ? t("Aucune actualité ne correspond à ces filtres") : t("Aucune actualité pour le moment")}</EmptyState>
+          <EmptyState>
+            {filtering
+              ? t("Aucune actualité ne correspond à ces filtres")
+              : filter.mine
+                ? t("Ton club n'a encore rien publié")
+                : t("Aucune actualité pour le moment")}
+          </EmptyState>
         ) : (
           <>
             <div className="grid grid-flow-row-dense grid-cols-1 gap-4 min-[640px]:grid-cols-2 min-[900px]:gap-6 min-[1200px]:grid-cols-3">
               {news.data.items.map((n, i) => (
-                <NewsCard key={n.id} news={n} featured={i === 0 && n.pinned} />
+                <NewsCard key={n.id} news={n} featured={i === 0 && n.pinned} own={!!clubId && n.club?.id === clubId} />
               ))}
             </div>
             {news.data.hasMore && (

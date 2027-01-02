@@ -26,14 +26,19 @@ async function loadEditable(req: Request, res: Response) {
 
 const toData = (input: NewsInput) => ({ ...input, disciplines: [...new Set(input.disciplines)] });
 
-/** Public : le mur, épinglées d'abord puis les plus récentes. Les informations masquées n'y sont pas. */
+/**
+ * Public : le mur, épinglées d'abord puis les plus récentes, sans les informations masquées. Avec `mine`, un club
+ * connecté n'a que les siennes, masquées comprises.
+ */
 export async function listNews(req: Request, res: Response) {
   const parsed = newsQuerySchema.safeParse(req.query);
   if (!parsed.success) return invalid(res, parsed.error);
-  const { category, discipline, page } = parsed.data;
+  const { category, discipline, mine, page } = parsed.data;
+  const clubId = mine ? (await sessionUser(req))?.clubId : undefined;
+  if (mine && !clubId) return res.status(401).json({ error: "unauthenticated" });
   const rows = await prisma.newsItem.findMany({
     where: {
-      hidden: false,
+      ...(clubId ? { clubId } : { hidden: false }),
       ...(category.length && { category: { in: category } }),
       ...(discipline.length && { disciplines: { hasSome: discipline } }),
     },
@@ -52,12 +57,6 @@ export async function getNews(req: Request, res: Response) {
   const item = await prisma.newsItem.findUnique({ where: { id: String(req.params.id) }, include: newsInclude });
   if (!item || (item.hidden && !viewer?.isAdmin && !canEdit(item, viewer))) return notFound(res);
   res.json(toNewsDetail(item, viewer));
-}
-
-/** Les informations publiées par le club connecté. */
-export async function listMine(req: Request, res: Response) {
-  const rows = await prisma.newsItem.findMany({ where: { clubId: req.clubId }, include: newsInclude, orderBy: { createdAt: "desc" } });
-  res.json(rows.map(toNewsSummary));
 }
 
 /** Équipe : toutes les informations, masquées comprises. */

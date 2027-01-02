@@ -1,26 +1,49 @@
-import { useParams } from "react-router-dom";
-import { ButtonLink } from "../../components/atoms/Buttons";
+import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import Button, { ButtonLink } from "../../components/atoms/Buttons";
 import Pill from "../../components/atoms/Pill";
 import BackLink from "../../components/molecules/interclub/InterclubBack";
+import Modal from "../../components/molecules/Modal";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
 import { formatDay } from "../../lib/announcements";
 import { ApiError } from "../../lib/api";
 import { disciplineLabel } from "../../lib/fighters";
-import { authorName, categoryLabel, getNews, newsImageUrl } from "../../lib/news";
+import { authorName, categoryLabel, deleteNews, getNews, newsImageUrl } from "../../lib/news";
+import { useAuth } from "../auth/useAuth";
 import NewsFrame from "./NewsFrame";
 import { t } from "../../i18n";
 
 /** Détail d'une information, avec sa propre adresse (partageable). */
 function NewsDetail() {
   const { id = "" } = useParams();
+  const { auth } = useAuth();
+  // Un club revient à sa section ; un visiteur, à l'accueil.
+  const inClub = auth.status === "signed-in" && !!auth.user.club;
+  const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const back = inClub ? "/actualites" : "/";
+
+  const remove = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await deleteNews(id);
+      navigate(back, { replace: true });
+    } catch {
+      setFailed(true);
+      setBusy(false);
+    }
+  };
   const loaded = useAsync(() => getNews(id), id);
   const n = loaded.status === "done" ? loaded.data : undefined;
   const notFound = loaded.status === "error" && loaded.error instanceof ApiError && loaded.error.status === 404;
 
   return (
     <NewsFrame>
-      <BackLink to="/">{t("Accueil")}</BackLink>
+      <BackLink to={back}>{inClub ? t("Actualités") : t("Accueil")}</BackLink>
       {loaded.status === "loading" && <StateMessage>{t("Chargement des actualités…")}</StateMessage>}
       {loaded.status === "error" && (
         <StateMessage alert>{notFound ? t("Cette information n'existe plus.") : t("Impossible de charger les actualités. Recharge la page.")}</StateMessage>
@@ -55,12 +78,39 @@ function NewsDetail() {
             </a>
           )}
           {n.canEdit && (
-            <ButtonLink to={`/actualites/${n.id}/modifier`} variant="secondary" className="self-start">
-              {t("Modifier")}
-            </ButtonLink>
+            <div className="flex flex-wrap items-center gap-3">
+              <ButtonLink to={`/actualites/${n.id}/modifier`} variant="secondary">
+                {t("Modifier")}
+              </ButtonLink>
+              <Button variant="subtle" onClick={() => setConfirming(true)}>
+                {t("Supprimer")}
+              </Button>
+            </div>
           )}
         </article>
       )}
+      <Modal
+        open={confirming}
+        onClose={() => (busy ? undefined : setConfirming(false))}
+        title={t("Supprimer cette information ?")}
+        footer={
+          <>
+            <Button variant="subtle" disabled={busy} onClick={() => setConfirming(false)}>
+              {t("Annuler")}
+            </Button>
+            <Button variant="secondary" disabled={busy} onClick={() => void remove()}>
+              {busy ? t("Suppression…") : t("Supprimer")}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <p className="m-0 text-[15px] leading-5.5">
+            <strong>{n?.title}</strong> {t("ne sera plus affiché nulle part. Cette opération est irréversible.")}
+          </p>
+          {failed && <StateMessage alert>{t("La suppression a échoué. Réessaie dans un instant.")}</StateMessage>}
+        </div>
+      </Modal>
     </NewsFrame>
   );
 }

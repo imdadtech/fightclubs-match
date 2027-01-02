@@ -14,7 +14,7 @@ frontend/README.md
 
 ## Actualités
 
-Le mur d'actualité s'affiche en tête de la page d'accueil, visible sans compte. Les clubs y publient directement ; l'équipe épingle, masque et rédige depuis
+Le mur d'actualité s'affiche en tête de la page d'accueil, visible sans compte, et dans la section `/actualites` de l'espace club. Les clubs y publient directement ; l'équipe épingle, masque et rédige depuis
 `/actualites/admin`. Ce droit se donne à un compte existant, uniquement en ligne de commande (dans `backend/`) :
 
 ```bash

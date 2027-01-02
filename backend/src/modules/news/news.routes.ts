@@ -9,7 +9,6 @@ import {
   getImage,
   getNews,
   listAll,
-  listMine,
   listNews,
   moderateNews,
   updateNews,
@@ -22,9 +21,6 @@ export const newsRouter = Router();
 newsRouter.get("/admin", requireAuth, requireAdmin, listAll);
 newsRouter.post("/admin", requireAuth, requireAdmin, createTeamNews);
 newsRouter.patch("/admin/:id", requireAuth, requireAdmin, moderateNews);
-
-// Avant `/:id`, qui est public
-newsRouter.get("/mine", requireAuth, requireClub, listMine);
 
 // Public : le mur se lit sans compte
 newsRouter.get("/", listNews);
