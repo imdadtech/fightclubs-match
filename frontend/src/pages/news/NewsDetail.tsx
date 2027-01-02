@@ -20,7 +20,7 @@ function NewsDetail() {
 
   return (
     <NewsFrame>
-      <BackLink to="/actualites">{t("Actualités")}</BackLink>
+      <BackLink to="/">{t("Accueil")}</BackLink>
       {loaded.status === "loading" && <StateMessage>{t("Chargement des actualités…")}</StateMessage>}
       {loaded.status === "error" && (
         <StateMessage alert>{notFound ? t("Cette information n'existe plus.") : t("Impossible de charger les actualités. Recharge la page.")}</StateMessage>

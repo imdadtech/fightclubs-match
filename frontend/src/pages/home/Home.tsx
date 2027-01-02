@@ -12,9 +12,10 @@ import {
   listFeaturedEvents,
 } from "../../lib/events";
 import type { EventFilter } from "../../lib/events";
+import NewsSection from "../news/NewsSection";
 import { t } from "../../i18n";
 
-/** Page d'accueil publique : les événements des clubs mis en avant, du plus proche au plus lointain. */
+/** Page d'accueil publique : les actualités de la boxe, puis les événements mis en avant, du plus proche au plus lointain. */
 function Home() {
   const events = useAsync(listFeaturedEvents, "featured");
   const [filter, setFilter] = useState<EventFilter>(NO_EVENT_FILTER);
@@ -32,10 +33,12 @@ function Home() {
       <SiteHeader />
 
       <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 pt-3 pb-12 sm:px-8 min-[900px]:gap-7 min-[900px]:pt-8">
-        <div>
-          <h1 className="m-0 font-display text-[clamp(32px,8vw,52px)] leading-[1.05] font-black tracking-[-0.02em] text-balance">
+        <NewsSection />
+
+        <div className="mt-4">
+          <h2 className="m-0 font-display text-[clamp(28px,7vw,40px)] leading-[1.1] font-black tracking-[-0.02em] text-balance">
             {t("Événements à venir")}
-          </h1>
+          </h2>
           <p className="mt-2 mb-0 max-w-150 text-[16px] leading-6 text-ink-muted min-[900px]:text-[18px] min-[900px]:leading-7">
             {t("Galas, tournois et stages publiés par les clubs.")}
           </p>

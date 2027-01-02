@@ -35,7 +35,6 @@ import InterclubProgramme from "./pages/interclub/InterclubProgramme";
 import NewsDetail from "./pages/news/NewsDetail";
 import NewsForm from "./pages/news/NewsForm";
 import NewsManage from "./pages/news/NewsManage";
-import NewsWall from "./pages/news/NewsWall";
 import InterclubProposals from "./pages/interclub/InterclubProposals";
 import ProfilePicker from "./pages/onboarding/ProfilePicker";
 import { AuthProvider } from "./pages/auth/AuthContext";
@@ -70,7 +69,6 @@ function App() {
           <Route path="/onboarding/club" element={<ClubOnboarding />} />
           <Route path="/login" element={<Login />} />
         </Route>
-        <Route path="/actualites" element={<NewsWall />} />
         <Route path="/actualites/:id" element={<NewsDetail />} />
         <Route element={<RequireClub />}>
           <Route path="/actualites/nouvelle" element={<NewsForm />} />

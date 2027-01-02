@@ -9,7 +9,6 @@ import { DISCIPLINES } from "../../lib/fighters";
 import { NEWS_CATEGORIES, NO_NEWS_FILTER, listNews } from "../../lib/news";
 import type { NewsFilter } from "../../lib/news";
 import { useAuth } from "../auth/useAuth";
-import NewsFrame from "./NewsFrame";
 import { t } from "../../i18n";
 
 /** Charge les `count` premières pages du mur. */
@@ -18,8 +17,8 @@ async function loadPages(filter: NewsFilter, count: number) {
   return { items: pages.flatMap((p) => p.items), hasMore: pages[count - 1].hasMore };
 }
 
-/** Mur d'actualité de la boxe : public, en grille ; un clic sur une carte ouvre le détail. */
-function NewsWall() {
+/** Mur d'actualité de la boxe, en tête de la page d'accueil ; un clic sur une carte ouvre le détail. */
+function NewsSection() {
   const { auth } = useAuth();
   const user = auth.status === "signed-in" ? auth.user : undefined;
   const [filter, setFilter] = useState<NewsFilter>(NO_NEWS_FILTER);
@@ -36,10 +35,10 @@ function NewsWall() {
   };
 
   return (
-    <NewsFrame>
+    <section className="flex flex-col gap-5 min-[900px]:gap-7" aria-labelledby="news-title">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="m-0 font-display text-[clamp(32px,8vw,48px)] leading-[1.05] font-black tracking-[-0.02em]">{t("Actualités")}</h1>
+          <h1 id="news-title" className="m-0 font-display text-[clamp(32px,8vw,48px)] leading-[1.05] font-black tracking-[-0.02em]">{t("Actualités")}</h1>
           <p className="mt-2 mb-0 text-[16px] leading-6 text-ink-muted">{t("Tout ce qui se passe dans le monde de la boxe.")}</p>
         </div>
         {user && (
@@ -54,7 +53,7 @@ function NewsWall() {
                 <ButtonLink to="/actualites/mes-publications" variant="secondary">
                   {t("Mes publications")}
                 </ButtonLink>
-                <ButtonLink to="/actualites/nouvelle">{t("Publier une information")}</ButtonLink>
+                <ButtonLink to="/actualites/nouvelle" variant="secondary">{t("Publier une information")}</ButtonLink>
               </>
             )}
           </div>
@@ -107,8 +106,8 @@ function NewsWall() {
             )}
           </>
         ))}
-    </NewsFrame>
+    </section>
   );
 }
 
-export default NewsWall;
+export default NewsSection;

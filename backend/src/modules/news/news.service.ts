@@ -1,6 +1,7 @@
 import type { Prisma } from "../../generated/prisma/client.js";
 
-export const PAGE_SIZE = 24;
+/** Assez court pour que les événements restent accessibles sous le mur, sur la page d'accueil. */
+export const PAGE_SIZE = 9;
 
 export const newsInclude = { club: { select: { id: true, name: true, city: true } } } as const satisfies Prisma.NewsItemInclude;
 

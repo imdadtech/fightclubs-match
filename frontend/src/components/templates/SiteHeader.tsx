@@ -21,7 +21,6 @@ function SiteHeader({ onLoginPage = false }: SiteHeaderProps) {
   const signedIn = auth.status === "signed-in";
   // Mêmes liens que l'en-tête desktop.
   const menuItems: MenuItem[] = [
-    { to: "/actualites", label: t("Actualités") },
     { to: "/guide", label: t("Guide") },
     ...(signedIn
       ? [{ to: "/profil", label: t("Mon espace"), primary: true }]
@@ -38,11 +37,8 @@ function SiteHeader({ onLoginPage = false }: SiteHeaderProps) {
       </Link>
       {auth.status !== "loading" && (
         <>
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-3 sm:flex">
             <LanguageSelect />
-            <ButtonLink to="/actualites" variant="subtle" size="sm" className="px-2 whitespace-nowrap">
-              {t("Actualités")}
-            </ButtonLink>
             <ButtonLink to="/guide" variant="subtle" size="sm" className="px-2 whitespace-nowrap">
               {t("Guide")}
             </ButtonLink>
@@ -63,7 +59,7 @@ function SiteHeader({ onLoginPage = false }: SiteHeaderProps) {
               </>
             )}
           </div>
-          <HamburgerMenu className="md:hidden" items={menuItems} />
+          <HamburgerMenu className="sm:hidden" items={menuItems} />
         </>
       )}
     </header>

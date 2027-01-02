@@ -21,7 +21,7 @@ const links: { to: string; label: string; short?: string; icon: ReactNode }[] = 
 
 const attendanceLink = { to: "/presences", label: t("Présences"), icon: <ClipboardIcon /> };
 
-const newsLink = { to: "/actualites", label: t("Actualités"), icon: <NewsIcon /> };
+const newsLink = { to: "/", label: t("Actualités"), icon: <NewsIcon /> };
 
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink";
 

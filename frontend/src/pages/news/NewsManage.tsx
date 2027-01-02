@@ -24,7 +24,7 @@ function NewsManage({ admin = false }: { admin?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  if (!allowed) return <Navigate to="/actualites" replace />;
+  if (!allowed) return <Navigate to="/" replace />;
 
   /** Applique un changement puis relit la liste ; faux en cas d'échec. */
   const run = async (action: () => Promise<void>) => {
@@ -48,7 +48,7 @@ function NewsManage({ admin = false }: { admin?: boolean }) {
 
   return (
     <NewsFrame>
-      <BackLink to="/actualites">{t("Actualités")}</BackLink>
+      <BackLink to="/">{t("Accueil")}</BackLink>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <ScreenTitle
           title={admin ? t("Administration") : t("Mes publications")}

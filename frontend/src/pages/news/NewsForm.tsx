@@ -26,11 +26,11 @@ function NewsForm({ team = false }: { team?: boolean }) {
   const { auth } = useAuth();
   const loaded = useAsync(() => (id ? getNews(id) : Promise.resolve(undefined)), id ?? "new");
 
-  if (team && !(auth.status === "signed-in" && auth.user.isAdmin)) return <Navigate to="/actualites" replace />;
+  if (team && !(auth.status === "signed-in" && auth.user.isAdmin)) return <Navigate to="/" replace />;
   if (loaded.status !== "done" || (loaded.data && !loaded.data.canEdit)) {
     return (
       <NewsFrame>
-        <BackLink to="/actualites">{t("Actualités")}</BackLink>
+        <BackLink to="/">{t("Accueil")}</BackLink>
         {loaded.status === "loading" ? (
           <StateMessage>{t("Chargement des actualités…")}</StateMessage>
         ) : (
@@ -139,7 +139,7 @@ function NewsFormBody({ news, team }: { news?: NewsDetail; team: boolean }) {
 
   return (
     <NewsFrame>
-      <BackLink to="/actualites">{t("Actualités")}</BackLink>
+      <BackLink to="/">{t("Accueil")}</BackLink>
       <ScreenTitle
         title={news ? t("Modifier l'information") : t("Publier une information")}
         subtitle={t("Visible par tout le monde dès la publication.")}
@@ -202,7 +202,7 @@ function NewsFormBody({ news, team }: { news?: NewsDetail; team: boolean }) {
         {imageFailed && <StateMessage alert>{t("L'information est enregistrée, mais l'image n'a pas pu être envoyée. Choisis-la de nouveau puis enregistre.")}</StateMessage>}
         {failed && <StateMessage alert>{failed}</StateMessage>}
         <div className="flex justify-end gap-3">
-          <ButtonLink to="/actualites" variant="secondary" size="lg" flat className="px-6">
+          <ButtonLink to="/" variant="secondary" size="lg" flat className="px-6">
             {t("Annuler")}
           </ButtonLink>
           <Button type="submit" size="lg" disabled={submitting} className="px-8">
