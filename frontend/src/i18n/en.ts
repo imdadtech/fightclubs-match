@@ -992,8 +992,6 @@ const en: Record<string, string> = {
   "L'information est enregistrée, mais l'image n'a pas pu être envoyée. Choisis-la de nouveau puis enregistre.": "The news item is saved, but the image could not be sent. Choose it again, then save.",
   "Publier": "Publish",
   "Lire les actualités": "Read the news",
-  "Filtrer": "Filter",
-  "Filtrer ({count})": "Filter ({count})",
   "Ta publication": "Your post",
   "Créées par mon club": "By my club",
   "Ton club n'a encore rien publié": "Your club has not published anything yet",

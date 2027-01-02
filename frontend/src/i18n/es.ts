@@ -992,8 +992,6 @@ const es: Record<string, string> = {
   "L'information est enregistrée, mais l'image n'a pas pu être envoyée. Choisis-la de nouveau puis enregistre.": "La noticia está guardada, pero no se ha podido enviar la imagen. Elígela de nuevo y guarda.",
   "Publier": "Publicar",
   "Lire les actualités": "Leer las noticias",
-  "Filtrer": "Filtrar",
-  "Filtrer ({count})": "Filtrar ({count})",
   "Ta publication": "Tu publicación",
   "Créées par mon club": "Creadas por mi club",
   "Ton club n'a encore rien publié": "Tu club todavía no ha publicado nada",
