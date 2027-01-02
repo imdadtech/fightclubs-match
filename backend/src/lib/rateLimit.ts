@@ -56,5 +56,13 @@ export const loginEmailLimiter = limiter({
 /** Créations de compte. */
 export const signupLimiter = limiter({ identifier: "signup", windowMs: minutes(60), limit: 20 });
 
+/** Publications sur le mur d'actualité, par compte : elles sont en ligne immédiatement. */
+export const newsLimiter = limiter({
+  identifier: "news",
+  windowMs: minutes(60),
+  limit: 20,
+  keyGenerator: (req) => req.user?.id ?? clientIp(req),
+});
+
 /** Liens d'invitation, publics : freine la recherche de jetons au hasard. */
 export const inviteLimiter = limiter({ identifier: "invite", windowMs: minutes(15), limit: 60 });

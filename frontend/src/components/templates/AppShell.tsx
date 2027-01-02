@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "../atoms/Buttons";
 import AppLogo from "../atoms/AppLogo";
-import { BellIcon, CalendarIcon, ClipboardIcon, CoinIcon, MegaphoneIcon, ProfileIcon, SearchIcon, UsersIcon } from "../atoms/NavIcons";
+import { BellIcon, CalendarIcon, ClipboardIcon, CoinIcon, MegaphoneIcon, NewsIcon, ProfileIcon, SearchIcon, UsersIcon } from "../atoms/NavIcons";
 import { t } from "../../i18n";
 import { useFeatures } from "../../hooks/useFeatures";
 import { analyticsConfigured, openConsent } from "../../lib/analytics";
@@ -20,6 +20,8 @@ const links: { to: string; label: string; short?: string; icon: ReactNode }[] = 
 ];
 
 const attendanceLink = { to: "/presences", label: t("Présences"), icon: <ClipboardIcon /> };
+
+const newsLink = { to: "/actualites", label: t("Actualités"), icon: <NewsIcon /> };
 
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink";
 
@@ -70,8 +72,9 @@ function AppShell({
 }: AppShellProps) {
   const credits = useFeatures()?.credits ?? false;
   const tabs = credits ? links : links.filter((l) => l.to !== "/credits");
-  // La barre d'onglets mobile est pleine : « Présences » n'est que dans la barre latérale (et accessible depuis « Profil »).
-  const sidebarLinks = [tabs[0], attendanceLink, ...tabs.slice(1)];
+  // La barre d'onglets mobile est pleine : « Présences » et « Actualités » ne sont que dans la barre latérale (et
+  // accessibles depuis « Profil »).
+  const sidebarLinks = [tabs[0], attendanceLink, newsLink, ...tabs.slice(1)];
   return (
     <div className="flex h-screen-app flex-col overflow-hidden bg-canvas text-ink min-[900px]:flex-row">
       <aside className="hidden w-65 flex-none flex-col gap-6 border-r border-line bg-surface-raised px-5 py-8 min-[900px]:flex">

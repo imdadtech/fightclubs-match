@@ -3,6 +3,8 @@ import { createContext, useContext } from "react";
 export interface SessionUser {
   id: string;
   email: string;
+  /** Équipe FightClubs : administre les actualités. */
+  isAdmin: boolean;
   clubId: string | null;
   club: { id: string; name: string } | null;
 }

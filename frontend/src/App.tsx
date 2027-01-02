@@ -32,6 +32,10 @@ import InterclubEdit from "./pages/interclub/InterclubEdit";
 import InterclubList from "./pages/interclub/InterclubList";
 import InterclubModify from "./pages/interclub/InterclubModify";
 import InterclubProgramme from "./pages/interclub/InterclubProgramme";
+import ClubNews from "./pages/news/ClubNews";
+import NewsAdmin from "./pages/news/NewsAdmin";
+import NewsDetail from "./pages/news/NewsDetail";
+import NewsForm from "./pages/news/NewsForm";
 import InterclubProposals from "./pages/interclub/InterclubProposals";
 import ProfilePicker from "./pages/onboarding/ProfilePicker";
 import { AuthProvider } from "./pages/auth/AuthContext";
@@ -65,6 +69,14 @@ function App() {
           <Route path="/onboarding" element={<ProfilePicker />} />
           <Route path="/onboarding/club" element={<ClubOnboarding />} />
           <Route path="/login" element={<Login />} />
+        </Route>
+        <Route path="/actualites/:id" element={<NewsDetail />} />
+        <Route element={<RequireClub />}>
+          <Route path="/actualites" element={<ClubNews />} />
+          <Route path="/actualites/nouvelle" element={<NewsForm />} />
+          <Route path="/actualites/:id/modifier" element={<NewsForm />} />
+          <Route path="/actualites/admin" element={<NewsAdmin />} />
+          <Route path="/actualites/admin/nouvelle" element={<NewsForm team />} />
         </Route>
         <Route path="/combattant/:token" element={<FighterLink />} />
         <Route element={<RequireClub />}>

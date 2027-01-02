@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { prisma } from "../../db/prisma.js";
+import { IMAGE_EXTENSIONS, imageType } from "../../lib/image.js";
 import { logger } from "../../lib/logger.js";
 import { posterStorage } from "./poster.storage.js";
 import { eventInputSchema, impressionsSchema } from "./event.schemas.js";
@@ -116,16 +117,6 @@ async function removeFile(key: string) {
   }
 }
 
-const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
-
-/** Types d'image acceptés, reconnus à leurs premiers octets (l'en-tête Content-Type ne suffit pas). */
-function imageType(bytes: Buffer) {
-  if (bytes.length > 12 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
-  if (bytes.length > 12 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
-  if (bytes.length > 12 && bytes.subarray(0, 4).toString("latin1") === "RIFF" && bytes.subarray(8, 12).toString("latin1") === "WEBP") return "image/webp";
-  return undefined;
-}
-
 /** Remplace l'affiche : le corps de la requête est l'image elle-même (JPEG, PNG ou WebP, 10 Mo maximum). */
 export async function uploadPoster(req: Request, res: Response) {
   const existing = await loadOwn(req, res);
@@ -139,7 +130,7 @@ export async function uploadPoster(req: Request, res: Response) {
     return res.status(503).json({ error: "storage_unavailable" });
   }
   // Nouveau nom à chaque envoi : l'ancienne affiche en cache n'est jamais resservie à la place de la nouvelle.
-  const key = `events/${existing.id}/${randomUUID()}.${EXTENSIONS[type]}`;
+  const key = `events/${existing.id}/${randomUUID()}.${IMAGE_EXTENSIONS[type]}`;
   await posterStorage.save(key, body, type);
   await prisma.clubEvent.update({ where: { id: existing.id }, data: { posterKey: key, posterType: type } });
   if (existing.posterKey) void removeFile(existing.posterKey);

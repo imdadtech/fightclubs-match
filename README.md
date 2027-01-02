@@ -11,3 +11,7 @@ frontend/README.md
 ## Statistiques
 
 [Firebase Analytics, export BigQuery et tableau de bord](dashboard/README.md) (déployé à part).
+
+## Actualités
+
+[Mur d'actualité et droit administrateur (local et production)](docs/actualites.md).
