@@ -2,7 +2,7 @@ import { useState } from "react";
 import Button, { ButtonLink } from "../../components/atoms/Buttons";
 import Chip from "../../components/atoms/Chip";
 import EmptyState from "../../components/molecules/EmptyState";
-import ChipGroup from "../../components/molecules/form/ChipGroup";
+import FilterDropdown from "../../components/molecules/form/FilterDropdown";
 import NewsCard from "../../components/molecules/news/NewsCard";
 import StateMessage from "../../components/molecules/StateMessage";
 import { useAsync } from "../../hooks/useAsync";
@@ -28,11 +28,8 @@ function NewsSection({ primaryPublish = false }: { primaryPublish?: boolean }) {
   const [filter, setFilter] = useState<NewsFilter>(NO_NEWS_FILTER);
   const [count, setCount] = useState(1);
   const news = useAsync(() => loadPages(filter, count), `${filter.categories}|${filter.disciplines}|${filter.mine}|${count}`);
-  const active = filter.categories.length + filter.disciplines.length;
-  const filtering = active > 0;
+  const filtering = filter.categories.length > 0 || filter.disciplines.length > 0;
   const clubId = user?.clubId;
-  // Repliés par défaut : le mur doit montrer des informations dès l'arrivée.
-  const [open, setOpen] = useState(false);
 
   const change = (next: NewsFilter) => {
     setCount(1);
@@ -62,37 +59,18 @@ function NewsSection({ primaryPublish = false }: { primaryPublish?: boolean }) {
         )}
       </div>
 
-      <div className="flex flex-col items-start gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="secondary" size="sm" flat aria-expanded={open} onClick={() => setOpen(!open)}>
-            {filtering ? t("Filtrer ({count})", { count: active }) : t("Filtrer")}
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("Filtrer les actualités")}>
+        <FilterDropdown label={t("Catégorie")} options={NEWS_CATEGORIES} value={filter.categories} onChange={(categories) => change({ ...filter, categories })} />
+        <FilterDropdown label={t("Discipline")} options={DISCIPLINES} value={filter.disciplines} onChange={(disciplines) => change({ ...filter, disciplines })} />
+        {clubId && (
+          <Chip active={filter.mine} onClick={() => change({ ...filter, mine: !filter.mine })}>
+            {t("Créées par mon club")}
+          </Chip>
+        )}
+        {filtering && (
+          <Button variant="subtle" size="sm" onClick={() => change({ ...NO_NEWS_FILTER, mine: filter.mine })}>
+            {t("Réinitialiser les filtres")}
           </Button>
-          {clubId && (
-            <Chip active={filter.mine} onClick={() => change({ ...filter, mine: !filter.mine })}>
-              {t("Créées par mon club")}
-            </Chip>
-          )}
-        </div>
-        {open && (
-          <div className="flex w-full flex-col gap-3 rounded-lg bg-surface-raised p-4 shadow-soft min-[900px]:p-5" role="group" aria-label={t("Filtrer les actualités")}>
-            <ChipGroup
-              label={t("Catégorie")}
-              options={NEWS_CATEGORIES.map((c) => c.label)}
-              value={NEWS_CATEGORIES.filter((c) => filter.categories.includes(c.value)).map((c) => c.label)}
-              onChange={(labels) => change({ ...filter, categories: NEWS_CATEGORIES.filter((c) => labels.includes(c.label)).map((c) => c.value) })}
-            />
-            <ChipGroup
-              label={t("Discipline")}
-              options={DISCIPLINES.map((d) => d.label)}
-              value={DISCIPLINES.filter((d) => filter.disciplines.includes(d.value)).map((d) => d.label)}
-              onChange={(labels) => change({ ...filter, disciplines: DISCIPLINES.filter((d) => labels.includes(d.label)).map((d) => d.value) })}
-            />
-            {filtering && (
-              <Button variant="subtle" size="sm" className="self-start px-0" onClick={() => change({ ...NO_NEWS_FILTER, mine: filter.mine })}>
-                {t("Réinitialiser les filtres")}
-              </Button>
-            )}
-          </div>
         )}
       </div>
 
